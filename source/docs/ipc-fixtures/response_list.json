@@ -1,0 +1,43 @@
+{
+  "id": 5,
+  "ok": true,
+  "result": [
+    {
+      "after": {
+        "actions": [
+          {
+            "args": [],
+            "kind": "exit",
+            "program": ""
+          }
+        ],
+        "hide_dialog": true
+      },
+      "category": "Compressed",
+      "completed_at": null,
+      "connections": 8,
+      "created_at": 1796966866,
+      "description": "Holiday pictures",
+      "dest_dir": "C:\\Users\\u\\Downloads\\Compressed",
+      "downloaded": 4000000000,
+      "error": null,
+      "file_name": "file.zip",
+      "final_path": null,
+      "id": 12,
+      "last_try_at": 1796966900,
+      "max_connections": 8,
+      "media": false,
+      "note": null,
+      "position": 3000,
+      "queue_id": "main",
+      "referer": "https://example.test/page",
+      "resumable": true,
+      "speed": 1234567,
+      "speed_limit": 512000,
+      "status": "downloading",
+      "total": 10000000000,
+      "url": "https://example.test/file.zip"
+    }
+  ],
+  "type": "response"
+}

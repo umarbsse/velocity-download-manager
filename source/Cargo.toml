@@ -1,0 +1,58 @@
+[workspace]
+resolver = "2"
+members = [
+    "core/crates/vdm-proto",
+    "core/crates/vdm-engine",
+    "core/crates/vdm-store",
+    "core/crates/vdm-cli",
+    "core/crates/vdm-core",
+    "core/crates/vdm-nmhost",
+    "core/crates/vdm-update",
+    "tools/testserver",
+    "tools/fuzzkit",
+]
+
+[workspace.package]
+version = "0.6.3"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util"] }
+axum = "0.8"
+bytes = "1"
+futures-util = "0.3"
+http = "1"
+httpdate = "1"
+base64 = "0.22"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+# On Windows, "ssl" = Schannel TLS + SSPI (NTLM/Negotiate/Kerberos). Do NOT add
+# "spnego": it defines USE_SPNEGO without SSPI and breaks the build.
+curl = { version = "0.4", default-features = false, features = ["ssl", "static-curl", "http2", "ntlm", "protocol-ftp"] }
+percent-encoding = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+windows-sys = "0.61"
+rusqlite = { version = "0.44", features = ["bundled"] }
+tempfile = "3"
+ctrlc = "3"
+getrandom = "0.3"
+embed-resource = "3"
+roxmltree = "0.20"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+lol_html = "3"
+psl = "2"
+ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-case", "unicode-perl"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

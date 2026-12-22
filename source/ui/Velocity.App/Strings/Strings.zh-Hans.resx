@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Machine-assisted translation; needs review by a native speaker. -->
+  <data name="AddUrl_AddDownload" xml:space="preserve"><value>添加下载</value></data>
+  <data name="AddUrl_AddressOnePerLineForSeveral" xml:space="preserve"><value>地址(_A)（多个下载每行一个）</value></data>
+  <data name="AddUrl_DownloadAddress" xml:space="preserve"><value>下载地址</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>保存到(_T)</value></data>
+  <data name="Common_DestinationFolder" xml:space="preserve"><value>目标文件夹</value></data>
+  <data name="AddUrl_LeaveEmptyToChooseAFolder" xml:space="preserve"><value>留空则按文件类型（类别）自动选择文件夹。</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>浏览(_B)…</value></data>
+  <data name="Common_FileName" xml:space="preserve"><value>文件名(_N)</value></data>
+  <data name="Common_FileName2" xml:space="preserve"><value>文件名</value></data>
+  <data name="AddUrl_LeaveEmptyToUseTheName" xml:space="preserve"><value>留空则使用服务器提供的名称。</value></data>
+  <data name="Common_Connections" xml:space="preserve"><value>连接数(_C)</value></data>
+  <data name="Common_Connections2" xml:space="preserve"><value>连接数</value></data>
+  <data name="AddUrl_ParallelConnectionsForThisFile" xml:space="preserve"><value>此文件的并行连接数</value></data>
+  <data name="Common_Queue" xml:space="preserve"><value>队列(_Q)</value></data>
+  <data name="Common_Queue2" xml:space="preserve"><value>队列</value></data>
+  <data name="AddUrl_Checksum" xml:space="preserve"><value>校验和(_H)</value></data>
+  <data name="AddUrl_ExpectedChecksum" xml:space="preserve"><value>预期校验和</value></data>
+  <data name="AddUrl_OptionalSha256Sha1OrMd5Or" xml:space="preserve"><value>可选。sha256:…、sha1:… 或 md5:…（或仅十六进制值）。文件在标记为完成之前会进行校验。</value></data>
+  <data name="AddUrl_Advanced" xml:space="preserve"><value>高级(_V)</value></data>
+  <data name="AddUrl_Referrer" xml:space="preserve"><value>引用页(_R)</value></data>
+  <data name="AddUrl_Referrer2" xml:space="preserve"><value>引用页</value></data>
+  <data name="AddUrl_UserName" xml:space="preserve"><value>用户名(_U)</value></data>
+  <data name="Common_UserName" xml:space="preserve"><value>用户名</value></data>
+  <data name="AddUrl_Password" xml:space="preserve"><value>密码(_W)</value></data>
+  <data name="Common_Password" xml:space="preserve"><value>密码</value></data>
+  <data name="AddUrl_KeptInMemoryForThisSession" xml:space="preserve"><value>仅在本次会话中保存在内存里。</value></data>
+  <data name="Common_StartDownload" xml:space="preserve"><value>开始下载(_S)</value></data>
+  <data name="Common_AddPaused" xml:space="preserve"><value>添加但暂停(_P)</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Common_SiteGrabber" xml:space="preserve"><value>网站抓取器</value></data>
+  <data name="Grabber_Project" xml:space="preserve"><value>项目(_P)</value></data>
+  <data name="Grabber_New" xml:space="preserve"><value>新建(_N)</value></data>
+  <data name="Grabber_Save" xml:space="preserve"><value>保存(_V)</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>删除(_D)</value></data>
+  <data name="Grabber_Import" xml:space="preserve"><value>导入(_I)…</value></data>
+  <data name="Grabber_Export" xml:space="preserve"><value>导出(_X)…</value></data>
+  <data name="Grabber_Project2" xml:space="preserve"><value>项目</value></data>
+  <data name="Grabber_Start" xml:space="preserve"><value>开始</value></data>
+  <data name="Grabber_StartAddress" xml:space="preserve"><value>起始地址(_A)</value></data>
+  <data name="Grabber_StartAddress2" xml:space="preserve"><value>起始地址</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>名称(_N)</value></data>
+  <data name="Grabber_ProjectName" xml:space="preserve"><value>项目名称</value></data>
+  <data name="Grabber_LeaveEmptyToUseTheSite" xml:space="preserve"><value>留空则使用网站名称。</value></data>
+  <data name="Grabber_WhatToCollect" xml:space="preserve"><value>收集内容(_W)</value></data>
+  <data name="Grabber_WhatToCollect2" xml:space="preserve"><value>收集内容</value></data>
+  <data name="Grabber_LeaveEmptyForDownloadsGrabberProject" xml:space="preserve"><value>留空则使用 Downloads\Grabber\项目名称。</value></data>
+  <data name="Grabber_OnlyExploreSitesYouAreAllowed" xml:space="preserve"><value>只探索您有权复制的网站。“选项 → 登录”中保存的登录信息会用于匹配的网站。页面按 HTML 读取，不运行脚本。</value></data>
+  <data name="Grabber_Filters" xml:space="preserve"><value>筛选</value></data>
+  <data name="Grabber_FileTypes" xml:space="preserve"><value>文件类型(_T)</value></data>
+  <data name="Grabber_FileTypes2" xml:space="preserve"><value>文件类型</value></data>
+  <data name="Grabber_ExtensionsSeparatedBySpacesOrCommas" xml:space="preserve"><value>扩展名，用空格或逗号分隔，例如：jpg png gif。留空 = 任何文件。</value></data>
+  <data name="Grabber_AddressesMustContain" xml:space="preserve"><value>地址必须包含(_C)</value></data>
+  <data name="Grabber_IncludePatterns" xml:space="preserve"><value>包含模式</value></data>
+  <data name="Grabber_OnePerLineAndAreWildcards" xml:space="preserve"><value>每行一个。* 和 ? 是通配符；以 re: 开头的行表示正则表达式。留空 = 全部。</value></data>
+  <data name="Grabber_SkipAddressesWith" xml:space="preserve"><value>跳过包含以下内容的地址(_S)</value></data>
+  <data name="Grabber_ExcludePatterns" xml:space="preserve"><value>排除模式</value></data>
+  <data name="Grabber_OnePerLineAppliesToPages" xml:space="preserve"><value>每行一个；适用于页面和文件。* 和 ? 是通配符；re: 表示正则表达式。</value></data>
+  <data name="Grabber_FileSizeKB" xml:space="preserve"><value>文件大小(_Z)（KB）</value></data>
+  <data name="Grabber_AtLeast" xml:space="preserve"><value>至少</value></data>
+  <data name="Grabber_MinimumSizeInKB" xml:space="preserve"><value>最小大小（KB）</value></data>
+  <data name="Grabber_AtMost" xml:space="preserve"><value>至多</value></data>
+  <data name="Grabber_MaximumSizeInKB" xml:space="preserve"><value>最大大小（KB）</value></data>
+  <data name="Grabber_EmptyNoLimitCheckedWithOne" xml:space="preserve"><value>留空 = 不限制；每个文件用一次请求检查</value></data>
+  <data name="Grabber_AlsoCollectFilesStoredOnOther" xml:space="preserve"><value>同时收集存放在其他网站(_O)（CDN）上的文件；不会探索这些网站的页面</value></data>
+  <data name="Grabber_Limits" xml:space="preserve"><value>限制</value></data>
+  <data name="Grabber_LinkDepth" xml:space="preserve"><value>链接深度(_D)</value></data>
+  <data name="Grabber_LinkDepth2" xml:space="preserve"><value>链接深度</value></data>
+  <data name="Grabber_0StartPageOnly" xml:space="preserve"><value>0 = 仅起始页</value></data>
+  <data name="Grabber_AtMost2" xml:space="preserve"><value>最多</value></data>
+  <data name="Grabber_MaximumPages" xml:space="preserve"><value>最大页数</value></data>
+  <data name="Grabber_PagesAnd" xml:space="preserve"><value>个页面和</value></data>
+  <data name="Grabber_MaximumFiles" xml:space="preserve"><value>最大文件数</value></data>
+  <data name="Grabber_Files" xml:space="preserve"><value>个文件</value></data>
+  <data name="Grabber_PauseBetweenRequests" xml:space="preserve"><value>请求间隔(_U)</value></data>
+  <data name="Grabber_PauseBetweenRequestsInMilliseconds" xml:space="preserve"><value>请求间隔（毫秒）</value></data>
+  <data name="Grabber_MsRobotsTxtCrawlDelayIs" xml:space="preserve"><value>毫秒（如果 robots.txt 的 Crawl-delay 更长则使用它）</value></data>
+  <data name="Grabber_ExplorePagesOn" xml:space="preserve"><value>探索页面范围(_X)</value></data>
+  <data name="Grabber_ExplorePagesOn2" xml:space="preserve"><value>探索页面范围</value></data>
+  <data name="Grabber_Domains" xml:space="preserve"><value>域名(_N)</value></data>
+  <data name="Grabber_Domains2" xml:space="preserve"><value>域名</value></data>
+  <data name="Grabber_ExtraDomainsToExploreSeparatedBy" xml:space="preserve"><value>要额外探索的域名，用空格或逗号分隔（包括子域名）。</value></data>
+  <data name="Grabber_ObeyTheSiteSRobotsTxt" xml:space="preserve"><value>遵守网站的 robots.txt(_R)（推荐）</value></data>
+  <data name="Grabber_OnlyTurnThisOffForSites" xml:space="preserve"><value>仅对您拥有或有权复制的网站关闭此项。</value></data>
+  <data name="Grabber_Saving" xml:space="preserve"><value>保存</value></data>
+  <data name="Grabber_KeepTheSiteSFolderStructure" xml:space="preserve"><value>保留网站的文件夹结构(_K)（网站名称\文件夹\文件）</value></data>
+  <data name="Grabber_SaveTheExploredPagesTooCopy" xml:space="preserve"><value>同时保存探索到的页面(_P)（网站副本）</value></data>
+  <data name="Grabber_ChangeLinksInSavedPagesTo" xml:space="preserve"><value>将已保存页面中的链接改为本地副本(_C)（离线浏览）</value></data>
+  <data name="Grabber_OnLaterRunsMarkFilesThat" xml:space="preserve"><value>以后运行时，标记服务器上未更改(_U)的文件并跳过</value></data>
+  <data name="Grabber_RunAgainEvery" xml:space="preserve"><value>每隔多久再次运行(_R)</value></data>
+  <data name="Grabber_RunAgainEveryHours" xml:space="preserve"><value>每隔几小时再次运行</value></data>
+  <data name="Grabber_HoursAndDownloadWhatIsNew" xml:space="preserve"><value>小时并下载新内容（0 = 从不；Velocity 必须在运行）</value></data>
+  <data name="Grabber_ExploreSite" xml:space="preserve"><value>探索网站(_E)</value></data>
+  <data name="Grabber_ExploreAndDownloadAll" xml:space="preserve"><value>探索并全部下载(_A)</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>停止(_T)</value></data>
+  <data name="Grabber_SelectAll" xml:space="preserve"><value>全选(_L)</value></data>
+  <data name="Grabber_SelectNone" xml:space="preserve"><value>全不选(_O)</value></data>
+  <data name="Grabber_DownloadSelected" xml:space="preserve"><value>下载所选(_S)</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Grabber_FilesFound" xml:space="preserve"><value>找到的文件</value></data>
+  <data name="Grabber_File" xml:space="preserve"><value>文件</value></data>
+  <data name="Common_Type" xml:space="preserve"><value>类型</value></data>
+  <data name="Common_Size" xml:space="preserve"><value>大小</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Common_Address" xml:space="preserve"><value>地址</value></data>
+  <data name="Main_VelocityDownloadManager" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="Main_Tasks" xml:space="preserve"><value>任务(_T)</value></data>
+  <data name="Main_Downloads" xml:space="preserve"><value>下载(_D)</value></data>
+  <data name="Main_View" xml:space="preserve"><value>查看(_V)</value></data>
+  <data name="Main_Theme" xml:space="preserve"><value>主题(_T)</value></data>
+  <data name="Main_System" xml:space="preserve"><value>跟随系统(_S)</value></data>
+  <data name="Main_Light" xml:space="preserve"><value>浅色(_L)</value></data>
+  <data name="Main_Dark" xml:space="preserve"><value>深色(_D)</value></data>
+  <data name="Main_Columns" xml:space="preserve"><value>列(_C)</value></data>
+  <data name="Main_Help" xml:space="preserve"><value>帮助(_H)</value></data>
+  <data name="Main_AddURL" xml:space="preserve"><value>添加 URL</value></data>
+  <data name="Main_AddADownloadCtrlN" xml:space="preserve"><value>添加下载 (Ctrl+N)</value></data>
+  <data name="Common_Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="Main_ResumeSelectedCtrlR" xml:space="preserve"><value>继续所选 (Ctrl+R)</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="Main_PauseSelectedCtrlP" xml:space="preserve"><value>暂停所选 (Ctrl+P)</value></data>
+  <data name="Main_ResumeAll" xml:space="preserve"><value>全部继续</value></data>
+  <data name="Main_ResumeAllCtrlShiftR" xml:space="preserve"><value>全部继续 (Ctrl+Shift+R)</value></data>
+  <data name="Main_PauseAll" xml:space="preserve"><value>全部暂停</value></data>
+  <data name="Main_PauseAllCtrlShiftP" xml:space="preserve"><value>全部暂停 (Ctrl+Shift+P)</value></data>
+  <data name="Main_StartQueue" xml:space="preserve"><value>启动队列</value></data>
+  <data name="Main_StartTheSelectedQueueMainIf" xml:space="preserve"><value>启动所选队列（未选择时为主队列）</value></data>
+  <data name="Main_StopQueue" xml:space="preserve"><value>停止队列</value></data>
+  <data name="Main_StopTheSelectedQueue" xml:space="preserve"><value>停止所选队列</value></data>
+  <data name="Common_Queues" xml:space="preserve"><value>队列</value></data>
+  <data name="Main_QueuesAndSchedulerCtrlQ" xml:space="preserve"><value>队列和计划 (Ctrl+Q)</value></data>
+  <data name="Main_SiteGrabberCtrlG" xml:space="preserve"><value>网站抓取器 (Ctrl+G)</value></data>
+  <data name="Main_Grabber" xml:space="preserve"><value>抓取器</value></data>
+  <data name="Main_Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Main_DeleteSelectedDel" xml:space="preserve"><value>删除所选 (Del)</value></data>
+  <data name="Common_Options" xml:space="preserve"><value>选项</value></data>
+  <data name="Main_OptionsCtrl" xml:space="preserve"><value>选项 (Ctrl+,)</value></data>
+  <data name="Main_SearchDownloads" xml:space="preserve"><value>搜索下载</value></data>
+  <data name="Main_SearchByFileNameOrAddress" xml:space="preserve"><value>按文件名或地址搜索 (Ctrl+F)</value></data>
+  <data name="Main_Connecting" xml:space="preserve"><value>正在连接…</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>类别</value></data>
+  <data name="Main_Downloads2" xml:space="preserve"><value>下载</value></data>
+  <data name="Main_MoveToQueue" xml:space="preserve"><value>移到队列(_Q)</value></data>
+  <data name="Main_Progress" xml:space="preserve"><value>进度</value></data>
+  <data name="Common_Downloaded" xml:space="preserve"><value>已下载</value></data>
+  <data name="Main_AvgSpeed" xml:space="preserve"><value>平均速度</value></data>
+  <data name="Common_TimeLeft" xml:space="preserve"><value>剩余时间</value></data>
+  <data name="Main_Category" xml:space="preserve"><value>类别</value></data>
+  <data name="Main_Date" xml:space="preserve"><value>日期</value></data>
+  <data name="Media_DownloadVideoOrAudioStream" xml:space="preserve"><value>下载视频或音频流</value></data>
+  <data name="Media_StreamAddressHLSM3u8OrDASH" xml:space="preserve"><value>流地址(_A)（HLS .m3u8 或 DASH .mpd）</value></data>
+  <data name="Media_StreamAddress" xml:space="preserve"><value>流地址</value></data>
+  <data name="Media_CheckStream" xml:space="preserve"><value>检查流(_C)</value></data>
+  <data name="Media_OnlyStreamsYouAreAllowedTo" xml:space="preserve"><value>仅限您有权下载的流。不支持受 DRM 保护的流和直播流。</value></data>
+  <data name="Media_Format" xml:space="preserve"><value>格式(_F)</value></data>
+  <data name="Media_Format2" xml:space="preserve"><value>格式</value></data>
+  <data name="Media_Quality" xml:space="preserve"><value>画质(_Q)</value></data>
+  <data name="Media_VideoQuality" xml:space="preserve"><value>视频画质</value></data>
+  <data name="Media_Audio" xml:space="preserve"><value>音频(_D)</value></data>
+  <data name="Media_AudioTrack" xml:space="preserve"><value>音轨</value></data>
+  <data name="Media_Subtitles" xml:space="preserve"><value>字幕(_B)</value></data>
+  <data name="Media_Subtitles2" xml:space="preserve"><value>字幕</value></data>
+  <data name="Media_LeaveEmptyToUseTheVideo" xml:space="preserve"><value>留空则使用“视频”或“音乐”类别文件夹。</value></data>
+  <data name="Media_WithoutExtensionTheFormatDecidesIt" xml:space="preserve"><value>不含扩展名；由格式决定。</value></data>
+  <data name="Media_SegmentsDownloadedAtTheSameTime" xml:space="preserve"><value>个片段同时下载</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Options_General" xml:space="preserve"><value>常规</value></data>
+  <data name="Options_DownloadsAtTheSameTime" xml:space="preserve"><value>同时下载数(_T)</value></data>
+  <data name="Options_DownloadsAtTheSameTime2" xml:space="preserve"><value>同时下载数</value></data>
+  <data name="Options_DefaultConnectionsPerDownload2" xml:space="preserve"><value>每个下载的默认连接数</value></data>
+  <data name="Options_Theme" xml:space="preserve"><value>主题(_H)</value></data>
+  <data name="Options_Theme2" xml:space="preserve"><value>主题</value></data>
+  <data name="Options_System" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Options_Light" xml:space="preserve"><value>浅色</value></data>
+  <data name="Options_Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="Options_ShowANotificationWhenADownload" xml:space="preserve"><value>下载完成时显示通知(_N)</value></data>
+  <data name="Options_MarkDownloadedFilesAsComingFrom" xml:space="preserve"><value>将下载的文件标记为来自 Internet(_I)（推荐）</value></data>
+  <data name="Options_AddsWindowsMarkOfTheWeb" xml:space="preserve"><value>添加 Windows“网络标记”，让 SmartScreen 和 Office 谨慎对待下载的文件。</value></data>
+  <data name="Options_OfferToDownloadLinksICopy" xml:space="preserve"><value>提议下载我复制的链接(_L)（监视剪贴板）</value></data>
+  <data name="Options_WhenYouCopyALinkTo" xml:space="preserve"><value>当您复制的链接指向“浏览器”选项卡列表中的文件类型时，Velocity 会询问是否下载。</value></data>
+  <data name="Options_KeepTheComputerAwakeWhileDownloading" xml:space="preserve"><value>下载时保持计算机唤醒(_W)</value></data>
+  <data name="Options_StartVelocityWhenISignIn" xml:space="preserve"><value>登录 Windows 时启动 Velocity(_S)</value></data>
+  <data name="Options_RunsTheBackgroundServiceAtSign" xml:space="preserve"><value>登录时运行后台服务，让计划的和中断的下载继续进行。</value></data>
+  <data name="Options_SaveTo" xml:space="preserve"><value>保存位置</value></data>
+  <data name="Common_Browse2" xml:space="preserve"><value>浏览…</value></data>
+  <data name="Options_TemporaryFolder2" xml:space="preserve"><value>临时文件夹</value></data>
+  <data name="Options_WhereUnfinishedDownloadsAreStoredEmpty" xml:space="preserve"><value>未完成的下载存放在这里。留空 = 存放在最终文件旁边（最快：完成时无需复制）。</value></data>
+  <data name="Options_AddCategory" xml:space="preserve"><value>添加类别(_A)</value></data>
+  <data name="Options_RemoveCategory" xml:space="preserve"><value>删除类别(_R)</value></data>
+  <data name="Options_CatchDownloadsStartedInTheBrowser" xml:space="preserve"><value>接管在浏览器中开始的下载(_D)</value></data>
+  <data name="Options_AskBeforeStartingACaughtDownload" xml:space="preserve"><value>开始接管的下载前询问(_S)</value></data>
+  <data name="Options_SendTheBrowserSCookiesFor" xml:space="preserve"><value>为下载所在网站发送浏览器的 Cookie（下载需要登录的文件时需要；Cookie 只发送到该网站）</value></data>
+  <data name="Options_FileTypesToCatch" xml:space="preserve"><value>要接管的文件类型</value></data>
+  <data name="Options_ExcludedSites" xml:space="preserve"><value>排除的网站</value></data>
+  <data name="Options_SkipFilesSmallerThanKB" xml:space="preserve"><value>跳过小于此大小的文件（_KB）</value></data>
+  <data name="Options_MinimumFileSizeInKB" xml:space="preserve"><value>最小文件大小（KB）</value></data>
+  <data name="Options_Connection" xml:space="preserve"><value>连接</value></data>
+  <data name="Options_ConnectionTimeoutSeconds" xml:space="preserve"><value>连接超时(_T)（秒）</value></data>
+  <data name="Options_ConnectionTimeoutInSeconds" xml:space="preserve"><value>连接超时（秒）</value></data>
+  <data name="Options_RetriesAfterErrors" xml:space="preserve"><value>出错后重试次数(_R)</value></data>
+  <data name="Options_RetriesAfterErrors2" xml:space="preserve"><value>出错后重试次数</value></data>
+  <data name="Options_TotalSpeedLimitKBS0" xml:space="preserve"><value>总速度限制(_L)（KB/s，0 = 不限）</value></data>
+  <data name="Options_TotalSpeedLimitInKBPer" xml:space="preserve"><value>总速度限制（KB/秒）</value></data>
+  <data name="Options_ConnectionsPerServer0Unlimited" xml:space="preserve"><value>每台服务器的连接数(_S)（0 = 不限）</value></data>
+  <data name="Options_ConnectionsPerServer" xml:space="preserve"><value>每台服务器的连接数</value></data>
+  <data name="Options_DownloadQuota" xml:space="preserve"><value>下载配额</value></data>
+  <data name="Options_DownloadAtMost" xml:space="preserve"><value>最多下载</value></data>
+  <data name="Options_QuotaInMegabytes" xml:space="preserve"><value>配额（MB）</value></data>
+  <data name="Options_MBEvery" xml:space="preserve"><value>MB，每</value></data>
+  <data name="Options_QuotaPeriodInHours" xml:space="preserve"><value>配额周期（小时）</value></data>
+  <data name="Options_Proxy" xml:space="preserve"><value>代理</value></data>
+  <data name="Options_NoProxy" xml:space="preserve"><value>不使用代理(_N)</value></data>
+  <data name="Options_UseWindowsProxySettingsRecommended" xml:space="preserve"><value>使用 Windows 代理设置(_W)（推荐）</value></data>
+  <data name="Options_ManualProxy" xml:space="preserve"><value>手动代理(_M)</value></data>
+  <data name="Options_ProxyAddress" xml:space="preserve"><value>代理地址</value></data>
+  <data name="Options_ForExampleHttpProxy8080Socks5h" xml:space="preserve"><value>例如 http://proxy:8080、socks5h://proxy:1080（socks5h 通过代理解析名称）</value></data>
+  <data name="Options_ProxyUserName" xml:space="preserve"><value>代理用户名</value></data>
+  <data name="Options_ProxyPassword" xml:space="preserve"><value>代理密码</value></data>
+  <data name="Options_SavedInWindowsCredentialManagerLeave" xml:space="preserve"><value>保存在 Windows 凭据管理器中。留空则保留已保存的密码。</value></data>
+  <data name="Options_BypassFor" xml:space="preserve"><value>不使用代理的主机</value></data>
+  <data name="Options_HostsThatBypassTheProxy" xml:space="preserve"><value>不使用代理的主机</value></data>
+  <data name="Options_SeparatedBySemicolonsEGLocal" xml:space="preserve"><value>用分号分隔，例如 &lt;local&gt;; *.corp.example; 10.*</value></data>
+  <data name="Options_Logins" xml:space="preserve"><value>登录</value></data>
+  <data name="Options_SavedLoginsAreUsedForDownloads" xml:space="preserve"><value>已保存的登录信息用于从这些网站（及其子域名）下载。密码存储在 Windows 凭据管理器中，绝不存放在 Velocity 的文件里。</value></data>
+  <data name="Options_SavedLogins" xml:space="preserve"><value>已保存的登录</value></data>
+  <data name="Options_SiteEGExampleCom" xml:space="preserve"><value>网站（例如 example.com）</value></data>
+  <data name="Options_Media" xml:space="preserve"><value>媒体(_M)</value></data>
+  <data name="Options_VelocityDownloadsHLSAndDASHStreams" xml:space="preserve"><value>Velocity 可下载您有权下载的 HLS 和 DASH 流。不支持受 DRM 保护的流和直播流。FFmpeg（一个单独的免费程序）用于合并视频和音频以及转换格式；以原格式保存单个流时不需要它。</value></data>
+  <data name="Options_FFmpegProgramFfmpegExe" xml:space="preserve"><value>FFmpeg 程序(_F)（ffmpeg.exe）</value></data>
+  <data name="Options_FFmpegPath" xml:space="preserve"><value>FFmpeg 路径</value></data>
+  <data name="Options_LeaveEmptyToUseFfmpegExe" xml:space="preserve"><value>留空则使用 Velocity 旁边或 PATH 中的 ffmpeg.exe。</value></data>
+  <data name="Options_Browse" xml:space="preserve"><value>浏览(_R)…</value></data>
+  <data name="Options_DefaultVideoFormat" xml:space="preserve"><value>默认视频格式(_F)</value></data>
+  <data name="Options_DefaultVideoFormat2" xml:space="preserve"><value>默认视频格式</value></data>
+  <data name="Options_MP4" xml:space="preserve"><value>MP4</value></data>
+  <data name="Options_MKV" xml:space="preserve"><value>MKV</value></data>
+  <data name="Options_WebM" xml:space="preserve"><value>WebM</value></data>
+  <data name="Options_MPEGTS" xml:space="preserve"><value>MPEG-TS</value></data>
+  <data name="Options_ShowDownloadPanelOnPagesWith" xml:space="preserve"><value>在有视频的页面上显示下载面板</value></data>
+  <data name="Options_ShowADownloadVideoPanelOn" xml:space="preserve"><value>在播放流的网页上显示“下载视频”面板(_P)（浏览器扩展）</value></data>
+  <data name="Options_Security" xml:space="preserve"><value>安全(_U)</value></data>
+  <data name="Options_ScanFinishedDownloadsForViruses" xml:space="preserve"><value>扫描已完成下载中的病毒</value></data>
+  <data name="Options_ScanFinishedDownloadsWithAVirus" xml:space="preserve"><value>使用病毒扫描程序扫描已完成的下载(_V)</value></data>
+  <data name="Options_ScannerProgramEmptyMicrosoftDefender" xml:space="preserve"><value>扫描程序(_P)（留空 = Microsoft Defender）</value></data>
+  <data name="Options_ScannerProgram" xml:space="preserve"><value>扫描程序</value></data>
+  <data name="Options_Browse2" xml:space="preserve"><value>浏览(_W)…</value></data>
+  <data name="Options_ScannerArgumentsFileTheDownloadedFile" xml:space="preserve"><value>扫描程序参数(_A)（{file} = 下载的文件）</value></data>
+  <data name="Options_ScannerArguments" xml:space="preserve"><value>扫描程序参数</value></data>
+  <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>每个下载完成后运行扫描程序。如果它报告问题（退出代码不是 0），该下载会显示警告，Windows 会显示通知。参数用空格分隔；含空格的参数请用双引号括起来。</value></data>
+  <data name="Options_Updates" xml:space="preserve"><value>更新(_U)</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>除非您在此输入更新服务器地址，否则 Velocity 不会联系任何更新服务器。只有使用本程序内置的发布者密钥签名、且下载的安装程序与签名中的大小和 SHA-256 一致时，才会安装更新。</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>更新地址(_A)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>更新地址</value></data>
+  <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>随每个版本发布的已签名更新信息的 https:// 地址。</value></data>
+  <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>每周检查一次更新</value></data>
+  <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>每周自动检查一次更新(_W)</value></data>
+  <data name="Options_CheckNow" xml:space="preserve"><value>立即检查(_N)</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>下载更新(_D)</value></data>
+  <data name="Options_InstallUpdate" xml:space="preserve"><value>安装更新(_I)</value></data>
+  <data name="Options_ReleaseNotes" xml:space="preserve"><value>发行说明</value></data>
+  <data name="Progress_OverallProgress" xml:space="preserve"><value>总体进度</value></data>
+  <data name="Progress_FileSize" xml:space="preserve"><value>文件大小</value></data>
+  <data name="Progress_PartsOfTheFile" xml:space="preserve"><value>文件的各个部分</value></data>
+  <data name="Progress_SpeedLimitInKBPerSecond" xml:space="preserve"><value>速度限制（KB/秒）</value></data>
+  <data name="Progress_Apply" xml:space="preserve"><value>应用(_Y)</value></data>
+  <data name="Progress_Details" xml:space="preserve"><value>详细信息(_D)</value></data>
+  <data name="Progress_DownloadDetails" xml:space="preserve"><value>下载详细信息</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>打开(_O)</value></data>
+  <data name="Progress_OpenFolder" xml:space="preserve"><value>打开文件夹(_F)</value></data>
+  <data name="Progress_Pause" xml:space="preserve"><value>暂停(_P)</value></data>
+  <data name="Queues_NewQueue" xml:space="preserve"><value>新建队列(_N)</value></data>
+  <data name="Queues_QueueName" xml:space="preserve"><value>队列名称</value></data>
+  <data name="Queues_DownloadsAtTheSameTime" xml:space="preserve"><value>同时下载数(_S)</value></data>
+  <data name="Queues_DownloadsAtTheSameTimeIn" xml:space="preserve"><value>此队列中的同时下载数</value></data>
+  <data name="Queues_0NoLimitBesidesTheGlobal" xml:space="preserve"><value>0 = 除全局限制外不限制</value></data>
+  <data name="Queues_StartNow" xml:space="preserve"><value>立即开始(_S)</value></data>
+  <data name="Queues_Schedule" xml:space="preserve"><value>计划</value></data>
+  <data name="Queues_StartTime" xml:space="preserve"><value>开始时间</value></data>
+  <data name="Queues_StopTime" xml:space="preserve"><value>停止时间</value></data>
+  <data name="Queues_OneTimeDate" xml:space="preserve"><value>一次性日期</value></data>
+  <data name="Queues_ActionWhenFinished" xml:space="preserve"><value>完成后的操作</value></data>
+  <data name="Queues_ProgramToRun" xml:space="preserve"><value>要运行的程序</value></data>
+  <data name="Queues_ArgumentsOnePerLine" xml:space="preserve"><value>参数（每行一个）</value></data>
+  <data name="Queues_ProgramArgumentsOnePerLine" xml:space="preserve"><value>程序参数，每行一个</value></data>
+  <data name="Queues_CheckFinishedFilesForChangesEvery" xml:space="preserve"><value>检查已完成文件是否有更改，间隔</value></data>
+  <data name="Queues_SynchronizationIntervalInMinutes" xml:space="preserve"><value>同步间隔（分钟）</value></data>
+  <data name="Cmd_AddUrl" xml:space="preserve"><value>添加 URL(_A)…</value></data>
+  <data name="Cmd_AddMedia" xml:space="preserve"><value>添加视频或音频流(_V)…</value></data>
+  <data name="Cmd_Grabber" xml:space="preserve"><value>网站抓取器(_G)…</value></data>
+  <data name="Cmd_Resume" xml:space="preserve"><value>继续(_R)</value></data>
+  <data name="Cmd_Pause" xml:space="preserve"><value>暂停(_P)</value></data>
+  <data name="Cmd_ResumeAll" xml:space="preserve"><value>全部继续(_L)</value></data>
+  <data name="Cmd_PauseAll" xml:space="preserve"><value>全部暂停(_A)</value></data>
+  <data name="Cmd_Delete" xml:space="preserve"><value>删除(_D)</value></data>
+  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>连同文件一起删除(_F)</value></data>
+  <data name="Cmd_Restart" xml:space="preserve"><value>重新开始(_S)</value></data>
+  <data name="Cmd_RefreshAddress" xml:space="preserve"><value>刷新下载地址(_A)…</value></data>
+  <data name="Cmd_OpenFile" xml:space="preserve"><value>打开(_O)</value></data>
+  <data name="Cmd_OpenFolder" xml:space="preserve"><value>打开文件夹(_F)</value></data>
+  <data name="Cmd_CopyUrl" xml:space="preserve"><value>复制地址(_C)</value></data>
+  <data name="Cmd_Properties" xml:space="preserve"><value>进度和详细信息(_P)…</value></data>
+  <data name="Cmd_Options" xml:space="preserve"><value>选项(_O)…</value></data>
+  <data name="Cmd_Find" xml:space="preserve"><value>查找(_F)</value></data>
+  <data name="Cmd_CloseWindow" xml:space="preserve"><value>关闭窗口(_C)</value></data>
+  <data name="Cmd_ExitAll" xml:space="preserve"><value>退出 Velocity（停止下载）(_X)</value></data>
+  <data name="Cmd_CheckUpdates" xml:space="preserve"><value>检查更新(_U)…</value></data>
+  <data name="Cmd_About" xml:space="preserve"><value>关于(_A)</value></data>
+  <data name="Cmd_StartQueue" xml:space="preserve"><value>启动队列(_S)</value></data>
+  <data name="Cmd_StopQueue" xml:space="preserve"><value>停止队列(_T)</value></data>
+  <data name="Cmd_ManageQueues" xml:space="preserve"><value>队列和计划(_Q)…</value></data>
+  <data name="Cmd_MoveUp" xml:space="preserve"><value>上移(_U)</value></data>
+  <data name="Cmd_MoveDown" xml:space="preserve"><value>下移(_W)</value></data>
+  <data name="Fmt_DaysHours" xml:space="preserve"><value>{0} 天 {1} 小时</value></data>
+  <data name="Fmt_HoursMinutes" xml:space="preserve"><value>{0} 小时 {1:00} 分</value></data>
+  <data name="Fmt_MinutesSeconds" xml:space="preserve"><value>{0} 分 {1:00} 秒</value></data>
+  <data name="Fmt_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Fmt_PerSecond" xml:space="preserve"><value>{0}/秒</value></data>
+  <data name="Status_Queued" xml:space="preserve"><value>排队中</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>下载中</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="Status_Complete" xml:space="preserve"><value>已完成</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Status_ErrorWith" xml:space="preserve"><value>错误：{0}</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>未知</value></data>
+  <data name="Main_GeneralCategory" xml:space="preserve"><value>常规</value></data>
+  <data name="Main_MainQueue" xml:space="preserve"><value>主队列</value></data>
+  <data name="Progress_SegmentsSummary" xml:space="preserve"><value>已下载 {0}%，分 {1} 部分，{2} 个活动连接</value></data>
+  <data name="Progress_SizeUnknown" xml:space="preserve"><value>大小未知</value></data>
+  <data name="Progress_SpeedGraphName" xml:space="preserve"><value>速度图，当前 {0}，峰值 {1}</value></data>
+  <data name="Progress_Peak" xml:space="preserve"><value>峰值 {0}</value></data>
+  <data name="App_CannotConnect" xml:space="preserve"><value>无法连接到 Velocity 服务。
+
+{0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="AddUrl_FromBrowserOne" xml:space="preserve"><value>来自浏览器的下载</value></data>
+  <data name="AddUrl_FromBrowserMany" xml:space="preserve"><value>来自浏览器的 {0} 个下载</value></data>
+  <data name="AddUrl_FromPage" xml:space="preserve"><value>来自：{0}</value></data>
+  <data name="AddUrl_QueueHint" xml:space="preserve"><value>此队列运行时开始（“启动队列”或其计划）</value></data>
+  <data name="AddUrl_OneAddress" xml:space="preserve"><value>1 个地址</value></data>
+  <data name="AddUrl_ManyAddresses" xml:space="preserve"><value>{0} 个地址：每个都将成为单独的下载</value></data>
+  <data name="AddUrl_StartMany" xml:space="preserve"><value>开始 {0} 个下载(_S)</value></data>
+  <data name="AddUrl_StartOne" xml:space="preserve"><value>开始下载(_S)</value></data>
+  <data name="AddUrl_PickFolder" xml:space="preserve"><value>下载保存到</value></data>
+  <data name="AddUrl_NeedAddress" xml:space="preserve"><value>请至少输入一个 http、https 或 ftp 地址。</value></data>
+  <data name="AddUrl_FolderNotFull" xml:space="preserve"><value>文件夹必须是完整路径，例如 C:\Downloads。</value></data>
+  <data name="AddUrl_DuplicateQuestion" xml:space="preserve"><value>此地址已在下载列表中：
+{0}
+
+要再次下载吗？新文件会使用带编号的名称，例如“file (2).zip”。</value></data>
+  <data name="AddUrl_DuplicateTitle" xml:space="preserve"><value>已在列表中</value></data>
+  <data name="Progress_FinalAddress" xml:space="preserve"><value>最终地址：{0}</value></data>
+  <data name="Progress_ContentType" xml:space="preserve"><value>内容类型：{0}</value></data>
+  <data name="Progress_ETag" xml:space="preserve"><value>ETag：{0}</value></data>
+  <data name="Progress_LastModified" xml:space="preserve"><value>上次修改：{0}</value></data>
+  <data name="Progress_Checksum" xml:space="preserve"><value>预期校验和：{0}</value></data>
+  <data name="Progress_Parts" xml:space="preserve"><value>部分数：{0}</value></data>
+  <data name="Progress_ResumeYes" xml:space="preserve"><value>支持</value></data>
+  <data name="Progress_ResumeNo" xml:space="preserve"><value>服务器不支持</value></data>
+  <data name="Progress_LimitInvalid" xml:space="preserve"><value>请输入以 KB/s 为单位的整数限制。</value></data>
+  <data name="Main_ConnectionLost" xml:space="preserve"><value>与 Velocity 服务的连接已断开。下载已保存；请重新打开 Velocity 以继续。</value></data>
+  <data name="Main_StatusCounts" xml:space="preserve"><value>{0} 个下载 · {1} 个活动</value></data>
+  <data name="Main_StatusQueued" xml:space="preserve"><value> · {0} 个排队</value></data>
+  <data name="Main_StatusQuota" xml:space="preserve"><value> · 已达到下载配额</value></data>
+  <data name="Main_TotalSpeed" xml:space="preserve"><value>总计 {0}</value></data>
+  <data name="Main_AllDownloads" xml:space="preserve"><value>所有下载</value></data>
+  <data name="Main_QueuesNode" xml:space="preserve"><value>队列</value></data>
+  <data name="Main_Unfinished" xml:space="preserve"><value>未完成</value></data>
+  <data name="Main_Finished" xml:space="preserve"><value>已完成</value></data>
+  <data name="Main_NDownloads" xml:space="preserve"><value>{0} 个下载</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>要从列表中删除 {0}，并将下载的文件移到回收站吗？</value></data>
+  <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>要从列表中删除 {0} 吗？已下载的文件会保留；未完成的部分文件会被删除。</value></data>
+  <data name="Main_DeleteTitle" xml:space="preserve"><value>删除</value></data>
+  <data name="Main_RestartQuestion" xml:space="preserve"><value>要从头重新下载“{0}”吗？</value></data>
+  <data name="Main_RestartTitle" xml:space="preserve"><value>重新开始</value></data>
+  <data name="Main_RefreshTitle" xml:space="preserve"><value>刷新下载地址</value></data>
+  <data name="Main_RefreshPrompt" xml:space="preserve"><value>输入此文件的新地址（例如从网站重新复制的链接）。Velocity 会在继续之前检查它是否指向同一个文件。</value></data>
+  <data name="Main_FileGone" xml:space="preserve"><value>文件已不存在：
+{0}</value></data>
+  <data name="Main_FolderMissing" xml:space="preserve"><value>文件夹尚不存在：
+{0}</value></data>
+  <data name="Main_ExitWithActive" xml:space="preserve"><value>要完全退出 Velocity 吗？{0} 个活动或排队的下载将暂停，并在下次启动 Velocity 时继续。</value></data>
+  <data name="Main_ExitQuestion" xml:space="preserve"><value>要完全退出 Velocity（包括托盘图标）吗？</value></data>
+  <data name="Main_ExitTitle" xml:space="preserve"><value>退出</value></data>
+  <data name="Main_AboutText" xml:space="preserve"><value>Velocity Download Manager
+
+应用版本 {0}
+服务版本 {1}
+
+开源下载管理器。无广告，无遥测。</value></data>
+  <data name="Main_AboutTitle" xml:space="preserve"><value>关于 Velocity</value></data>
+  <data name="Media_DefaultAudio" xml:space="preserve"><value>默认（内含或最佳）</value></data>
+  <data name="Media_NeedAddress" xml:space="preserve"><value>请输入 .m3u8 或 .mpd 流的 http 或 https 地址。</value></data>
+  <data name="Media_Reading" xml:space="preserve"><value>正在读取流…</value></data>
+  <data name="Media_Drm" xml:space="preserve"><value>此流受 DRM 保护。Velocity 不下载受保护的内容。</value></data>
+  <data name="Media_Live" xml:space="preserve"><value>这是直播流。只能下载有结尾的流（点播视频）。</value></data>
+  <data name="Media_Summary" xml:space="preserve"><value>{0} 流{1}：{2}，{3}，{4}。</value></data>
+  <data name="Media_QualitiesOne" xml:space="preserve"><value>1 种视频画质</value></data>
+  <data name="Media_QualitiesMany" xml:space="preserve"><value>{0} 种视频画质</value></data>
+  <data name="Media_AudioTracksOne" xml:space="preserve"><value>1 条音轨</value></data>
+  <data name="Media_AudioTracksMany" xml:space="preserve"><value>{0} 条音轨</value></data>
+  <data name="Media_SubtitleTracksOne" xml:space="preserve"><value>1 条字幕轨</value></data>
+  <data name="Media_SubtitleTracksMany" xml:space="preserve"><value>{0} 条字幕轨</value></data>
+  <data name="Media_NoFfmpegNeeded" xml:space="preserve"><value>无需 FFmpeg</value></data>
+  <data name="Media_NeedsFfmpeg" xml:space="preserve"><value>需要 FFmpeg（选项 → 媒体），除非流已经是此格式</value></data>
+  <data name="Media_FolderNotFull" xml:space="preserve"><value>文件夹必须是完整路径，例如 C:\Videos。</value></data>
+  <data name="Queues_ActExit" xml:space="preserve"><value>退出 Velocity</value></data>
+  <data name="Queues_ActHangup" xml:space="preserve"><value>断开拨号 / VPN 连接</value></data>
+  <data name="Queues_ActSleep" xml:space="preserve"><value>使计算机睡眠</value></data>
+  <data name="Queues_ActHibernate" xml:space="preserve"><value>使计算机休眠</value></data>
+  <data name="Queues_ActShutdown" xml:space="preserve"><value>关闭计算机</value></data>
+  <data name="Queues_NotSaved" xml:space="preserve"><value>尚未保存</value></data>
+  <data name="Queues_Running" xml:space="preserve"><value>运行中 · {0} 个活动，{1} 个等待</value></data>
+  <data name="Queues_Stopped" xml:space="preserve"><value>已停止 · {0} 个等待</value></data>
+  <data name="Queues_ErrParallel" xml:space="preserve"><value>同时下载数必须为 0–32。</value></data>
+  <data name="Queues_ErrTime" xml:space="preserve"><value>时间格式必须类似 07:30（24 小时制）。</value></data>
+  <data name="Queues_ErrSync" xml:space="preserve"><value>同步间隔必须为 0–10080 分钟。</value></data>
+  <data name="Queues_ErrProgram" xml:space="preserve"><value>请选择要运行的现有程序。</value></data>
+  <data name="Queues_ProgramFilter" xml:space="preserve"><value>程序|*.exe;*.bat;*.cmd|所有文件|*.*</value></data>
+  <data name="Queues_NewName" xml:space="preserve"><value>队列 {0}</value></data>
+  <data name="Queues_DeleteQuestion" xml:space="preserve"><value>要删除队列“{0}”吗？其中的下载将移到主队列。</value></data>
+  <data name="Common_SaveToDialog" xml:space="preserve"><value>保存到</value></data>
+  <data name="Grabber_StUnchanged" xml:space="preserve"><value>未更改</value></data>
+  <data name="Grabber_StChanged" xml:space="preserve"><value>已更改</value></data>
+  <data name="Grabber_StAdded" xml:space="preserve"><value>已添加</value></data>
+  <data name="Grabber_StNew" xml:space="preserve"><value>新</value></data>
+  <data name="Grabber_KindPage" xml:space="preserve"><value>页面</value></data>
+  <data name="Grabber_TplImages" xml:space="preserve"><value>图片</value></data>
+  <data name="Grabber_TplAudio" xml:space="preserve"><value>音频</value></data>
+  <data name="Grabber_TplVideo" xml:space="preserve"><value>视频文件</value></data>
+  <data name="Grabber_TplDocuments" xml:space="preserve"><value>文档</value></data>
+  <data name="Grabber_TplSite" xml:space="preserve"><value>整个网站（页面及其使用的所有内容）</value></data>
+  <data name="Grabber_TplCustom" xml:space="preserve"><value>自定义（选择文件类型）</value></data>
+  <data name="Grabber_ScopeSite" xml:space="preserve"><value>同一网站（包括子域名）</value></data>
+  <data name="Grabber_ScopeHost" xml:space="preserve"><value>仅限同一主机名</value></data>
+  <data name="Grabber_ScopeList" xml:space="preserve"><value>同一主机及这些域名</value></data>
+  <data name="Grabber_ErrWhole" xml:space="preserve"><value>{0}必须是整数。</value></data>
+  <data name="Grabber_ErrKb" xml:space="preserve"><value>{0}必须是千字节数，或留空。</value></data>
+  <data name="Grabber_FieldMinSize" xml:space="preserve"><value>最小大小</value></data>
+  <data name="Grabber_FieldMaxSize" xml:space="preserve"><value>最大大小</value></data>
+  <data name="Grabber_FieldDepth" xml:space="preserve"><value>链接深度</value></data>
+  <data name="Grabber_FieldPages" xml:space="preserve"><value>页面限制</value></data>
+  <data name="Grabber_FieldFiles" xml:space="preserve"><value>文件限制</value></data>
+  <data name="Grabber_FieldDelay" xml:space="preserve"><value>请求间隔</value></data>
+  <data name="Grabber_FieldRerun" xml:space="preserve"><value>重新运行间隔</value></data>
+  <data name="Grabber_Saved" xml:space="preserve"><value>项目已保存。</value></data>
+  <data name="Grabber_DeleteQuestion" xml:space="preserve"><value>要删除项目“{0}”吗？已下载的文件保留在原处。</value></data>
+  <data name="Grabber_ExportTitle" xml:space="preserve"><value>导出抓取项目</value></data>
+  <data name="Grabber_FileFilter" xml:space="preserve"><value>抓取项目 (*.vdmgrab.json)|*.vdmgrab.json</value></data>
+  <data name="Grabber_ImportTitle" xml:space="preserve"><value>导入抓取项目</value></data>
+  <data name="Grabber_FileFilterAll" xml:space="preserve"><value>抓取项目 (*.vdmgrab.json)|*.vdmgrab.json|所有文件|*.*</value></data>
+  <data name="Grabber_ImportFailed" xml:space="preserve"><value>无法将此文件读取为抓取项目：{0}</value></data>
+  <data name="Grabber_Imported" xml:space="preserve"><value>已导入。请检查设置，然后保存或探索。</value></data>
+  <data name="Grabber_FileCountOne" xml:space="preserve"><value>1 个文件</value></data>
+  <data name="Grabber_FileCountMany" xml:space="preserve"><value>{0} 个文件</value></data>
+  <data name="Grabber_PagesOne" xml:space="preserve"><value>1 个页面</value></data>
+  <data name="Grabber_PagesMany" xml:space="preserve"><value>{0} 个页面</value></data>
+  <data name="Grabber_AddressesOne" xml:space="preserve"><value>1 个地址</value></data>
+  <data name="Grabber_AddressesMany" xml:space="preserve"><value>{0} 个地址</value></data>
+  <data name="Grabber_Counts" xml:space="preserve"><value>在 {1}上找到 {0}</value></data>
+  <data name="Grabber_CountsErrors" xml:space="preserve"><value>，{0}无法读取</value></data>
+  <data name="Grabber_RunExploring" xml:space="preserve"><value>正在探索… {0}</value></data>
+  <data name="Grabber_RunReady" xml:space="preserve"><value>完成：{0}{1}。请选择文件并单击“下载所选”。</value></data>
+  <data name="Grabber_RunDownloading" xml:space="preserve"><value>已添加下载（{0}）{1}。</value></data>
+  <data name="Grabber_RunStopped" xml:space="preserve"><value>已停止：{0}{1}。</value></data>
+  <data name="Grabber_RunFailed" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="Grabber_RunNew" xml:space="preserve"><value>输入起始地址，选择要收集的内容，然后单击“探索网站”。</value></data>
+  <data name="Grabber_RunIdle" xml:space="preserve"><value>尚未探索。</value></data>
+  <data name="Grabber_Selected" xml:space="preserve"><value>已选择 {0} / {1}</value></data>
+  <data name="Grabber_SelectedBytes" xml:space="preserve"><value> （已知 {0}）</value></data>
+  <data name="Grabber_AddedOne" xml:space="preserve"><value>已添加 1 个下载。</value></data>
+  <data name="Grabber_AddedMany" xml:space="preserve"><value>已添加 {0} 个下载。</value></data>
+  <data name="Options_PwSaved" xml:space="preserve"><value>已保存</value></data>
+  <data name="Options_PwNotSet" xml:space="preserve"><value>未设置</value></data>
+  <data name="Options_ProxyPwSaved" xml:space="preserve"><value>已保存密码。留空则保留。</value></data>
+  <data name="Options_NmHostMissing" xml:space="preserve"><value>在 Velocity.exe 旁边找不到 vdm-nmhost.exe。</value></data>
+  <data name="Options_ExtHelp" xml:space="preserve"><value>1. 在“捕获以下浏览器的下载”中勾选您的浏览器，然后点击“确定”。
+2. 在浏览器中安装 Velocity 扩展：
+   • Chrome、Edge、Brave、Opera、Vivaldi：打开扩展页面，开启开发者模式，选择“加载已解压的扩展程序”，然后选择 Velocity 安装文件夹中的“browser-extension\chromium”文件夹。
+   • Firefox：从 Velocity 安装文件夹安装已签名的附加组件文件。
+3. 单击浏览器工具栏中的 Velocity 按钮：它应显示“已连接”。</value></data>
+  <data name="Options_ExtHelpTitle" xml:space="preserve"><value>安装浏览器扩展</value></data>
+  <data name="Options_NewCategory" xml:space="preserve"><value>新类别</value></data>
+  <data name="Options_ErrDefaultDir" xml:space="preserve"><value>默认文件夹必须是完整路径。</value></data>
+  <data name="Options_ErrTempDir" xml:space="preserve"><value>临时文件夹必须是完整路径或留空。</value></data>
+  <data name="Options_ErrTimeout" xml:space="preserve"><value>超时必须为 5–300 秒。</value></data>
+  <data name="Options_ErrRetries" xml:space="preserve"><value>重试次数必须为 0–1000。</value></data>
+  <data name="Options_ErrCategory" xml:space="preserve"><value>类别“{0}”需要名称和完整的文件夹路径。</value></data>
+  <data name="Options_ErrFfmpeg" xml:space="preserve"><value>在指定路径中找不到 FFmpeg。</value></data>
+  <data name="Options_ErrScanner" xml:space="preserve"><value>病毒扫描程序必须是现有程序的完整路径。</value></data>
+  <data name="Options_ErrNoDefender" xml:space="preserve"><value>找不到 Microsoft Defender。请选择病毒扫描程序或关闭扫描。</value></data>
+  <data name="Options_ErrUpdateUrl" xml:space="preserve"><value>更新地址必须以 https:// 开头。</value></data>
+  <data name="Options_ErrQuota" xml:space="preserve"><value>配额需要正数的 MB 和小时。</value></data>
+  <data name="Options_ErrMinSize" xml:space="preserve"><value>最小大小必须是以 KB 为单位的整数。</value></data>
+  <data name="Options_ErrSpeed" xml:space="preserve"><value>速度限制必须是以 KB/s 为单位的整数（0 = 不限）。</value></data>
+  <data name="Options_ErrPerHost" xml:space="preserve"><value>每台服务器的连接数必须为 0–64。</value></data>
+  <data name="Options_ErrProxy" xml:space="preserve"><value>请输入代理地址，例如 http://proxy:8080。</value></data>
+  <data name="Options_FfmpegAuto" xml:space="preserve"><value>自动：Velocity 旁边或 PATH 中的 ffmpeg.exe（如果有）。</value></data>
+  <data name="Options_FfmpegFound" xml:space="preserve"><value>已找到。</value></data>
+  <data name="Options_FfmpegNotFound" xml:space="preserve"><value>在此路径中找不到。</value></data>
+  <data name="Options_PickFfmpeg" xml:space="preserve"><value>选择 ffmpeg.exe</value></data>
+  <data name="Options_FfmpegFilter" xml:space="preserve"><value>ffmpeg.exe|ffmpeg.exe|程序 (*.exe)|*.exe</value></data>
+  <data name="Options_DefenderMissing" xml:space="preserve"><value>在这台计算机上找不到 Microsoft Defender。请选择扫描程序。</value></data>
+  <data name="Options_DefenderUsed" xml:space="preserve"><value>将使用 Microsoft Defender（{0}）。</value></data>
+  <data name="Options_ProgramMissing" xml:space="preserve"><value>找不到该程序。</value></data>
+  <data name="Options_ExeFilter" xml:space="preserve"><value>程序 (*.exe)|*.exe</value></data>
+  <data name="Options_PickScanner" xml:space="preserve"><value>选择病毒扫描程序</value></data>
+  <data name="Updates_LastChecked" xml:space="preserve"><value> 上次检查时间：{0}。</value></data>
+  <data name="Updates_NoKey" xml:space="preserve"><value>此 Velocity 版本（{0}）没有更新密钥，因此无法验证或安装更新。请从发布者处获取新版本。</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} 已推出（{1}）。您的版本是 {2}。</value></data>
+  <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} 已是最新版本。</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>正在下载 Velocity {0}…</value></data>
+  <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} 已下载并通过验证。安装后即可更新。</value></data>
+  <data name="Updates_Failed" xml:space="preserve"><value>更新检查失败。</value></data>
+  <data name="Updates_Current" xml:space="preserve"><value>您的版本是 Velocity {0}。</value></data>
+  <data name="Updates_More" xml:space="preserve"><value>更多信息：{0}</value></data>
+  <data name="Updates_NeedAddress" xml:space="preserve"><value>请先输入更新地址。</value></data>
+  <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity 将关闭并启动安装程序。正在进行的下载将暂停，并在更新后继续。
+
+立即安装吗？</value></data>
+  <data name="Updates_InstallTitle" xml:space="preserve"><value>安装更新</value></data>
+  <data name="Options_Language" xml:space="preserve"><value>语言(_L)</value></data>
+  <data name="Options_LanguageName" xml:space="preserve"><value>语言</value></data>
+  <data name="Options_LanguageWindows" xml:space="preserve"><value>与 Windows 相同</value></data>
+  <data name="Options_LanguageRestart" xml:space="preserve"><value>下次打开 Velocity 时生效。</value></data>
+  <data name="Main_QueueLabel" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="Main_QueueRunning" xml:space="preserve"><value>运行中</value></data>
+  <data name="Main_QueueStopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="Main_QueueDetails" xml:space="preserve"><value>{0}：{1}，{2} 个下载中，{3} 个等待</value></data>
+  <data name="Data_Synchronization" xml:space="preserve"><value>同步</value></data>
+  <data name="Data_Compressed" xml:space="preserve"><value>压缩文件</value></data>
+  <data name="Data_Documents" xml:space="preserve"><value>文档</value></data>
+  <data name="Data_Music" xml:space="preserve"><value>音乐</value></data>
+  <data name="Data_Programs" xml:space="preserve"><value>程序</value></data>
+  <data name="Data_Video" xml:space="preserve"><value>视频</value></data>
+  <data name="Data_Images" xml:space="preserve"><value>图片</value></data>
+  <data name="Queues_ShowCalendar" xml:space="preserve"><value>显示日历</value></data>
+  <data name="Queues_SelectDate" xml:space="preserve"><value>选择日期</value></data>
+  <data name="Options_YtdlpAbout" xml:space="preserve"><value>视频页面（YouTube 和许多其他网站）由随 Velocity 安装的免费程序 yt-dlp 读取，然后由 Velocity 自己下载视频。不支持受 DRM 保护的服务。请只下载您有权下载的视频。</value></data>
+  <data name="Options_YtdlpUse" xml:space="preserve"><value>使用 yt-dlp 查找网页上的视频(_V)</value></data>
+  <data name="Options_YtdlpProgram" xml:space="preserve"><value>yt-dlp 程序（留空 = 随 Velocity 安装的副本）(_M)</value></data>
+  <data name="Options_YtdlpPath" xml:space="preserve"><value>yt-dlp 路径</value></data>
+  <data name="Options_YtdlpUpdate" xml:space="preserve"><value>更新 yt-dlp(_U)</value></data>
+  <data name="Options_YtdlpState" xml:space="preserve"><value>yt-dlp {0} 已就绪。{1}</value></data>
+  <data name="Options_YtdlpMissing" xml:space="preserve"><value>找不到 yt-dlp：无法读取视频页面。</value></data>
+  <data name="Options_YtdlpJs" xml:space="preserve"><value>JavaScript 运行时：{0}。</value></data>
+  <data name="Options_YtdlpNoJs" xml:space="preserve"><value>未找到 JavaScript 运行时：YouTube 可能提供较少的画质。安装 Node.js 或 Deno 会有帮助。</value></data>
+  <data name="Options_YtdlpUpdating" xml:space="preserve"><value>正在更新 yt-dlp…</value></data>
+  <data name="Options_YtdlpUpdateTip" xml:space="preserve"><value>网站经常变化：当某网站的视频无法下载时，请更新 yt-dlp（会连接 GitHub）。</value></data>
+  <data name="Media_ReadingPage" xml:space="preserve"><value>正在读取视频页面…</value></data>
+  <data name="AddUrl_TooMany" xml:space="preserve"><value>一个模式最多可代表 {0} 个地址。</value></data>
+  <data name="AddUrl_PatternTip" xml:space="preserve"><value>批量下载：地址中的 [1-20]、[001-120] 或 [a-z] 会添加整个序列。</value></data>
+  <data name="Main_DropTarget" xml:space="preserve"><value>拖放目标(_D)</value></data>
+  <data name="DropTarget_Name" xml:space="preserve"><value>将链接拖放到这里，用 Velocity 下载</value></data>
+  <data name="DropTarget_Open" xml:space="preserve"><value>打开 Velocity(_O)</value></data>
+  <data name="DropTarget_Hide" xml:space="preserve"><value>隐藏拖放目标(_H)</value></data>
+  <data name="Main_ImportList" xml:space="preserve"><value>导入列表(_I)…</value></data>
+  <data name="Main_ExportList" xml:space="preserve"><value>导出列表(_X)…</value></data>
+  <data name="Main_BackupSettings" xml:space="preserve"><value>备份设置(_B)…</value></data>
+  <data name="Main_RestoreSettings" xml:space="preserve"><value>恢复设置(_R)…</value></data>
+  <data name="Main_ListFilter" xml:space="preserve"><value>下载列表 (*.txt;*.ef2)|*.txt;*.ef2|所有文件 (*.*)|*.*</value></data>
+  <data name="Main_ExportFilter" xml:space="preserve"><value>文本文件，每行一个地址 (*.txt)|*.txt|IDM 导出 (*.ef2)|*.ef2</value></data>
+  <data name="Main_SettingsFilter" xml:space="preserve"><value>Velocity 设置 (*.json)|*.json</value></data>
+  <data name="Main_ImportEmpty" xml:space="preserve"><value>此文件中没有找到下载地址。</value></data>
+  <data name="Main_ImportTitle" xml:space="preserve"><value>导入 {0} 个下载</value></data>
+  <data name="Main_ExportDone" xml:space="preserve"><value>已将 {0} 个地址保存到 {1}。</value></data>
+  <data name="Main_RestoreQuestion" xml:space="preserve"><value>要用此备份中的设置替换当前所有设置吗？密码不包含在备份中，保持不变。</value></data>
+  <data name="Main_RestoreDone" xml:space="preserve"><value>设置已恢复。</value></data>
+  <data name="Main_NotABackup" xml:space="preserve"><value>此文件不是 Velocity 设置备份。</value></data>
+  <data name="Main_ColPage" xml:space="preserve"><value>网页</value></data>
+  <data name="Main_TextSize" xml:space="preserve"><value>文字大小(_T)</value></data>
+  <data name="Main_TextNormal" xml:space="preserve"><value>正常(_N)</value></data>
+  <data name="Main_TextLarge" xml:space="preserve"><value>大(_L)</value></data>
+  <data name="Main_TextLarger" xml:space="preserve"><value>特大(_E)</value></data>
+  <data name="Options_DoubleClick" xml:space="preserve"><value>双击下载项(_D)</value></data>
+  <data name="Options_DoubleClickOpen" xml:space="preserve"><value>打开文件（已完成）或其窗口</value></data>
+  <data name="Options_DoubleClickProperties" xml:space="preserve"><value>打开下载窗口</value></data>
+  <data name="Options_DoubleClickFolder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="Options_PanelMinKb" xml:space="preserve"><value>提供媒体文件的最小大小 (KB)(_K)</value></data>
+  <data name="Options_PanelAudio" xml:space="preserve"><value>在面板中提供“仅音频”(_A)</value></data>
+  <data name="Options_ErrPanelMinKb" xml:space="preserve"><value>媒体文件的最小大小必须是以 KB 为单位的整数。</value></data>
+  <data name="Cmd_MoveRename" xml:space="preserve"><value>移动或重命名(_M)…</value></data>
+  <data name="Main_MoveTitle" xml:space="preserve"><value>移动或重命名</value></data>
+  <data name="Main_MovePrompt" xml:space="preserve"><value>新的文件夹和文件名（完整路径）：</value></data>
+  <data name="Options_HistoryDays" xml:space="preserve"><value>在以下天数后从列表中移除已完成的下载（0 = 从不）(_L)</value></data>
+  <data name="Options_HistoryHint" xml:space="preserve"><value>只移除列表项；已下载的文件永远不会被删除。</value></data>
+  <data name="Options_ErrHistoryDays" xml:space="preserve"><value>天数必须是整数（0 = 从不）。</value></data>
+  <data name="Options_HistoryDaysName" xml:space="preserve"><value>已完成下载离开列表前的天数</value></data>
+  <data name="Options_PanelMinKbName" xml:space="preserve"><value>提供的最小媒体文件，单位 KB</value></data>
+  <data name="Main_Toolbar" xml:space="preserve"><value>工具栏(_B)</value></data>
+  <data name="Main_ToolbarButtons" xml:space="preserve"><value>按钮(_B)</value></data>
+  <data name="Main_ToolbarIconsText" xml:space="preserve"><value>图标和文字(_A)</value></data>
+  <data name="Main_ToolbarIcons" xml:space="preserve"><value>仅图标(_I)</value></data>
+  <data name="Main_ToolbarText" xml:space="preserve"><value>仅文字(_T)</value></data>
+  <data name="Main_ToolbarLarge" xml:space="preserve"><value>大按钮(_L)</value></data>
+  <data name="Options_ConnType" xml:space="preserve"><value>连接类型(_T)</value></data>
+  <data name="Options_ConnCustom" xml:space="preserve"><value>自定义</value></data>
+  <data name="Options_ConnSlow" xml:space="preserve"><value>慢速（移动网络、卫星；低于 10 Mbit/s）</value></data>
+  <data name="Options_ConnMedium" xml:space="preserve"><value>中速（DSL；10–50 Mbit/s）</value></data>
+  <data name="Options_ConnHigh" xml:space="preserve"><value>高速（有线、光纤；50–500 Mbit/s）</value></data>
+  <data name="Options_ConnVeryHigh" xml:space="preserve"><value>极高速（光纤；高于 500 Mbit/s）</value></data>
+  <data name="Options_ConnTypeHint" xml:space="preserve"><value>设置每个下载的连接数、每个服务器的连接数和同时下载数。</value></data>
+  <data name="Main_Skin" xml:space="preserve"><value>皮肤(_S)</value></data>
+  <data name="Main_InstallSkin" xml:space="preserve"><value>安装皮肤(_I)…</value></data>
+  <data name="Main_RemoveSkin" xml:space="preserve"><value>删除此皮肤(_R)</value></data>
+  <data name="Main_SkinFilter" xml:space="preserve"><value>Velocity 皮肤 (*.vdmskin)|*.vdmskin|ZIP 文件 (*.zip)|*.zip</value></data>
+  <data name="Main_SkinInvalid" xml:space="preserve"><value>此文件不是可用的 Velocity 皮肤：{0}</value></data>
+  <data name="Main_SkinBuiltIn" xml:space="preserve"><value>“{0}”是内置皮肤的名称；请更改皮肤的 id。</value></data>
+  <data name="Main_SkinRemoveQuestion" xml:space="preserve"><value>删除皮肤“{0}”？</value></data>
+  <data name="Addr_Title" xml:space="preserve"><value>输入新的下载地址</value></data>
+  <data name="Addr_UseAuthorization" xml:space="preserve"><value>使用身份验证</value></data>
+  <data name="Cat_Exists" xml:space="preserve"><value>已存在同名分类。</value></data>
+  <data name="Cat_Folder" xml:space="preserve"><value>将此分类的文件保存到文件夹：</value></data>
+  <data name="Cat_Properties" xml:space="preserve"><value>分类属性</value></data>
+  <data name="Cat_Sites" xml:space="preserve"><value>自动将来自以下网站的文件归入此分类：</value></data>
+  <data name="Cat_Types" xml:space="preserve"><value>自动将以下文件类型归入此分类：</value></data>
+  <data name="Cmd_AddBatch" xml:space="preserve"><value>添加批量下载(_B)...</value></data>
+  <data name="Cmd_OpenWith" xml:space="preserve"><value>打开方式(_W)...</value></data>
+  <data name="Cmd_ShowDownload" xml:space="preserve"><value>显示下载窗口(_D)</value></data>
+  <data name="Done_DontShow" xml:space="preserve"><value>不再显示此对话框</value></data>
+  <data name="Done_Downloaded" xml:space="preserve"><value>已下载 {0}</value></data>
+  <data name="Done_Drag" xml:space="preserve"><value>拖动此图标可将文件复制到文件夹或程序</value></data>
+  <data name="Done_OpenWith" xml:space="preserve"><value>打开方式...</value></data>
+  <data name="Done_SavedAs" xml:space="preserve"><value>文件已保存为</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>下载完成</value></data>
+  <data name="Fmt_Bytes" xml:space="preserve"><value>{0}  字节</value></data>
+  <data name="Info_AskingServer" xml:space="preserve"><value>正在查询服务器...</value></data>
+  <data name="Info_Later" xml:space="preserve"><value>稍后下载(_L)</value></data>
+  <data name="Info_Remember" xml:space="preserve"><value>记住“{0}”分类的此路径</value></data>
+  <data name="Info_SaveAs" xml:space="preserve"><value>另存为</value></data>
+  <data name="Info_Title" xml:space="preserve"><value>下载文件信息</value></data>
+  <data name="Info_Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Keys_Force" xml:space="preserve"><value>强制使用 Velocity 下载的按键（点击链接时按住）：</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>无</value></data>
+  <data name="Keys_Prevent" xml:space="preserve"><value>阻止使用 Velocity 下载的按键（点击链接时按住）：</value></data>
+  <data name="Keys_Title" xml:space="preserve"><value>使用特殊按键</value></data>
+  <data name="Main_Arrange" xml:space="preserve"><value>排列文件(_A)</value></data>
+  <data name="Main_ArrangeNewest" xml:space="preserve"><value>按添加顺序（最新在前）</value></data>
+  <data name="Main_ColDescription" xml:space="preserve"><value>描述</value></data>
+  <data name="Main_ColLastTry" xml:space="preserve"><value>上次尝试日期</value></data>
+  <data name="Main_ColQ" xml:space="preserve"><value>队</value></data>
+  <data name="Main_ColTransferRate" xml:space="preserve"><value>传输速率</value></data>
+  <data name="Main_DeleteCategoryQuestion" xml:space="preserve"><value>删除分类“{0}”？其下载和文件会保留。</value></data>
+  <data name="Main_DeleteCompletedQuestion" xml:space="preserve"><value>从列表中移除所有已完成的下载？已下载的文件会保留。</value></data>
+  <data name="Main_EditCategory" xml:space="preserve"><value>属性(_P)...</value></data>
+  <data name="Main_File" xml:space="preserve"><value>文件(_F)</value></data>
+  <data name="Main_GrabberProjects" xml:space="preserve"><value>抓取项目</value></data>
+  <data name="Main_HideCategories" xml:space="preserve"><value>隐藏分类</value></data>
+  <data name="Main_ShowCategories" xml:space="preserve"><value>分类(_C)</value></data>
+  <data name="Main_ShowStatusBar" xml:space="preserve"><value>状态栏(_S)</value></data>
+  <data name="Main_TellBody" xml:space="preserve"><value>我使用 Velocity Download Manager 下载文件。它速度快，可续传中断的下载，并能与浏览器配合使用。</value></data>
+  <data name="Menus_All" xml:space="preserve"><value>下载所有链接</value></data>
+  <data name="Menus_Link" xml:space="preserve"><value>使用 Velocity 下载（链接）</value></data>
+  <data name="Menus_Media" xml:space="preserve"><value>下载图片、视频和音频</value></data>
+  <data name="Menus_Selection" xml:space="preserve"><value>下载所选链接</value></data>
+  <data name="Menus_Text" xml:space="preserve"><value>在浏览器右键菜单中显示以下项目：</value></data>
+  <data name="Menus_Title" xml:space="preserve"><value>浏览器右键菜单</value></data>
+  <data name="Opt_AddBrowser" xml:space="preserve"><value>添加浏览器...</value></data>
+  <data name="Opt_AddressList" xml:space="preserve"><value>不自动从以下地址下载（每行一个，例如 example.com/files/）：</value></data>
+  <data name="Opt_AllOther" xml:space="preserve"><value>所有其他文件类型</value></data>
+  <data name="Opt_AutoTypes" xml:space="preserve"><value>自动开始下载以下文件类型：</value></data>
+  <data name="Opt_CaptureFrom" xml:space="preserve"><value>捕获以下浏览器的下载：</value></data>
+  <data name="Opt_CategoryFolder" xml:space="preserve"><value>“{0}”分类的默认下载目录</value></data>
+  <data name="Opt_CategoryTypes" xml:space="preserve"><value>自动将以下文件类型归入“{0}”分类：</value></data>
+  <data name="Opt_CustomizeProgress" xml:space="preserve"><value>自定义“下载进度”对话框</value></data>
+  <data name="Opt_Default" xml:space="preserve"><value>默认</value></data>
+  <data name="Opt_DefaultMax" xml:space="preserve"><value>默认最大连接数</value></data>
+  <data name="Opt_DeleteItem" xml:space="preserve"><value>删除</value></data>
+  <data name="Opt_DialConnection" xml:space="preserve"><value>连接</value></data>
+  <data name="Opt_DialNote" xml:space="preserve"><value>按计划启动的队列会等待此连接建立。</value></data>
+  <data name="Opt_DialupTab" xml:space="preserve"><value>拨号 / VPN</value></data>
+  <data name="Opt_DupAdd" xml:space="preserve"><value>添加重复项并给文件名编号</value></data>
+  <data name="Opt_DupAsk" xml:space="preserve"><value>显示对话框并询问如何处理</value></data>
+  <data name="Opt_Duplicate" xml:space="preserve"><value>如果添加了重复的下载链接：</value></data>
+  <data name="Opt_Edit" xml:space="preserve"><value>编辑...</value></data>
+  <data name="Opt_EditList" xml:space="preserve"><value>编辑列表 ...</value></data>
+  <data name="Opt_ErrDialEntry" xml:space="preserve"><value>请先选择拨号或 VPN 连接。</value></data>
+  <data name="Opt_ErrLogin" xml:space="preserve"><value>请输入网站地址。</value></data>
+  <data name="Opt_ErrRedial" xml:space="preserve"><value>重拨次数须为 0–1000，间隔须为 1–3600 秒。</value></data>
+  <data name="Opt_Event" xml:space="preserve"><value>事件</value></data>
+  <data name="Opt_Exceptions" xml:space="preserve"><value>例外</value></data>
+  <data name="Opt_FileTypes" xml:space="preserve"><value>文件类型</value></data>
+  <data name="Opt_HeadConnection" xml:space="preserve"><value>连接类型</value></data>
+  <data name="Opt_HeadDialup" xml:space="preserve"><value>拨号 / VPN 设置</value></data>
+  <data name="Opt_HeadDownloads" xml:space="preserve"><value>默认下载设置</value></data>
+  <data name="Opt_HeadFileTypes" xml:space="preserve"><value>下载的文件类型</value></data>
+  <data name="Opt_HeadGeneral" xml:space="preserve"><value>浏览器/系统集成</value></data>
+  <data name="Opt_HeadLogins" xml:space="preserve"><value>服务器/网站的用户名和密码</value></data>
+  <data name="Opt_HeadMore" xml:space="preserve"><value>更多 Velocity 选项</value></data>
+  <data name="Opt_HeadProxy" xml:space="preserve"><value>代理 / SOCKS 配置</value></data>
+  <data name="Opt_HeadSaveTo" xml:space="preserve"><value>分类、文件类型、文件夹</value></data>
+  <data name="Opt_HeadSounds" xml:space="preserve"><value>声音设置</value></data>
+  <data name="Opt_Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="Opt_HostTitle" xml:space="preserve"><value>单个服务器的连接数</value></data>
+  <data name="Opt_Hours" xml:space="preserve"><value>小时</value></data>
+  <data name="Opt_IntegrationOn" xml:space="preserve"><value>高级浏览器集成</value></data>
+  <data name="Opt_Keys" xml:space="preserve"><value>按键...</value></data>
+  <data name="Opt_KeysText" xml:space="preserve"><value>自定义阻止或强制使用 Velocity 下载的按键</value></data>
+  <data name="Opt_LoginTitle" xml:space="preserve"><value>网站登录信息</value></data>
+  <data name="Opt_MaxConn" xml:space="preserve"><value>最大连接数</value></data>
+  <data name="Opt_MenusText" xml:space="preserve"><value>自定义浏览器右键菜单中的 Velocity 项目</value></data>
+  <data name="Opt_MoreText" xml:space="preserve"><value>主题、语言、通知、更新及其他 Velocity 选项</value></data>
+  <data name="Opt_New" xml:space="preserve"><value>新建</value></data>
+  <data name="Opt_NoAddresses" xml:space="preserve"><value>不自动从以下地址开始下载：</value></data>
+  <data name="Opt_NoSites" xml:space="preserve"><value>不自动从以下网站开始下载：</value></data>
+  <data name="Opt_Number" xml:space="preserve"><value>数量</value></data>
+  <data name="Opt_PanelText" xml:space="preserve"><value>自定义浏览器中的 Velocity 下载面板</value></data>
+  <data name="Opt_Play" xml:space="preserve"><value>播放</value></data>
+  <data name="Opt_ProxyNote" xml:space="preserve"><value>支持 HTTP、HTTPS 和 SOCKS 代理。</value></data>
+  <data name="Opt_Redial" xml:space="preserve"><value>重拨次数（0 = 不限）</value></data>
+  <data name="Opt_RedialPause" xml:space="preserve"><value>重拨间隔（秒）</value></data>
+  <data name="Opt_Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="Opt_Restart" xml:space="preserve"><value>重新启动</value></data>
+  <data name="Opt_SaveToGroup" xml:space="preserve"><value>保存到...</value></data>
+  <data name="Opt_SeparateBySpaces" xml:space="preserve"><value>（用空格分隔名称）</value></data>
+  <data name="Opt_Server" xml:space="preserve"><value>服务器</value></data>
+  <data name="Opt_ShowComplete" xml:space="preserve"><value>显示“下载完成”对话框</value></data>
+  <data name="Opt_SoundFile" xml:space="preserve"><value>声音文件</value></data>
+  <data name="Opt_SoundFilter" xml:space="preserve"><value>声音文件 (*.wav)|*.wav</value></data>
+  <data name="Opt_SoundsGroup" xml:space="preserve"><value>为以下事件播放声音</value></data>
+  <data name="Opt_SoundsTab" xml:space="preserve"><value>声音</value></data>
+  <data name="Opt_TempGroup" xml:space="preserve"><value>临时目录</value></data>
+  <data name="Opt_UseDialup" xml:space="preserve"><value>使用 Windows 拨号 / VPN 网络</value></data>
+  <data name="Opt_UserAgent" xml:space="preserve"><value>手动添加的下载所用的 User-Agent：</value></data>
+  <data name="Opt_VelocityTab" xml:space="preserve"><value>Velocity</value></data>
+  <data name="Opt_Virus" xml:space="preserve"><value>病毒检查设置</value></data>
+  <data name="Pd_Minimized" xml:space="preserve"><value>最小化</value></data>
+  <data name="Pd_None" xml:space="preserve"><value>不显示</value></data>
+  <data name="Pd_Normal" xml:space="preserve"><value>正常大小</value></data>
+  <data name="Pd_ShowCompletion" xml:space="preserve"><value>显示“完成时选项”选项卡</value></data>
+  <data name="Pd_ShowLimiter" xml:space="preserve"><value>显示“速度限制器”选项卡</value></data>
+  <data name="Pd_StartView" xml:space="preserve"><value>下载进度对话框的初始显示方式：</value></data>
+  <data name="Pd_Title" xml:space="preserve"><value>下载进度对话框</value></data>
+  <data name="Prog_AfterHint" xml:space="preserve"><value>开启“显示下载完成对话框”时，这些设置不可用</value></data>
+  <data name="Prog_ColInfo" xml:space="preserve"><value>信息</value></data>
+  <data name="Prog_ColN" xml:space="preserve"><value>序号</value></data>
+  <data name="Prog_CompletionTab" xml:space="preserve"><value>完成时选项</value></data>
+  <data name="Prog_Connections" xml:space="preserve"><value>各连接的起始位置和下载进度</value></data>
+  <data name="Prog_Force" xml:space="preserve"><value>强制终止进程</value></data>
+  <data name="Prog_HideDetails" xml:space="preserve"><value>&lt;&lt; 隐藏详细信息(_H)</value></data>
+  <data name="Prog_HideTab" xml:space="preserve"><value>隐藏选项卡</value></data>
+  <data name="Prog_KBytesSec" xml:space="preserve"><value>KB/秒</value></data>
+  <data name="Prog_LimiterTab" xml:space="preserve"><value>速度限制器</value></data>
+  <data name="Prog_MaxSpeed" xml:space="preserve"><value>最大下载速度</value></data>
+  <data name="Prog_NoResumeQuestion" xml:space="preserve"><value>服务器不支持续传此文件：如果现在停止，下载将从头开始。仍要停止吗？</value></data>
+  <data name="Prog_PartDisconnected" xml:space="preserve"><value>已断开连接。</value></data>
+  <data name="Prog_PartDone" xml:space="preserve"><value>已完成。</value></data>
+  <data name="Prog_PartReceiving" xml:space="preserve"><value>正在接收数据...</value></data>
+  <data name="Prog_Receiving" xml:space="preserve"><value>正在接收数据...</value></data>
+  <data name="Prog_RememberLimit" xml:space="preserve"><value>停止/恢复下载时记住此文件的限速设置</value></data>
+  <data name="Prog_ResumeCapability" xml:space="preserve"><value>续传能力</value></data>
+  <data name="Prog_ShowComplete" xml:space="preserve"><value>显示下载完成对话框</value></data>
+  <data name="Prog_ShowDetails" xml:space="preserve"><value>显示详细信息(_S) &gt;&gt;</value></data>
+  <data name="Prog_Start" xml:space="preserve"><value>开始(_S)</value></data>
+  <data name="Prog_StatusTab" xml:space="preserve"><value>下载状态</value></data>
+  <data name="Prog_TurnOff" xml:space="preserve"><value>完成后关闭计算机</value></data>
+  <data name="Prog_UseLimiter" xml:space="preserve"><value>使用速度限制器</value></data>
+  <data name="Prop_PercentComplete" xml:space="preserve"><value>已完成 {0}%</value></data>
+  <data name="Prop_Title" xml:space="preserve"><value>文件属性</value></data>
+  <data name="Sch_ApplyQuestion" xml:space="preserve"><value>应用对队列的更改？</value></data>
+  <data name="Sch_Daily" xml:space="preserve"><value>每天</value></data>
+  <data name="Sch_FilesTab" xml:space="preserve"><value>队列中的文件</value></data>
+  <data name="Sch_Minutes" xml:space="preserve"><value>分钟</value></data>
+  <data name="Sch_OnceAt" xml:space="preserve"><value>仅一次，于</value></data>
+  <data name="Sch_OneTime" xml:space="preserve"><value>一次性下载</value></data>
+  <data name="Sch_OpenFile" xml:space="preserve"><value>完成后打开以下文件：</value></data>
+  <data name="Sch_Periodic" xml:space="preserve"><value>定期同步</value></data>
+  <data name="Sch_RemoveFromQueue" xml:space="preserve"><value>从队列中移除</value></data>
+  <data name="Sch_StartAt" xml:space="preserve"><value>开始下载时间</value></data>
+  <data name="Sch_StartOnLaunch" xml:space="preserve"><value>Velocity 启动时开始下载</value></data>
+  <data name="Sch_StopAt" xml:space="preserve"><value>停止下载时间</value></data>
+  <data name="Snd_Failed" xml:space="preserve"><value>下载失败</value></data>
+  <data name="Snd_QueueFinished" xml:space="preserve"><value>队列处理已停止/完成</value></data>
+  <data name="Snd_QueueStarted" xml:space="preserve"><value>队列处理已开始</value></data>
+  <data name="Tool_ChooseQueue" xml:space="preserve"><value>选择队列</value></data>
+  <data name="Tool_DeleteCompleted" xml:space="preserve"><value>删除已完成</value></data>
+  <data name="Tool_Scheduler" xml:space="preserve"><value>计划任务</value></data>
+  <data name="Tool_TellFriend" xml:space="preserve"><value>告诉朋友</value></data>
+</root>

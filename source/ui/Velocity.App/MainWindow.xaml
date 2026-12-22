@@ -1,0 +1,263 @@
+﻿<Window x:Class="Velocity.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T Main_VelocityDownloadManager}"
+        Icon="pack://application:,,,/velocity.ico"
+        Width="1000" Height="560" MinWidth="640" MinHeight="360"
+        AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver"
+        Closing="OnClosing">
+
+    <Window.CommandBindings>
+        <CommandBinding Command="local:Commands.AddUrl" Executed="OnAddUrl" />
+        <CommandBinding Command="local:Commands.AddMedia" Executed="OnAddMedia" />
+        <CommandBinding Command="local:Commands.Grabber" Executed="OnGrabber" />
+        <CommandBinding Command="local:Commands.Resume" Executed="OnResume" CanExecute="CanResume" />
+        <CommandBinding Command="local:Commands.Pause" Executed="OnPause" CanExecute="CanPause" />
+        <CommandBinding Command="local:Commands.ResumeAll" Executed="OnResumeAll" CanExecute="CanResumeAll" />
+        <CommandBinding Command="local:Commands.PauseAll" Executed="OnPauseAll" CanExecute="CanPauseAll" />
+        <CommandBinding Command="local:Commands.Delete" Executed="OnDelete" CanExecute="CanHaveSelection" />
+        <CommandBinding Command="local:Commands.DeleteWithFile" Executed="OnDeleteWithFile" CanExecute="CanHaveSelection" />
+        <CommandBinding Command="local:Commands.Restart" Executed="OnRestart" CanExecute="CanSingle" />
+        <CommandBinding Command="local:Commands.RefreshAddress" Executed="OnRefreshAddress" CanExecute="CanRefreshAddress" />
+        <CommandBinding Command="local:Commands.MoveRename" Executed="OnMoveRename" CanExecute="CanMoveRename" />
+        <CommandBinding Command="local:Commands.OpenFile" Executed="OnOpenFile" CanExecute="CanOpenFile" />
+        <CommandBinding Command="local:Commands.OpenFolder" Executed="OnOpenFolder" CanExecute="CanSingle" />
+        <CommandBinding Command="local:Commands.CopyUrl" Executed="OnCopyUrl" CanExecute="CanHaveSelection" />
+        <CommandBinding Command="local:Commands.OpenWith" Executed="OnOpenWith" CanExecute="CanOpenFile" />
+        <CommandBinding Command="local:Commands.DeleteCompleted" Executed="OnDeleteCompleted" CanExecute="CanDeleteCompleted" />
+        <CommandBinding Command="local:Commands.AddBatch" Executed="OnAddBatch" />
+        <CommandBinding Command="local:Commands.TellFriend" Executed="OnTellFriend" />
+        <CommandBinding Command="local:Commands.ShowDownload" Executed="OnShowDownload" CanExecute="CanSingle" />
+        <CommandBinding Command="local:Commands.Properties" Executed="OnProperties" CanExecute="CanSingle" />
+        <CommandBinding Command="local:Commands.Options" Executed="OnOptions" />
+        <CommandBinding Command="local:Commands.Find" Executed="OnFind" />
+        <CommandBinding Command="local:Commands.CloseWindow" Executed="OnCloseWindow" />
+        <CommandBinding Command="local:Commands.ExitAll" Executed="OnExitAll" />
+        <CommandBinding Command="local:Commands.CheckUpdates" Executed="OnCheckUpdates" />
+        <CommandBinding Command="local:Commands.About" Executed="OnAbout" />
+        <CommandBinding Command="local:Commands.StartQueue" Executed="OnStartQueue" />
+        <CommandBinding Command="local:Commands.StopQueue" Executed="OnStopQueue" />
+        <CommandBinding Command="local:Commands.ManageQueues" Executed="OnManageQueues" />
+        <CommandBinding Command="local:Commands.MoveUp" Executed="OnMoveUp" CanExecute="CanHaveSelection" />
+        <CommandBinding Command="local:Commands.MoveDown" Executed="OnMoveDown" CanExecute="CanHaveSelection" />
+    </Window.CommandBindings>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top" Padding="0,1" Margin="-3,0,0,0">
+            <MenuItem Header="{local:T Main_Tasks}">
+                <MenuItem Command="local:Commands.AddUrl" />
+                <MenuItem Command="local:Commands.AddBatch" />
+                <MenuItem Command="local:Commands.AddMedia" />
+                <Separator />
+                <MenuItem Command="local:Commands.Grabber" />
+                <Separator />
+                <MenuItem Header="{local:T Main_ExportList}" Click="OnExportList" />
+                <MenuItem Header="{local:T Main_ImportList}" Click="OnImportList" />
+                <Separator />
+                <MenuItem Header="{local:T Main_BackupSettings}" Click="OnBackupSettings" />
+                <MenuItem Header="{local:T Main_RestoreSettings}" Click="OnRestoreSettings" />
+                <Separator />
+                <MenuItem Command="local:Commands.CloseWindow" />
+                <MenuItem Command="local:Commands.ExitAll" />
+            </MenuItem>
+            <MenuItem Header="{local:T Main_File}">
+                <MenuItem Command="local:Commands.Pause" />
+                <MenuItem Command="local:Commands.Delete" />
+                <MenuItem Command="local:Commands.DeleteWithFile" />
+                <Separator />
+                <MenuItem Command="local:Commands.Resume" />
+                <MenuItem Command="local:Commands.Restart" />
+                <MenuItem Command="local:Commands.RefreshAddress" />
+                <Separator />
+                <MenuItem Command="local:Commands.OpenFile" />
+                <MenuItem Command="local:Commands.OpenWith" />
+                <MenuItem Command="local:Commands.OpenFolder" />
+                <MenuItem Command="local:Commands.MoveRename" />
+                <Separator />
+                <MenuItem Command="local:Commands.ShowDownload" />
+                <MenuItem Command="local:Commands.Properties" />
+            </MenuItem>
+            <MenuItem Header="{local:T Main_Downloads}">
+                <MenuItem Command="local:Commands.PauseAll" />
+                <MenuItem Command="local:Commands.ResumeAll" />
+                <MenuItem Command="local:Commands.DeleteCompleted" />
+                <Separator />
+                <MenuItem Command="local:Commands.Find" />
+                <Separator />
+                <MenuItem Command="local:Commands.MoveUp" />
+                <MenuItem Command="local:Commands.MoveDown" />
+                <Separator />
+                <MenuItem Command="local:Commands.ManageQueues" />
+                <MenuItem Command="local:Commands.StartQueue" />
+                <MenuItem Command="local:Commands.StopQueue" />
+                <Separator />
+                <MenuItem Command="local:Commands.Options" />
+            </MenuItem>
+            <MenuItem Header="{local:T Main_View}">
+                <MenuItem Header="{local:T Main_ShowCategories}" x:Name="CategoriesMenu" IsCheckable="True" Click="OnCategoriesMenu" />
+                <MenuItem Header="{local:T Main_ShowStatusBar}" x:Name="StatusBarMenu" IsCheckable="True" Click="OnStatusBarMenu" />
+                <MenuItem Header="{local:T Main_DropTarget}" x:Name="DropTargetMenu" IsCheckable="True" Click="OnDropTargetMenu" />
+                <Separator />
+                <MenuItem Header="{local:T Main_Arrange}" x:Name="ArrangeMenu" SubmenuOpened="OnArrangeOpened"><MenuItem /></MenuItem>
+                <MenuItem Header="{local:T Main_Columns}" x:Name="ColumnsMenu" />
+                <MenuItem Header="{local:T Main_Toolbar}" x:Name="ToolbarMenu" />
+                <Separator />
+                <MenuItem Header="{local:T Main_Theme}">
+                    <MenuItem Header="{local:T Main_System}" Tag="system" Click="OnThemeMenu" x:Name="ThemeSystem" IsCheckable="True" />
+                    <MenuItem Header="{local:T Main_Light}" Tag="light" Click="OnThemeMenu" x:Name="ThemeLight" IsCheckable="True" />
+                    <MenuItem Header="{local:T Main_Dark}" Tag="dark" Click="OnThemeMenu" x:Name="ThemeDark" IsCheckable="True" />
+                </MenuItem>
+                <MenuItem Header="{local:T Main_TextSize}">
+                    <MenuItem Header="{local:T Main_TextNormal}" Tag="0" Click="OnTextSize" x:Name="TextSize0" IsCheckable="True" />
+                    <MenuItem Header="{local:T Main_TextLarge}" Tag="1" Click="OnTextSize" x:Name="TextSize1" IsCheckable="True" />
+                    <MenuItem Header="{local:T Main_TextLarger}" Tag="2" Click="OnTextSize" x:Name="TextSize2" IsCheckable="True" />
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="{local:T Main_Help}">
+                <MenuItem Command="local:Commands.TellFriend" />
+                <MenuItem Command="local:Commands.CheckUpdates" />
+                <Separator />
+                <MenuItem Command="local:Commands.About" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Toolbar: filled by BuildToolbar -->
+        <Border DockPanel.Dock="Top" BorderThickness="0,1,0,1" Padding="0,1" BorderBrush="{DynamicResource Vdm.Edge}">
+            <WrapPanel x:Name="ToolbarPanel" Background="Transparent" MinHeight="24" />
+        </Border>
+
+        <!-- Find bar (Ctrl+F) -->
+        <DockPanel x:Name="FindBar" DockPanel.Dock="Top" LastChildFill="False" Margin="4,3" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE721;" Margin="4,0,6,0" />
+            <TextBox x:Name="SearchBox" Width="260" VerticalAlignment="Center" PreviewKeyDown="OnSearchKey"
+                     TextChanged="OnSearchChanged" AutomationProperties.Name="{local:T Main_SearchDownloads}"
+                     ToolTip="{local:T Main_SearchByFileNameOrAddress}" />
+            <Button Style="{StaticResource ToolButton}" Content="✕" Click="OnCloseFind" Margin="4,0,0,0" AutomationProperties.Name="{local:T Common_Close}" />
+        </DockPanel>
+
+        <!-- Status bar (View) -->
+        <StatusBar x:Name="StatusStrip" DockPanel.Dock="Bottom" Visibility="Collapsed">
+            <StatusBarItem><TextBlock x:Name="StatusText" Text="{local:T Main_Connecting}" /></StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right"><TextBlock x:Name="SpeedText" /></StatusBarItem>
+        </StatusBar>
+
+        <Grid Margin="2,2,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="146" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="Sidebar" BorderThickness="1,1,1,0" BorderBrush="{DynamicResource Vdm.Edge}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Height="17">
+                        <TextBlock Text="{local:T Common_Categories}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="4,0" Click="OnHideCategories" ToolTip="{local:T Main_HideCategories}"
+                                AutomationProperties.Name="{local:T Main_HideCategories}">
+                            <Path Data="M0,0 L8,8 M8,0 L0,8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" />
+                        </Button>
+                    </DockPanel>
+                    <TreeView x:Name="CategoryTree" SelectedItemChanged="OnCategoryChanged" ItemContainerStyle="{StaticResource CategoryNode}"
+                              AutomationProperties.Name="{local:T Common_Categories}" BorderThickness="0" Padding="2,0,0,0"
+                              Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" MouseDoubleClick="OnTreeDoubleClick"
+                              AllowDrop="True" DragOver="OnTreeDragOver" Drop="OnTreeDrop">
+                        <TreeView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{local:T Options_AddCategory}" Click="OnAddCategory" />
+                                <MenuItem Header="{local:T Main_EditCategory}" Click="OnEditCategory" />
+                                <MenuItem Header="{local:T Options_RemoveCategory}" Click="OnDeleteCategory" />
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                    </TreeView>
+                </DockPanel>
+            </Border>
+            <GridSplitter x:Name="SidebarSplitter" Grid.Column="1" Width="4" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="Transparent" />
+
+            <Border Grid.Column="2" Margin="0,0,4,3" BorderThickness="1" BorderBrush="{DynamicResource Vdm.Sunken}">
+              <Grid>
+                <local:ListLines x:Name="Lines" />
+            <DataGrid x:Name="Grid" BorderThickness="0" Background="Transparent" RowHeight="17" ColumnHeaderHeight="25" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
+                      CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
+                      GridLinesVisibility="None" EnableRowVirtualization="True" EnableColumnVirtualization="False"
+                      VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.IsVirtualizing="True"
+                      MouseDoubleClick="OnGridDoubleClick" SelectionChanged="OnSelectionChanged"
+                      PreviewMouseLeftButtonDown="OnGridMouseDown" PreviewMouseMove="OnGridMouseMove"
+                      AllowDrop="True" DragOver="OnGridDragOver" Drop="OnGridDrop"
+                      AutomationProperties.Name="{local:T Main_Downloads2}">
+                <DataGrid.ContextMenu>
+                    <ContextMenu Opened="OnContextOpened">
+                        <MenuItem Command="local:Commands.OpenFile" />
+                        <MenuItem Command="local:Commands.OpenWith" />
+                        <MenuItem Command="local:Commands.OpenFolder" />
+                        <Separator />
+                        <MenuItem Command="local:Commands.MoveRename" />
+                        <Separator />
+                        <MenuItem Command="local:Commands.Restart" />
+                        <MenuItem Command="local:Commands.Resume" />
+                        <MenuItem Command="local:Commands.Pause" />
+                        <MenuItem Command="local:Commands.RefreshAddress" />
+                        <Separator />
+                        <MenuItem Header="{local:T Main_MoveToQueue}" x:Name="MoveToMenu" />
+                        <MenuItem Command="local:Commands.MoveUp" />
+                        <MenuItem Command="local:Commands.MoveDown" />
+                        <Separator />
+                        <MenuItem Command="local:Commands.Delete" />
+                        <MenuItem Command="local:Commands.DeleteWithFile" />
+                        <Separator />
+                        <MenuItem Command="local:Commands.CopyUrl" />
+                        <MenuItem Command="local:Commands.ShowDownload" />
+                        <MenuItem Command="local:Commands.Properties" />
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="{local:T Common_FileName2}" SortMemberPath="Name" Width="150" ClipboardContentBinding="{Binding Name}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="1,0,3,0" />
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{local:T Main_ColQ}" SortMemberPath="Queue" Width="20" MinWidth="16">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><Image Source="{Binding QueueIcon}" Width="14" Height="14" ToolTip="{Binding Queue}" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{local:T Common_Size}" Binding="{Binding SizeText}" SortMemberPath="SizeBytes" Width="75" />
+                    <DataGridTextColumn Header="{local:T Common_Status}" Binding="{Binding ListStatus}" SortMemberPath="Status" Width="65" />
+                    <DataGridTextColumn Header="{local:T Common_TimeLeft}" Binding="{Binding EtaText}" SortMemberPath="EtaSeconds" Width="75" />
+                    <DataGridTextColumn Header="{local:T Main_ColTransferRate}" Binding="{Binding SpeedText}" SortMemberPath="Speed" Width="95" />
+                    <DataGridTextColumn Header="{local:T Main_ColLastTry}" Binding="{Binding LastTryText}" SortMemberPath="LastTryAt" Width="65" />
+                    <DataGridTextColumn Header="{local:T Main_ColDescription}" Binding="{Binding Description}" SortMemberPath="Description" Width="200" />
+                    <DataGridTextColumn Header="{local:T Common_Type}" Binding="{Binding Type}" SortMemberPath="Type" Width="60" Visibility="Collapsed" />
+                    <DataGridTemplateColumn Header="{local:T Main_Progress}" SortMemberPath="Progress" Width="130" Visibility="Collapsed">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid Margin="2,1">
+                                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" MinHeight="12"
+                                                 AutomationProperties.Name="{Binding ProgressText}" />
+                                    <TextBlock Text="{Binding ProgressText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{local:T Common_Downloaded}" Binding="{Binding DownloadedText}" SortMemberPath="Downloaded" Width="90" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Main_AvgSpeed}" Binding="{Binding AverageSpeedText}" SortMemberPath="AverageSpeed" Width="90" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Common_Connections2}" Binding="{Binding ConnectionsText}" SortMemberPath="Connections" Width="85" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Main_Category}" Binding="{Binding CategoryText}" SortMemberPath="Category" Width="95" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Main_Date}" Binding="{Binding DateText}" SortMemberPath="CreatedAt" Width="130" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Main_ColPage}" Binding="{Binding Referer}" SortMemberPath="Referer" Width="220" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Common_SaveToDialog}" Binding="{Binding Folder}" SortMemberPath="Folder" Width="200" Visibility="Collapsed" />
+                    <DataGridTextColumn Header="{local:T Common_Address}" Binding="{Binding Url}" SortMemberPath="Url" Width="300" Visibility="Collapsed" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+              </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

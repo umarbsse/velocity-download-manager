@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Machine-assisted translation; needs review by a native speaker. -->
+  <data name="AddUrl_AddDownload" xml:space="preserve"><value>إضافة تنزيل</value></data>
+  <data name="AddUrl_AddressOnePerLineForSeveral" xml:space="preserve"><value>ال_عنوان (عنوان في كل سطر لعدة تنزيلات)</value></data>
+  <data name="AddUrl_DownloadAddress" xml:space="preserve"><value>عنوان التنزيل</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>الحفظ _في</value></data>
+  <data name="Common_DestinationFolder" xml:space="preserve"><value>المجلد الوجهة</value></data>
+  <data name="AddUrl_LeaveEmptyToChooseAFolder" xml:space="preserve"><value>اتركه فارغًا لاختيار المجلد تلقائيًا حسب نوع الملف (الفئة).</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>_استعراض…</value></data>
+  <data name="Common_FileName" xml:space="preserve"><value>ا_سم الملف</value></data>
+  <data name="Common_FileName2" xml:space="preserve"><value>اسم الملف</value></data>
+  <data name="AddUrl_LeaveEmptyToUseTheName" xml:space="preserve"><value>اتركه فارغًا لاستخدام الاسم الذي يرسله الخادم.</value></data>
+  <data name="Common_Connections" xml:space="preserve"><value>الا_تصالات</value></data>
+  <data name="Common_Connections2" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="AddUrl_ParallelConnectionsForThisFile" xml:space="preserve"><value>اتصالات متوازية لهذا الملف</value></data>
+  <data name="Common_Queue" xml:space="preserve"><value>قائمة ا_لانتظار</value></data>
+  <data name="Common_Queue2" xml:space="preserve"><value>قائمة الانتظار</value></data>
+  <data name="AddUrl_Checksum" xml:space="preserve"><value>مجموع ا_لتحقق</value></data>
+  <data name="AddUrl_ExpectedChecksum" xml:space="preserve"><value>مجموع التحقق المتوقع</value></data>
+  <data name="AddUrl_OptionalSha256Sha1OrMd5Or" xml:space="preserve"><value>اختياري. sha256:… أو sha1:… أو md5:… (أو القيمة الست عشرية فقط). يتم التحقق من الملف قبل وضع علامة مكتمل عليه.</value></data>
+  <data name="AddUrl_Advanced" xml:space="preserve"><value>م_تقدم</value></data>
+  <data name="AddUrl_Referrer" xml:space="preserve"><value>ال_مُحيل</value></data>
+  <data name="AddUrl_Referrer2" xml:space="preserve"><value>المُحيل</value></data>
+  <data name="AddUrl_UserName" xml:space="preserve"><value>اسم ال_مستخدم</value></data>
+  <data name="Common_UserName" xml:space="preserve"><value>اسم المستخدم</value></data>
+  <data name="AddUrl_Password" xml:space="preserve"><value>كلمة ا_لمرور</value></data>
+  <data name="Common_Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="AddUrl_KeptInMemoryForThisSession" xml:space="preserve"><value>تُحفظ في الذاكرة لهذه الجلسة فقط.</value></data>
+  <data name="Common_StartDownload" xml:space="preserve"><value>_بدء التنزيل</value></data>
+  <data name="Common_AddPaused" xml:space="preserve"><value>إضافة مع إيقاف _مؤقت</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Common_SiteGrabber" xml:space="preserve"><value>ملتقط المواقع</value></data>
+  <data name="Grabber_Project" xml:space="preserve"><value>ال_مشروع</value></data>
+  <data name="Grabber_New" xml:space="preserve"><value>_جديد</value></data>
+  <data name="Grabber_Save" xml:space="preserve"><value>_حفظ</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>ح_ذف</value></data>
+  <data name="Grabber_Import" xml:space="preserve"><value>ا_ستيراد…</value></data>
+  <data name="Grabber_Export" xml:space="preserve"><value>ت_صدير…</value></data>
+  <data name="Grabber_Project2" xml:space="preserve"><value>المشروع</value></data>
+  <data name="Grabber_Start" xml:space="preserve"><value>البدء</value></data>
+  <data name="Grabber_StartAddress" xml:space="preserve"><value>_عنوان البدء</value></data>
+  <data name="Grabber_StartAddress2" xml:space="preserve"><value>عنوان البدء</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>الا_سم</value></data>
+  <data name="Grabber_ProjectName" xml:space="preserve"><value>اسم المشروع</value></data>
+  <data name="Grabber_LeaveEmptyToUseTheSite" xml:space="preserve"><value>اتركه فارغًا لاستخدام اسم الموقع.</value></data>
+  <data name="Grabber_WhatToCollect" xml:space="preserve"><value>_ما يتم جمعه</value></data>
+  <data name="Grabber_WhatToCollect2" xml:space="preserve"><value>ما يتم جمعه</value></data>
+  <data name="Grabber_LeaveEmptyForDownloadsGrabberProject" xml:space="preserve"><value>اتركه فارغًا لاستخدام Downloads\Grabber\اسم المشروع.</value></data>
+  <data name="Grabber_OnlyExploreSitesYouAreAllowed" xml:space="preserve"><value>استكشف فقط المواقع المسموح لك بنسخها. تُستخدم بيانات تسجيل الدخول المحفوظة في الخيارات ← تسجيلات الدخول للمواقع المطابقة. تُقرأ الصفحات بصيغة HTML؛ ولا يتم تشغيل البرامج النصية.</value></data>
+  <data name="Grabber_Filters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Grabber_FileTypes" xml:space="preserve"><value>أ_نواع الملفات</value></data>
+  <data name="Grabber_FileTypes2" xml:space="preserve"><value>أنواع الملفات</value></data>
+  <data name="Grabber_ExtensionsSeparatedBySpacesOrCommas" xml:space="preserve"><value>امتدادات مفصولة بمسافات أو فواصل، مثلاً: jpg png gif. فارغ = أي ملف.</value></data>
+  <data name="Grabber_AddressesMustContain" xml:space="preserve"><value>يجب أن تحتوي العناوين _على</value></data>
+  <data name="Grabber_IncludePatterns" xml:space="preserve"><value>أنماط التضمين</value></data>
+  <data name="Grabber_OnePerLineAndAreWildcards" xml:space="preserve"><value>نمط في كل سطر. * و ? أحرف بدل؛ ابدأ السطر بـ re: لتعبير نمطي. فارغ = الكل.</value></data>
+  <data name="Grabber_SkipAddressesWith" xml:space="preserve"><value>_تخطي العناوين التي تحتوي</value></data>
+  <data name="Grabber_ExcludePatterns" xml:space="preserve"><value>أنماط الاستبعاد</value></data>
+  <data name="Grabber_OnePerLineAppliesToPages" xml:space="preserve"><value>نمط في كل سطر؛ يُطبق على الصفحات والملفات. * و ? أحرف بدل؛ re: لتعبير نمطي.</value></data>
+  <data name="Grabber_FileSizeKB" xml:space="preserve"><value>_حجم الملف (KB)</value></data>
+  <data name="Grabber_AtLeast" xml:space="preserve"><value>على الأقل</value></data>
+  <data name="Grabber_MinimumSizeInKB" xml:space="preserve"><value>الحد الأدنى للحجم بـ KB</value></data>
+  <data name="Grabber_AtMost" xml:space="preserve"><value>على الأكثر</value></data>
+  <data name="Grabber_MaximumSizeInKB" xml:space="preserve"><value>الحد الأقصى للحجم بـ KB</value></data>
+  <data name="Grabber_EmptyNoLimitCheckedWithOne" xml:space="preserve"><value>فارغ = بلا حد؛ يُتحقق منه بطلب واحد لكل ملف</value></data>
+  <data name="Grabber_AlsoCollectFilesStoredOnOther" xml:space="preserve"><value>جمع الملفات المخزنة على _مواقع أخرى (CDN) أيضًا؛ لا تُستكشف صفحاتها أبدًا</value></data>
+  <data name="Grabber_Limits" xml:space="preserve"><value>الحدود</value></data>
+  <data name="Grabber_LinkDepth" xml:space="preserve"><value>_عمق الروابط</value></data>
+  <data name="Grabber_LinkDepth2" xml:space="preserve"><value>عمق الروابط</value></data>
+  <data name="Grabber_0StartPageOnly" xml:space="preserve"><value>0 = صفحة البدء فقط</value></data>
+  <data name="Grabber_AtMost2" xml:space="preserve"><value>على الأكثر</value></data>
+  <data name="Grabber_MaximumPages" xml:space="preserve"><value>الحد الأقصى للصفحات</value></data>
+  <data name="Grabber_PagesAnd" xml:space="preserve"><value>صفحة و</value></data>
+  <data name="Grabber_MaximumFiles" xml:space="preserve"><value>الحد الأقصى للملفات</value></data>
+  <data name="Grabber_Files" xml:space="preserve"><value>ملف</value></data>
+  <data name="Grabber_PauseBetweenRequests" xml:space="preserve"><value>ال_توقف بين الطلبات</value></data>
+  <data name="Grabber_PauseBetweenRequestsInMilliseconds" xml:space="preserve"><value>التوقف بين الطلبات بالمللي ثانية</value></data>
+  <data name="Grabber_MsRobotsTxtCrawlDelayIs" xml:space="preserve"><value>مللي ثانية (يُستخدم Crawl-delay من robots.txt إذا كان أطول)</value></data>
+  <data name="Grabber_ExplorePagesOn" xml:space="preserve"><value>ا_ستكشاف الصفحات على</value></data>
+  <data name="Grabber_ExplorePagesOn2" xml:space="preserve"><value>استكشاف الصفحات على</value></data>
+  <data name="Grabber_Domains" xml:space="preserve"><value>ال_نطاقات</value></data>
+  <data name="Grabber_Domains2" xml:space="preserve"><value>النطاقات</value></data>
+  <data name="Grabber_ExtraDomainsToExploreSeparatedBy" xml:space="preserve"><value>نطاقات إضافية للاستكشاف، مفصولة بمسافات أو فواصل (تشمل النطاقات الفرعية).</value></data>
+  <data name="Grabber_ObeyTheSiteSRobotsTxt" xml:space="preserve"><value>ال_تزام بملف robots.txt الخاص بالموقع (موصى به)</value></data>
+  <data name="Grabber_OnlyTurnThisOffForSites" xml:space="preserve"><value>أوقف هذا فقط للمواقع التي تملكها أو المسموح لك بنسخها.</value></data>
+  <data name="Grabber_Saving" xml:space="preserve"><value>الحفظ</value></data>
+  <data name="Grabber_KeepTheSiteSFolderStructure" xml:space="preserve"><value>ال_حفاظ على بنية مجلدات الموقع (اسم الموقع\المجلدات\الملف)</value></data>
+  <data name="Grabber_SaveTheExploredPagesTooCopy" xml:space="preserve"><value>حفظ ال_صفحات المستكشفة أيضًا (نسخة من الموقع)</value></data>
+  <data name="Grabber_ChangeLinksInSavedPagesTo" xml:space="preserve"><value>ت_غيير الروابط في الصفحات المحفوظة إلى النسخ المحلية (تصفح دون اتصال)</value></data>
+  <data name="Grabber_OnLaterRunsMarkFilesThat" xml:space="preserve"><value>في المرات التالية، وضع علامة على الملفات _غير المتغيرة على الخادم وتخطيها</value></data>
+  <data name="Grabber_RunAgainEvery" xml:space="preserve"><value>إعادة ال_تشغيل كل</value></data>
+  <data name="Grabber_RunAgainEveryHours" xml:space="preserve"><value>إعادة التشغيل كل ساعات</value></data>
+  <data name="Grabber_HoursAndDownloadWhatIsNew" xml:space="preserve"><value>ساعة وتنزيل الجديد (0 = أبدًا؛ يجب أن يكون Velocity قيد التشغيل)</value></data>
+  <data name="Grabber_ExploreSite" xml:space="preserve"><value>ا_ستكشاف الموقع</value></data>
+  <data name="Grabber_ExploreAndDownloadAll" xml:space="preserve"><value>استكشاف وتنزيل ا_لكل</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>إي_قاف</value></data>
+  <data name="Grabber_SelectAll" xml:space="preserve"><value>تحديد ا_لكل</value></data>
+  <data name="Grabber_SelectNone" xml:space="preserve"><value>عدم تحديد _شيء</value></data>
+  <data name="Grabber_DownloadSelected" xml:space="preserve"><value>تنزيل ال_محدد</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Grabber_FilesFound" xml:space="preserve"><value>الملفات التي تم العثور عليها</value></data>
+  <data name="Grabber_File" xml:space="preserve"><value>الملف</value></data>
+  <data name="Common_Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Common_Size" xml:space="preserve"><value>الحجم</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Common_Address" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Main_VelocityDownloadManager" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="Main_Tasks" xml:space="preserve"><value>ال_مهام</value></data>
+  <data name="Main_Downloads" xml:space="preserve"><value>ال_تنزيلات</value></data>
+  <data name="Main_View" xml:space="preserve"><value>ع_رض</value></data>
+  <data name="Main_Theme" xml:space="preserve"><value>ال_سمة</value></data>
+  <data name="Main_System" xml:space="preserve"><value>ال_نظام</value></data>
+  <data name="Main_Light" xml:space="preserve"><value>_فاتح</value></data>
+  <data name="Main_Dark" xml:space="preserve"><value>_داكن</value></data>
+  <data name="Main_Columns" xml:space="preserve"><value>الأ_عمدة</value></data>
+  <data name="Main_Help" xml:space="preserve"><value>_تعليمات</value></data>
+  <data name="Main_AddURL" xml:space="preserve"><value>إضافة URL</value></data>
+  <data name="Main_AddADownloadCtrlN" xml:space="preserve"><value>إضافة تنزيل (Ctrl+N)</value></data>
+  <data name="Common_Resume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="Main_ResumeSelectedCtrlR" xml:space="preserve"><value>استئناف المحدد (Ctrl+R)</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="Main_PauseSelectedCtrlP" xml:space="preserve"><value>إيقاف المحدد مؤقتًا (Ctrl+P)</value></data>
+  <data name="Main_ResumeAll" xml:space="preserve"><value>استئناف الكل</value></data>
+  <data name="Main_ResumeAllCtrlShiftR" xml:space="preserve"><value>استئناف الكل (Ctrl+Shift+R)</value></data>
+  <data name="Main_PauseAll" xml:space="preserve"><value>إيقاف الكل مؤقتًا</value></data>
+  <data name="Main_PauseAllCtrlShiftP" xml:space="preserve"><value>إيقاف الكل مؤقتًا (Ctrl+Shift+P)</value></data>
+  <data name="Main_StartQueue" xml:space="preserve"><value>بدء قائمة الانتظار</value></data>
+  <data name="Main_StartTheSelectedQueueMainIf" xml:space="preserve"><value>بدء قائمة الانتظار المحددة (الرئيسية إذا لم تُحدد أي قائمة)</value></data>
+  <data name="Main_StopQueue" xml:space="preserve"><value>إيقاف قائمة الانتظار</value></data>
+  <data name="Main_StopTheSelectedQueue" xml:space="preserve"><value>إيقاف قائمة الانتظار المحددة</value></data>
+  <data name="Common_Queues" xml:space="preserve"><value>قوائم الانتظار</value></data>
+  <data name="Main_QueuesAndSchedulerCtrlQ" xml:space="preserve"><value>قوائم الانتظار والجدولة (Ctrl+Q)</value></data>
+  <data name="Main_SiteGrabberCtrlG" xml:space="preserve"><value>ملتقط المواقع (Ctrl+G)</value></data>
+  <data name="Main_Grabber" xml:space="preserve"><value>الملتقط</value></data>
+  <data name="Main_Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Main_DeleteSelectedDel" xml:space="preserve"><value>حذف المحدد (Del)</value></data>
+  <data name="Common_Options" xml:space="preserve"><value>الخيارات</value></data>
+  <data name="Main_OptionsCtrl" xml:space="preserve"><value>الخيارات (Ctrl+,)</value></data>
+  <data name="Main_SearchDownloads" xml:space="preserve"><value>البحث في التنزيلات</value></data>
+  <data name="Main_SearchByFileNameOrAddress" xml:space="preserve"><value>البحث باسم الملف أو العنوان (Ctrl+F)</value></data>
+  <data name="Main_Connecting" xml:space="preserve"><value>جارٍ الاتصال…</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>الفئات</value></data>
+  <data name="Main_Downloads2" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="Main_MoveToQueue" xml:space="preserve"><value>نقل إلى _قائمة انتظار</value></data>
+  <data name="Main_Progress" xml:space="preserve"><value>التقدم</value></data>
+  <data name="Common_Downloaded" xml:space="preserve"><value>تم تنزيله</value></data>
+  <data name="Main_AvgSpeed" xml:space="preserve"><value>متوسط السرعة</value></data>
+  <data name="Common_TimeLeft" xml:space="preserve"><value>الوقت المتبقي</value></data>
+  <data name="Main_Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Main_Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Media_DownloadVideoOrAudioStream" xml:space="preserve"><value>تنزيل بث فيديو أو صوت</value></data>
+  <data name="Media_StreamAddressHLSM3u8OrDASH" xml:space="preserve"><value>_عنوان البث (HLS .m3u8 أو DASH .mpd)</value></data>
+  <data name="Media_StreamAddress" xml:space="preserve"><value>عنوان البث</value></data>
+  <data name="Media_CheckStream" xml:space="preserve"><value>_فحص البث</value></data>
+  <data name="Media_OnlyStreamsYouAreAllowedTo" xml:space="preserve"><value>فقط البث المسموح لك بتنزيله. البث المحمي بـ DRM والبث المباشر غير مدعومين.</value></data>
+  <data name="Media_Format" xml:space="preserve"><value>الت_نسيق</value></data>
+  <data name="Media_Format2" xml:space="preserve"><value>التنسيق</value></data>
+  <data name="Media_Quality" xml:space="preserve"><value>ال_جودة</value></data>
+  <data name="Media_VideoQuality" xml:space="preserve"><value>جودة الفيديو</value></data>
+  <data name="Media_Audio" xml:space="preserve"><value>ال_صوت</value></data>
+  <data name="Media_AudioTrack" xml:space="preserve"><value>المسار الصوتي</value></data>
+  <data name="Media_Subtitles" xml:space="preserve"><value>الترجمة ال_مرئية</value></data>
+  <data name="Media_Subtitles2" xml:space="preserve"><value>الترجمة المرئية</value></data>
+  <data name="Media_LeaveEmptyToUseTheVideo" xml:space="preserve"><value>اتركه فارغًا لاستخدام مجلد فئة الفيديو أو الموسيقى.</value></data>
+  <data name="Media_WithoutExtensionTheFormatDecidesIt" xml:space="preserve"><value>بدون امتداد؛ التنسيق يحدده.</value></data>
+  <data name="Media_SegmentsDownloadedAtTheSameTime" xml:space="preserve"><value>مقاطع تُنزل في الوقت نفسه</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>موافق</value></data>
+  <data name="Options_General" xml:space="preserve"><value>عام</value></data>
+  <data name="Options_DownloadsAtTheSameTime" xml:space="preserve"><value>التنزيلات في الوقت _نفسه</value></data>
+  <data name="Options_DownloadsAtTheSameTime2" xml:space="preserve"><value>التنزيلات في الوقت نفسه</value></data>
+  <data name="Options_DefaultConnectionsPerDownload2" xml:space="preserve"><value>الاتصالات الافتراضية لكل تنزيل</value></data>
+  <data name="Options_Theme" xml:space="preserve"><value>ال_سمة</value></data>
+  <data name="Options_Theme2" xml:space="preserve"><value>السمة</value></data>
+  <data name="Options_System" xml:space="preserve"><value>النظام</value></data>
+  <data name="Options_Light" xml:space="preserve"><value>فاتح</value></data>
+  <data name="Options_Dark" xml:space="preserve"><value>داكن</value></data>
+  <data name="Options_ShowANotificationWhenADownload" xml:space="preserve"><value>إظهار _إشعار عند اكتمال تنزيل</value></data>
+  <data name="Options_MarkDownloadedFilesAsComingFrom" xml:space="preserve"><value>وضع علامة على الملفات المنزلة بأنها من ا_لإنترنت (موصى به)</value></data>
+  <data name="Options_AddsWindowsMarkOfTheWeb" xml:space="preserve"><value>يضيف «علامة الويب» من Windows حتى يتعامل SmartScreen وOffice مع الملفات المنزلة بحذر.</value></data>
+  <data name="Options_OfferToDownloadLinksICopy" xml:space="preserve"><value>عرض تنزيل ال_روابط التي أنسخها (مراقبة الحافظة)</value></data>
+  <data name="Options_WhenYouCopyALinkTo" xml:space="preserve"><value>عند نسخ رابط لنوع ملف من قائمة علامة تبويب المتصفح، يسأل Velocity هل تريد تنزيله.</value></data>
+  <data name="Options_KeepTheComputerAwakeWhileDownloading" xml:space="preserve"><value>إبقاء الكمبيوتر _نشطًا أثناء التنزيل</value></data>
+  <data name="Options_StartVelocityWhenISignIn" xml:space="preserve"><value>_تشغيل Velocity عند تسجيل الدخول إلى Windows</value></data>
+  <data name="Options_RunsTheBackgroundServiceAtSign" xml:space="preserve"><value>يشغّل الخدمة في الخلفية عند تسجيل الدخول حتى تستمر التنزيلات المجدولة والمتوقفة.</value></data>
+  <data name="Options_SaveTo" xml:space="preserve"><value>الحفظ في</value></data>
+  <data name="Common_Browse2" xml:space="preserve"><value>استعراض…</value></data>
+  <data name="Options_TemporaryFolder2" xml:space="preserve"><value>المجلد المؤقت</value></data>
+  <data name="Options_WhereUnfinishedDownloadsAreStoredEmpty" xml:space="preserve"><value>مكان حفظ التنزيلات غير المكتملة. فارغ = بجوار الملف النهائي (الأسرع: بلا نسخ في النهاية).</value></data>
+  <data name="Options_AddCategory" xml:space="preserve"><value>إ_ضافة فئة</value></data>
+  <data name="Options_RemoveCategory" xml:space="preserve"><value>إ_زالة الفئة</value></data>
+  <data name="Options_CatchDownloadsStartedInTheBrowser" xml:space="preserve"><value>التقاط ال_تنزيلات التي تبدأ في المتصفح</value></data>
+  <data name="Options_AskBeforeStartingACaughtDownload" xml:space="preserve"><value>السؤال قبل _بدء تنزيل ملتقط</value></data>
+  <data name="Options_SendTheBrowserSCookiesFor" xml:space="preserve"><value>إرسال ملفات تعريف الارتباط من المتصفح لموقع التنزيل (مطلوب للملفات التي تتطلب تسجيل دخول؛ تُرسل ملفات تعريف الارتباط إلى ذلك الموقع فقط)</value></data>
+  <data name="Options_FileTypesToCatch" xml:space="preserve"><value>أنواع الملفات المطلوب التقاطها</value></data>
+  <data name="Options_ExcludedSites" xml:space="preserve"><value>المواقع المستبعدة</value></data>
+  <data name="Options_SkipFilesSmallerThanKB" xml:space="preserve"><value>تخطي الملفات الأصغر من (_KB)</value></data>
+  <data name="Options_MinimumFileSizeInKB" xml:space="preserve"><value>الحد الأدنى لحجم الملف بـ KB</value></data>
+  <data name="Options_Connection" xml:space="preserve"><value>الاتصال</value></data>
+  <data name="Options_ConnectionTimeoutSeconds" xml:space="preserve"><value>م_هلة الاتصال (ثوانٍ)</value></data>
+  <data name="Options_ConnectionTimeoutInSeconds" xml:space="preserve"><value>مهلة الاتصال بالثواني</value></data>
+  <data name="Options_RetriesAfterErrors" xml:space="preserve"><value>إعادة الم_حاولة بعد الأخطاء</value></data>
+  <data name="Options_RetriesAfterErrors2" xml:space="preserve"><value>إعادة المحاولة بعد الأخطاء</value></data>
+  <data name="Options_TotalSpeedLimitKBS0" xml:space="preserve"><value>ال_حد الكلي للسرعة (KB/s، 0 = بلا حد)</value></data>
+  <data name="Options_TotalSpeedLimitInKBPer" xml:space="preserve"><value>الحد الكلي للسرعة بـ KB في الثانية</value></data>
+  <data name="Options_ConnectionsPerServer0Unlimited" xml:space="preserve"><value>الاتصالات لكل _خادم (0 = بلا حد)</value></data>
+  <data name="Options_ConnectionsPerServer" xml:space="preserve"><value>الاتصالات لكل خادم</value></data>
+  <data name="Options_DownloadQuota" xml:space="preserve"><value>حصة التنزيل</value></data>
+  <data name="Options_DownloadAtMost" xml:space="preserve"><value>تنزيل بحد أقصى</value></data>
+  <data name="Options_QuotaInMegabytes" xml:space="preserve"><value>الحصة بالميغابايت</value></data>
+  <data name="Options_MBEvery" xml:space="preserve"><value>MB كل</value></data>
+  <data name="Options_QuotaPeriodInHours" xml:space="preserve"><value>مدة الحصة بالساعات</value></data>
+  <data name="Options_Proxy" xml:space="preserve"><value>الوكيل</value></data>
+  <data name="Options_NoProxy" xml:space="preserve"><value>_بلا وكيل</value></data>
+  <data name="Options_UseWindowsProxySettingsRecommended" xml:space="preserve"><value>استخدام إعدادات الوكيل في _Windows (موصى به)</value></data>
+  <data name="Options_ManualProxy" xml:space="preserve"><value>وكيل _يدوي</value></data>
+  <data name="Options_ProxyAddress" xml:space="preserve"><value>عنوان الوكيل</value></data>
+  <data name="Options_ForExampleHttpProxy8080Socks5h" xml:space="preserve"><value>مثل http://proxy:8080 أو socks5h://proxy:1080 (يحل socks5h الأسماء عبر الوكيل)</value></data>
+  <data name="Options_ProxyUserName" xml:space="preserve"><value>اسم مستخدم الوكيل</value></data>
+  <data name="Options_ProxyPassword" xml:space="preserve"><value>كلمة مرور الوكيل</value></data>
+  <data name="Options_SavedInWindowsCredentialManagerLeave" xml:space="preserve"><value>محفوظة في إدارة بيانات الاعتماد في Windows. اتركها فارغة للإبقاء على كلمة المرور المحفوظة.</value></data>
+  <data name="Options_BypassFor" xml:space="preserve"><value>التجاوز لـ</value></data>
+  <data name="Options_HostsThatBypassTheProxy" xml:space="preserve"><value>المضيفون الذين يتجاوزون الوكيل</value></data>
+  <data name="Options_SeparatedBySemicolonsEGLocal" xml:space="preserve"><value>مفصولة بفواصل منقوطة، مثل &lt;local&gt;; *.corp.example; 10.*</value></data>
+  <data name="Options_Logins" xml:space="preserve"><value>تسجيلات الدخول</value></data>
+  <data name="Options_SavedLoginsAreUsedForDownloads" xml:space="preserve"><value>تُستخدم تسجيلات الدخول المحفوظة للتنزيلات من هذه المواقع (ونطاقاتها الفرعية). تُخزن كلمات المرور في إدارة بيانات الاعتماد في Windows، ولا تُخزن أبدًا في ملفات Velocity.</value></data>
+  <data name="Options_SavedLogins" xml:space="preserve"><value>تسجيلات الدخول المحفوظة</value></data>
+  <data name="Options_SiteEGExampleCom" xml:space="preserve"><value>الموقع (مثل example.com)</value></data>
+  <data name="Options_Media" xml:space="preserve"><value>ال_وسائط</value></data>
+  <data name="Options_VelocityDownloadsHLSAndDASHStreams" xml:space="preserve"><value>ينزّل Velocity بث HLS وDASH المسموح لك بتنزيله. البث المحمي بـ DRM والبث المباشر غير مدعومين. يُستخدم FFmpeg (برنامج مجاني منفصل) لدمج الفيديو مع الصوت وتحويل التنسيقات؛ ولا يلزم لبث واحد يبقى بتنسيقه الأصلي.</value></data>
+  <data name="Options_FFmpegProgramFfmpegExe" xml:space="preserve"><value>برنامج _FFmpeg (ffmpeg.exe)</value></data>
+  <data name="Options_FFmpegPath" xml:space="preserve"><value>مسار FFmpeg</value></data>
+  <data name="Options_LeaveEmptyToUseFfmpegExe" xml:space="preserve"><value>اتركه فارغًا لاستخدام ffmpeg.exe بجوار Velocity أو في PATH.</value></data>
+  <data name="Options_Browse" xml:space="preserve"><value>ا_ستعراض…</value></data>
+  <data name="Options_DefaultVideoFormat" xml:space="preserve"><value>تنسيق ال_فيديو الافتراضي</value></data>
+  <data name="Options_DefaultVideoFormat2" xml:space="preserve"><value>تنسيق الفيديو الافتراضي</value></data>
+  <data name="Options_MP4" xml:space="preserve"><value>MP4</value></data>
+  <data name="Options_MKV" xml:space="preserve"><value>MKV</value></data>
+  <data name="Options_WebM" xml:space="preserve"><value>WebM</value></data>
+  <data name="Options_MPEGTS" xml:space="preserve"><value>MPEG-TS</value></data>
+  <data name="Options_ShowDownloadPanelOnPagesWith" xml:space="preserve"><value>إظهار لوحة التنزيل في الصفحات التي تحتوي على فيديو</value></data>
+  <data name="Options_ShowADownloadVideoPanelOn" xml:space="preserve"><value>إظهار _لوحة «تنزيل الفيديو» في صفحات الويب التي تشغّل بثًا (امتداد المتصفح)</value></data>
+  <data name="Options_Security" xml:space="preserve"><value>الأ_مان</value></data>
+  <data name="Options_ScanFinishedDownloadsForViruses" xml:space="preserve"><value>فحص التنزيلات المكتملة بحثًا عن الفيروسات</value></data>
+  <data name="Options_ScanFinishedDownloadsWithAVirus" xml:space="preserve"><value>فحص التنزيلات المكتملة باستخدام _برنامج مكافحة فيروسات</value></data>
+  <data name="Options_ScannerProgramEmptyMicrosoftDefender" xml:space="preserve"><value>برنامج ال_فحص (فارغ = Microsoft Defender)</value></data>
+  <data name="Options_ScannerProgram" xml:space="preserve"><value>برنامج الفحص</value></data>
+  <data name="Options_Browse2" xml:space="preserve"><value>است_عراض…</value></data>
+  <data name="Options_ScannerArgumentsFileTheDownloadedFile" xml:space="preserve"><value>و_سيطات برنامج الفحص ({file} = الملف المنزل)</value></data>
+  <data name="Options_ScannerArguments" xml:space="preserve"><value>وسيطات برنامج الفحص</value></data>
+  <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>يعمل برنامج الفحص بعد انتهاء كل تنزيل. إذا أبلغ عن مشكلة (أي رمز خروج غير 0)، يعرض التنزيل تحذيرًا ويعرض Windows إشعارًا. تُفصل الوسيطات بمسافات؛ ضع الوسيطة التي تحتوي على مسافات بين علامتي اقتباس مزدوجتين.</value></data>
+  <data name="Options_Updates" xml:space="preserve"><value>الت_حديثات</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>لا يتصل Velocity بأي خادم تحديث ما لم تُدخل عنوانه هنا. لا يُثبت التحديث إلا إذا كان موقعًا بمفتاح الناشر المضمن في هذا البرنامج وتطابق برنامج التثبيت المنزل مع الحجم وقيمة SHA-256 الموقعين.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>_عنوان التحديث</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>عنوان التحديث</value></data>
+  <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>عنوان https:// لمعلومات التحديث الموقعة المنشورة مع كل إصدار.</value></data>
+  <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>البحث عن تحديثات مرة كل أسبوع</value></data>
+  <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>البحث عن تحديثات تلقائيًا مرة كل _أسبوع</value></data>
+  <data name="Options_CheckNow" xml:space="preserve"><value>الت_حقق الآن</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_تنزيل التحديث</value></data>
+  <data name="Options_InstallUpdate" xml:space="preserve"><value>ت_ثبيت التحديث</value></data>
+  <data name="Options_ReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
+  <data name="Progress_OverallProgress" xml:space="preserve"><value>التقدم الإجمالي</value></data>
+  <data name="Progress_FileSize" xml:space="preserve"><value>حجم الملف</value></data>
+  <data name="Progress_PartsOfTheFile" xml:space="preserve"><value>أجزاء الملف</value></data>
+  <data name="Progress_SpeedLimitInKBPerSecond" xml:space="preserve"><value>حد السرعة بـ KB في الثانية</value></data>
+  <data name="Progress_Apply" xml:space="preserve"><value>ت_طبيق</value></data>
+  <data name="Progress_Details" xml:space="preserve"><value>ال_تفاصيل</value></data>
+  <data name="Progress_DownloadDetails" xml:space="preserve"><value>تفاصيل التنزيل</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>_فتح</value></data>
+  <data name="Progress_OpenFolder" xml:space="preserve"><value>فتح ال_مجلد</value></data>
+  <data name="Progress_Pause" xml:space="preserve"><value>إيقاف _مؤقت</value></data>
+  <data name="Queues_NewQueue" xml:space="preserve"><value>قائمة انتظار _جديدة</value></data>
+  <data name="Queues_QueueName" xml:space="preserve"><value>اسم قائمة الانتظار</value></data>
+  <data name="Queues_DownloadsAtTheSameTime" xml:space="preserve"><value>التنزيلات في الوقت _نفسه</value></data>
+  <data name="Queues_DownloadsAtTheSameTimeIn" xml:space="preserve"><value>التنزيلات في الوقت نفسه في قائمة الانتظار هذه</value></data>
+  <data name="Queues_0NoLimitBesidesTheGlobal" xml:space="preserve"><value>0 = بلا حد غير الحد العام</value></data>
+  <data name="Queues_StartNow" xml:space="preserve"><value>ا_لبدء الآن</value></data>
+  <data name="Queues_Schedule" xml:space="preserve"><value>الجدولة</value></data>
+  <data name="Queues_StartTime" xml:space="preserve"><value>وقت البدء</value></data>
+  <data name="Queues_StopTime" xml:space="preserve"><value>وقت الإيقاف</value></data>
+  <data name="Queues_OneTimeDate" xml:space="preserve"><value>تاريخ لمرة واحدة</value></data>
+  <data name="Queues_ActionWhenFinished" xml:space="preserve"><value>الإجراء عند الانتهاء</value></data>
+  <data name="Queues_ProgramToRun" xml:space="preserve"><value>البرنامج المطلوب تشغيله</value></data>
+  <data name="Queues_ArgumentsOnePerLine" xml:space="preserve"><value>الوسيطات (وسيطة في كل سطر)</value></data>
+  <data name="Queues_ProgramArgumentsOnePerLine" xml:space="preserve"><value>وسيطات البرنامج، وسيطة في كل سطر</value></data>
+  <data name="Queues_CheckFinishedFilesForChangesEvery" xml:space="preserve"><value>التحقق من تغيّر الملفات المكتملة كل</value></data>
+  <data name="Queues_SynchronizationIntervalInMinutes" xml:space="preserve"><value>فترة المزامنة بالدقائق</value></data>
+  <data name="Cmd_AddUrl" xml:space="preserve"><value>إ_ضافة URL…</value></data>
+  <data name="Cmd_AddMedia" xml:space="preserve"><value>إضافة بث _فيديو أو صوت…</value></data>
+  <data name="Cmd_Grabber" xml:space="preserve"><value>ملتقط ال_مواقع…</value></data>
+  <data name="Cmd_Resume" xml:space="preserve"><value>ا_ستئناف</value></data>
+  <data name="Cmd_Pause" xml:space="preserve"><value>إيقاف _مؤقت</value></data>
+  <data name="Cmd_ResumeAll" xml:space="preserve"><value>استئناف ا_لكل</value></data>
+  <data name="Cmd_PauseAll" xml:space="preserve"><value>إيقاف الكل م_ؤقتًا</value></data>
+  <data name="Cmd_Delete" xml:space="preserve"><value>ح_ذف</value></data>
+  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>الحذف مع ال_ملف</value></data>
+  <data name="Cmd_Restart" xml:space="preserve"><value>إعادة ال_بدء</value></data>
+  <data name="Cmd_RefreshAddress" xml:space="preserve"><value>تحديث _عنوان التنزيل…</value></data>
+  <data name="Cmd_OpenFile" xml:space="preserve"><value>_فتح</value></data>
+  <data name="Cmd_OpenFolder" xml:space="preserve"><value>فتح ال_مجلد</value></data>
+  <data name="Cmd_CopyUrl" xml:space="preserve"><value>_نسخ العنوان</value></data>
+  <data name="Cmd_Properties" xml:space="preserve"><value>الت_قدم والتفاصيل…</value></data>
+  <data name="Cmd_Options" xml:space="preserve"><value>ال_خيارات…</value></data>
+  <data name="Cmd_Find" xml:space="preserve"><value>_بحث</value></data>
+  <data name="Cmd_CloseWindow" xml:space="preserve"><value>إغلاق ال_نافذة</value></data>
+  <data name="Cmd_ExitAll" xml:space="preserve"><value>إ_نهاء Velocity (إيقاف التنزيلات)</value></data>
+  <data name="Cmd_CheckUpdates" xml:space="preserve"><value>البحث عن ت_حديثات…</value></data>
+  <data name="Cmd_About" xml:space="preserve"><value>_حول</value></data>
+  <data name="Cmd_StartQueue" xml:space="preserve"><value>_بدء قائمة الانتظار</value></data>
+  <data name="Cmd_StopQueue" xml:space="preserve"><value>إي_قاف قائمة الانتظار</value></data>
+  <data name="Cmd_ManageQueues" xml:space="preserve"><value>قوائم الانتظار وال_جدولة…</value></data>
+  <data name="Cmd_MoveUp" xml:space="preserve"><value>نقل لأ_على</value></data>
+  <data name="Cmd_MoveDown" xml:space="preserve"><value>نقل لأ_سفل</value></data>
+  <data name="Fmt_DaysHours" xml:space="preserve"><value>{0} ي {1} س</value></data>
+  <data name="Fmt_HoursMinutes" xml:space="preserve"><value>{0} س {1:00} د</value></data>
+  <data name="Fmt_MinutesSeconds" xml:space="preserve"><value>{0} د {1:00} ث</value></data>
+  <data name="Fmt_Seconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="Fmt_PerSecond" xml:space="preserve"><value>{0}/ث</value></data>
+  <data name="Status_Queued" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>جارٍ التنزيل</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="Status_Complete" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Status_ErrorWith" xml:space="preserve"><value>خطأ: {0}</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Main_GeneralCategory" xml:space="preserve"><value>عام</value></data>
+  <data name="Main_MainQueue" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Progress_SegmentsSummary" xml:space="preserve"><value>تم تنزيل {0}% في {1} جزء، {2} اتصال نشط</value></data>
+  <data name="Progress_SizeUnknown" xml:space="preserve"><value>الحجم غير معروف</value></data>
+  <data name="Progress_SpeedGraphName" xml:space="preserve"><value>مخطط السرعة، الحالية {0}، الذروة {1}</value></data>
+  <data name="Progress_Peak" xml:space="preserve"><value>الذروة {0}</value></data>
+  <data name="App_CannotConnect" xml:space="preserve"><value>تعذر الاتصال بخدمة Velocity.
+
+{0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="AddUrl_FromBrowserOne" xml:space="preserve"><value>تنزيل من المتصفح</value></data>
+  <data name="AddUrl_FromBrowserMany" xml:space="preserve"><value>{0} تنزيلات من المتصفح</value></data>
+  <data name="AddUrl_FromPage" xml:space="preserve"><value>من: {0}</value></data>
+  <data name="AddUrl_QueueHint" xml:space="preserve"><value>يبدأ عند تشغيل قائمة الانتظار هذه (بدء قائمة الانتظار أو جدولتها)</value></data>
+  <data name="AddUrl_OneAddress" xml:space="preserve"><value>عنوان واحد</value></data>
+  <data name="AddUrl_ManyAddresses" xml:space="preserve"><value>{0} عناوين: يصبح كل منها تنزيلاً منفصلاً</value></data>
+  <data name="AddUrl_StartMany" xml:space="preserve"><value>_بدء {0} تنزيلات</value></data>
+  <data name="AddUrl_StartOne" xml:space="preserve"><value>_بدء التنزيل</value></data>
+  <data name="AddUrl_PickFolder" xml:space="preserve"><value>حفظ التنزيلات في</value></data>
+  <data name="AddUrl_NeedAddress" xml:space="preserve"><value>أدخل عنوان http أو https أو ftp واحدًا على الأقل.</value></data>
+  <data name="AddUrl_FolderNotFull" xml:space="preserve"><value>يجب أن يكون المجلد مسارًا كاملاً مثل C:\Downloads.</value></data>
+  <data name="AddUrl_DuplicateQuestion" xml:space="preserve"><value>هذا العنوان موجود بالفعل في قائمة التنزيلات:
+{0}
+
+هل تريد تنزيله مرة أخرى؟ يحصل الملف الجديد على اسم مرقّم، مثل "file (2).zip".</value></data>
+  <data name="AddUrl_DuplicateTitle" xml:space="preserve"><value>موجود بالفعل في القائمة</value></data>
+  <data name="Progress_FinalAddress" xml:space="preserve"><value>العنوان النهائي: {0}</value></data>
+  <data name="Progress_ContentType" xml:space="preserve"><value>نوع المحتوى: {0}</value></data>
+  <data name="Progress_ETag" xml:space="preserve"><value>ETag: {0}</value></data>
+  <data name="Progress_LastModified" xml:space="preserve"><value>آخر تعديل: {0}</value></data>
+  <data name="Progress_Checksum" xml:space="preserve"><value>مجموع التحقق المتوقع: {0}</value></data>
+  <data name="Progress_Parts" xml:space="preserve"><value>الأجزاء: {0}</value></data>
+  <data name="Progress_ResumeYes" xml:space="preserve"><value>مدعوم</value></data>
+  <data name="Progress_ResumeNo" xml:space="preserve"><value>غير مدعوم من الخادم</value></data>
+  <data name="Progress_LimitInvalid" xml:space="preserve"><value>أدخل الحد كعدد صحيح من KB/s.</value></data>
+  <data name="Main_ConnectionLost" xml:space="preserve"><value>انقطع الاتصال بخدمة Velocity. التنزيلات محفوظة؛ افتح Velocity مرة أخرى للمتابعة.</value></data>
+  <data name="Main_StatusCounts" xml:space="preserve"><value>{0} تنزيلات · {1} نشطة</value></data>
+  <data name="Main_StatusQueued" xml:space="preserve"><value> · {0} في الانتظار</value></data>
+  <data name="Main_StatusQuota" xml:space="preserve"><value> · تم بلوغ حصة التنزيل</value></data>
+  <data name="Main_TotalSpeed" xml:space="preserve"><value>الإجمالي {0}</value></data>
+  <data name="Main_AllDownloads" xml:space="preserve"><value>كل التنزيلات</value></data>
+  <data name="Main_QueuesNode" xml:space="preserve"><value>قوائم الانتظار</value></data>
+  <data name="Main_Unfinished" xml:space="preserve"><value>غير مكتملة</value></data>
+  <data name="Main_Finished" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="Main_NDownloads" xml:space="preserve"><value>{0} تنزيلات</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>هل تريد إزالة {0} من القائمة ونقل الملفات المنزلة إلى سلة المحذوفات؟</value></data>
+  <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>هل تريد إزالة {0} من القائمة؟ يُحتفظ بالملفات المنزلة؛ وتُحذف الملفات الجزئية غير المكتملة.</value></data>
+  <data name="Main_DeleteTitle" xml:space="preserve"><value>حذف</value></data>
+  <data name="Main_RestartQuestion" xml:space="preserve"><value>هل تريد تنزيل "{0}" مرة أخرى من البداية؟</value></data>
+  <data name="Main_RestartTitle" xml:space="preserve"><value>إعادة البدء</value></data>
+  <data name="Main_RefreshTitle" xml:space="preserve"><value>تحديث عنوان التنزيل</value></data>
+  <data name="Main_RefreshPrompt" xml:space="preserve"><value>أدخل العنوان الجديد لهذا الملف (مثلاً، رابط جديد منسوخ من الموقع). يتحقق Velocity من أنه يشير إلى الملف نفسه قبل المتابعة.</value></data>
+  <data name="Main_FileGone" xml:space="preserve"><value>لم يعد الملف موجودًا:
+{0}</value></data>
+  <data name="Main_FolderMissing" xml:space="preserve"><value>المجلد غير موجود بعد:
+{0}</value></data>
+  <data name="Main_ExitWithActive" xml:space="preserve"><value>هل تريد إنهاء Velocity بالكامل؟ سيتم إيقاف {0} تنزيلات نشطة أو في الانتظار مؤقتًا واستئنافها عند تشغيل Velocity في المرة القادمة.</value></data>
+  <data name="Main_ExitQuestion" xml:space="preserve"><value>هل تريد إنهاء Velocity بالكامل (بما في ذلك أيقونة شريط المهام)؟</value></data>
+  <data name="Main_ExitTitle" xml:space="preserve"><value>إنهاء</value></data>
+  <data name="Main_AboutText" xml:space="preserve"><value>Velocity Download Manager
+
+إصدار التطبيق {0}
+إصدار الخدمة {1}
+
+مدير تنزيلات مفتوح المصدر. بلا إعلانات وبلا قياس عن بُعد.</value></data>
+  <data name="Main_AboutTitle" xml:space="preserve"><value>حول Velocity</value></data>
+  <data name="Media_DefaultAudio" xml:space="preserve"><value>افتراضي (المضمن أو الأفضل)</value></data>
+  <data name="Media_NeedAddress" xml:space="preserve"><value>أدخل عنوان http أو https لبث .m3u8 أو .mpd.</value></data>
+  <data name="Media_Reading" xml:space="preserve"><value>جارٍ قراءة البث…</value></data>
+  <data name="Media_Drm" xml:space="preserve"><value>هذا البث محمي بـ DRM. لا ينزّل Velocity المحتوى المحمي.</value></data>
+  <data name="Media_Live" xml:space="preserve"><value>هذا بث مباشر. يمكن تنزيل البث الذي له نهاية فقط (الفيديو حسب الطلب).</value></data>
+  <data name="Media_Summary" xml:space="preserve"><value>بث {0}{1}: {2}، {3}، {4}.</value></data>
+  <data name="Media_QualitiesOne" xml:space="preserve"><value>جودة فيديو واحدة</value></data>
+  <data name="Media_QualitiesMany" xml:space="preserve"><value>{0} جودات فيديو</value></data>
+  <data name="Media_AudioTracksOne" xml:space="preserve"><value>مسار صوتي واحد</value></data>
+  <data name="Media_AudioTracksMany" xml:space="preserve"><value>{0} مسارات صوتية</value></data>
+  <data name="Media_SubtitleTracksOne" xml:space="preserve"><value>مسار ترجمة واحد</value></data>
+  <data name="Media_SubtitleTracksMany" xml:space="preserve"><value>{0} مسارات ترجمة</value></data>
+  <data name="Media_NoFfmpegNeeded" xml:space="preserve"><value>لا يلزم FFmpeg</value></data>
+  <data name="Media_NeedsFfmpeg" xml:space="preserve"><value>يلزم FFmpeg (الخيارات ← الوسائط) ما لم يكن البث بهذا التنسيق بالفعل</value></data>
+  <data name="Media_FolderNotFull" xml:space="preserve"><value>يجب أن يكون المجلد مسارًا كاملاً مثل C:\Videos.</value></data>
+  <data name="Queues_ActExit" xml:space="preserve"><value>إنهاء Velocity</value></data>
+  <data name="Queues_ActHangup" xml:space="preserve"><value>قطع اتصال الطلب الهاتفي / VPN</value></data>
+  <data name="Queues_ActSleep" xml:space="preserve"><value>وضع الكمبيوتر في السكون</value></data>
+  <data name="Queues_ActHibernate" xml:space="preserve"><value>وضع الكمبيوتر في الإسبات</value></data>
+  <data name="Queues_ActShutdown" xml:space="preserve"><value>إيقاف تشغيل الكمبيوتر</value></data>
+  <data name="Queues_NotSaved" xml:space="preserve"><value>لم يُحفظ بعد</value></data>
+  <data name="Queues_Running" xml:space="preserve"><value>قيد التشغيل · {0} نشطة، {1} في الانتظار</value></data>
+  <data name="Queues_Stopped" xml:space="preserve"><value>متوقفة · {0} في الانتظار</value></data>
+  <data name="Queues_ErrParallel" xml:space="preserve"><value>يجب أن تكون التنزيلات في الوقت نفسه من 0 إلى 32.</value></data>
+  <data name="Queues_ErrTime" xml:space="preserve"><value>يجب أن تكون الأوقات بصيغة 07:30 (نظام 24 ساعة).</value></data>
+  <data name="Queues_ErrSync" xml:space="preserve"><value>يجب أن تكون فترة المزامنة من 0 إلى 10080 دقيقة.</value></data>
+  <data name="Queues_ErrProgram" xml:space="preserve"><value>اختر برنامجًا موجودًا لتشغيله.</value></data>
+  <data name="Queues_ProgramFilter" xml:space="preserve"><value>البرامج|*.exe;*.bat;*.cmd|كل الملفات|*.*</value></data>
+  <data name="Queues_NewName" xml:space="preserve"><value>قائمة الانتظار {0}</value></data>
+  <data name="Queues_DeleteQuestion" xml:space="preserve"><value>هل تريد حذف قائمة الانتظار "{0}"؟ تنتقل تنزيلاتها إلى قائمة الانتظار الرئيسية.</value></data>
+  <data name="Common_SaveToDialog" xml:space="preserve"><value>الحفظ في</value></data>
+  <data name="Grabber_StUnchanged" xml:space="preserve"><value>بلا تغيير</value></data>
+  <data name="Grabber_StChanged" xml:space="preserve"><value>متغير</value></data>
+  <data name="Grabber_StAdded" xml:space="preserve"><value>مضاف</value></data>
+  <data name="Grabber_StNew" xml:space="preserve"><value>جديد</value></data>
+  <data name="Grabber_KindPage" xml:space="preserve"><value>صفحة</value></data>
+  <data name="Grabber_TplImages" xml:space="preserve"><value>الصور</value></data>
+  <data name="Grabber_TplAudio" xml:space="preserve"><value>الصوت</value></data>
+  <data name="Grabber_TplVideo" xml:space="preserve"><value>ملفات الفيديو</value></data>
+  <data name="Grabber_TplDocuments" xml:space="preserve"><value>المستندات</value></data>
+  <data name="Grabber_TplSite" xml:space="preserve"><value>الموقع بالكامل (الصفحات وكل ما تستخدمه)</value></data>
+  <data name="Grabber_TplCustom" xml:space="preserve"><value>مخصص (اختيار أنواع الملفات)</value></data>
+  <data name="Grabber_ScopeSite" xml:space="preserve"><value>الموقع نفسه (بما في ذلك النطاقات الفرعية)</value></data>
+  <data name="Grabber_ScopeHost" xml:space="preserve"><value>اسم المضيف نفسه فقط</value></data>
+  <data name="Grabber_ScopeList" xml:space="preserve"><value>المضيف نفسه وهذه النطاقات</value></data>
+  <data name="Grabber_ErrWhole" xml:space="preserve"><value>يجب أن يكون {0} عددًا صحيحًا.</value></data>
+  <data name="Grabber_ErrKb" xml:space="preserve"><value>يجب أن يكون {0} عددًا من الكيلوبايت أو فارغًا.</value></data>
+  <data name="Grabber_FieldMinSize" xml:space="preserve"><value>الحد الأدنى للحجم</value></data>
+  <data name="Grabber_FieldMaxSize" xml:space="preserve"><value>الحد الأقصى للحجم</value></data>
+  <data name="Grabber_FieldDepth" xml:space="preserve"><value>عمق الروابط</value></data>
+  <data name="Grabber_FieldPages" xml:space="preserve"><value>حد الصفحات</value></data>
+  <data name="Grabber_FieldFiles" xml:space="preserve"><value>حد الملفات</value></data>
+  <data name="Grabber_FieldDelay" xml:space="preserve"><value>التوقف بين الطلبات</value></data>
+  <data name="Grabber_FieldRerun" xml:space="preserve"><value>فترة إعادة التشغيل</value></data>
+  <data name="Grabber_Saved" xml:space="preserve"><value>تم حفظ المشروع.</value></data>
+  <data name="Grabber_DeleteQuestion" xml:space="preserve"><value>هل تريد حذف المشروع "{0}"؟ تبقى الملفات المنزلة في أماكنها.</value></data>
+  <data name="Grabber_ExportTitle" xml:space="preserve"><value>تصدير مشروع الملتقط</value></data>
+  <data name="Grabber_FileFilter" xml:space="preserve"><value>مشروع الملتقط (*.vdmgrab.json)|*.vdmgrab.json</value></data>
+  <data name="Grabber_ImportTitle" xml:space="preserve"><value>استيراد مشروع الملتقط</value></data>
+  <data name="Grabber_FileFilterAll" xml:space="preserve"><value>مشروع الملتقط (*.vdmgrab.json)|*.vdmgrab.json|كل الملفات|*.*</value></data>
+  <data name="Grabber_ImportFailed" xml:space="preserve"><value>تعذرت قراءة هذا الملف كمشروع ملتقط: {0}</value></data>
+  <data name="Grabber_Imported" xml:space="preserve"><value>تم الاستيراد. راجع الإعدادات، ثم احفظ أو استكشف.</value></data>
+  <data name="Grabber_FileCountOne" xml:space="preserve"><value>ملف واحد</value></data>
+  <data name="Grabber_FileCountMany" xml:space="preserve"><value>{0} ملفات</value></data>
+  <data name="Grabber_PagesOne" xml:space="preserve"><value>صفحة واحدة</value></data>
+  <data name="Grabber_PagesMany" xml:space="preserve"><value>{0} صفحات</value></data>
+  <data name="Grabber_AddressesOne" xml:space="preserve"><value>عنوان واحد</value></data>
+  <data name="Grabber_AddressesMany" xml:space="preserve"><value>{0} عناوين</value></data>
+  <data name="Grabber_Counts" xml:space="preserve"><value>تم العثور على {0} في {1}</value></data>
+  <data name="Grabber_CountsErrors" xml:space="preserve"><value>، تعذرت قراءة {0}</value></data>
+  <data name="Grabber_RunExploring" xml:space="preserve"><value>جارٍ الاستكشاف… {0}</value></data>
+  <data name="Grabber_RunReady" xml:space="preserve"><value>تم: {0}{1}. اختر الملفات وانقر على تنزيل المحدد.</value></data>
+  <data name="Grabber_RunDownloading" xml:space="preserve"><value>تمت إضافة التنزيلات ({0}){1}.</value></data>
+  <data name="Grabber_RunStopped" xml:space="preserve"><value>متوقف: {0}{1}.</value></data>
+  <data name="Grabber_RunFailed" xml:space="preserve"><value>فشل: {0}</value></data>
+  <data name="Grabber_RunNew" xml:space="preserve"><value>أدخل عنوان بدء، واختر ما يتم جمعه، ثم انقر على استكشاف الموقع.</value></data>
+  <data name="Grabber_RunIdle" xml:space="preserve"><value>لم يُستكشف بعد.</value></data>
+  <data name="Grabber_Selected" xml:space="preserve"><value>تم تحديد {0} من {1}</value></data>
+  <data name="Grabber_SelectedBytes" xml:space="preserve"><value> ({0} معروف)</value></data>
+  <data name="Grabber_AddedOne" xml:space="preserve"><value>تمت إضافة تنزيل واحد.</value></data>
+  <data name="Grabber_AddedMany" xml:space="preserve"><value>تمت إضافة {0} تنزيلات.</value></data>
+  <data name="Options_PwSaved" xml:space="preserve"><value>محفوظة</value></data>
+  <data name="Options_PwNotSet" xml:space="preserve"><value>غير معيّنة</value></data>
+  <data name="Options_ProxyPwSaved" xml:space="preserve"><value>توجد كلمة مرور محفوظة. اتركها فارغة للإبقاء عليها.</value></data>
+  <data name="Options_NmHostMissing" xml:space="preserve"><value>لم يتم العثور على vdm-nmhost.exe بجوار Velocity.exe.</value></data>
+  <data name="Options_ExtHelp" xml:space="preserve"><value>1. حدّد متصفحك ضمن «التقاط التنزيلات من المتصفحات التالية» وانقر «موافق».
+2. ثبّت امتداد Velocity في متصفحك:
+   • Chrome وEdge وBrave وOpera وVivaldi: افتح صفحة الامتدادات، وشغّل وضع المطور، واختر «تحميل امتداد غير مضغوط» وحدد المجلد «browser-extension\chromium» في مجلد تثبيت Velocity.
+   • Firefox: ثبّت ملف الوظيفة الإضافية الموقع من مجلد تثبيت Velocity.
+3. انقر على زر Velocity في شريط أدوات المتصفح: يجب أن يظهر «متصل».</value></data>
+  <data name="Options_ExtHelpTitle" xml:space="preserve"><value>تثبيت امتداد المتصفح</value></data>
+  <data name="Options_NewCategory" xml:space="preserve"><value>فئة جديدة</value></data>
+  <data name="Options_ErrDefaultDir" xml:space="preserve"><value>يجب أن يكون المجلد الافتراضي مسارًا كاملاً.</value></data>
+  <data name="Options_ErrTempDir" xml:space="preserve"><value>يجب أن يكون المجلد المؤقت مسارًا كاملاً أو فارغًا.</value></data>
+  <data name="Options_ErrTimeout" xml:space="preserve"><value>يجب أن تكون المهلة من 5 إلى 300 ثانية.</value></data>
+  <data name="Options_ErrRetries" xml:space="preserve"><value>يجب أن تكون مرات إعادة المحاولة من 0 إلى 1000.</value></data>
+  <data name="Options_ErrCategory" xml:space="preserve"><value>تحتاج الفئة "{0}" إلى اسم ومسار مجلد كامل.</value></data>
+  <data name="Options_ErrFfmpeg" xml:space="preserve"><value>لم يتم العثور على FFmpeg في المسار المحدد.</value></data>
+  <data name="Options_ErrScanner" xml:space="preserve"><value>يجب أن يكون برنامج مكافحة الفيروسات مسارًا كاملاً لبرنامج موجود.</value></data>
+  <data name="Options_ErrNoDefender" xml:space="preserve"><value>لم يتم العثور على Microsoft Defender. اختر برنامج مكافحة فيروسات أو أوقف الفحص.</value></data>
+  <data name="Options_ErrUpdateUrl" xml:space="preserve"><value>يجب أن يبدأ عنوان التحديث بـ https://.</value></data>
+  <data name="Options_ErrQuota" xml:space="preserve"><value>تحتاج الحصة إلى عدد موجب من الميغابايت والساعات.</value></data>
+  <data name="Options_ErrMinSize" xml:space="preserve"><value>يجب أن يكون الحد الأدنى للحجم عددًا صحيحًا من KB.</value></data>
+  <data name="Options_ErrSpeed" xml:space="preserve"><value>يجب أن يكون حد السرعة عددًا صحيحًا من KB/s (0 = بلا حد).</value></data>
+  <data name="Options_ErrPerHost" xml:space="preserve"><value>يجب أن تكون الاتصالات لكل خادم من 0 إلى 64.</value></data>
+  <data name="Options_ErrProxy" xml:space="preserve"><value>أدخل عنوان وكيل مثل http://proxy:8080.</value></data>
+  <data name="Options_FfmpegAuto" xml:space="preserve"><value>تلقائي: ffmpeg.exe بجوار Velocity أو في PATH (إن وُجد).</value></data>
+  <data name="Options_FfmpegFound" xml:space="preserve"><value>تم العثور عليه.</value></data>
+  <data name="Options_FfmpegNotFound" xml:space="preserve"><value>غير موجود في هذا المسار.</value></data>
+  <data name="Options_PickFfmpeg" xml:space="preserve"><value>اختيار ffmpeg.exe</value></data>
+  <data name="Options_FfmpegFilter" xml:space="preserve"><value>ffmpeg.exe|ffmpeg.exe|البرامج (*.exe)|*.exe</value></data>
+  <data name="Options_DefenderMissing" xml:space="preserve"><value>لم يتم العثور على Microsoft Defender على هذا الكمبيوتر. اختر برنامج فحص.</value></data>
+  <data name="Options_DefenderUsed" xml:space="preserve"><value>سيتم استخدام Microsoft Defender ({0}).</value></data>
+  <data name="Options_ProgramMissing" xml:space="preserve"><value>لم يتم العثور على البرنامج.</value></data>
+  <data name="Options_ExeFilter" xml:space="preserve"><value>البرامج (*.exe)|*.exe</value></data>
+  <data name="Options_PickScanner" xml:space="preserve"><value>اختيار برنامج مكافحة فيروسات</value></data>
+  <data name="Updates_LastChecked" xml:space="preserve"><value> آخر تحقق {0}.</value></data>
+  <data name="Updates_NoKey" xml:space="preserve"><value>لا يحتوي هذا الإصدار من Velocity ({0}) على مفتاح تحديث، لذا لا يمكنه التحقق من التحديثات أو تثبيتها. احصل على الإصدارات الجديدة من الناشر.</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>جارٍ البحث عن تحديثات…</value></data>
+  <data name="Updates_Available" xml:space="preserve"><value>يتوفر Velocity {0} ({1}). لديك {2}.</value></data>
+  <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} محدّث.</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>جارٍ تنزيل Velocity {0}…</value></data>
+  <data name="Updates_Ready" xml:space="preserve"><value>تم تنزيل Velocity {0} والتحقق منه. ثبّته للتحديث.</value></data>
+  <data name="Updates_Failed" xml:space="preserve"><value>فشل التحقق من التحديثات.</value></data>
+  <data name="Updates_Current" xml:space="preserve"><value>لديك Velocity {0}.</value></data>
+  <data name="Updates_More" xml:space="preserve"><value>المزيد: {0}</value></data>
+  <data name="Updates_NeedAddress" xml:space="preserve"><value>أدخل عنوان التحديث أولاً.</value></data>
+  <data name="Updates_InstallQuestion" xml:space="preserve"><value>سيُغلق Velocity ويبدأ برنامج التثبيت. تتوقف التنزيلات الجارية مؤقتًا وتستمر بعد التحديث.
+
+هل تريد التثبيت الآن؟</value></data>
+  <data name="Updates_InstallTitle" xml:space="preserve"><value>تثبيت التحديث</value></data>
+  <data name="Options_Language" xml:space="preserve"><value>ال_لغة</value></data>
+  <data name="Options_LanguageName" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Options_LanguageWindows" xml:space="preserve"><value>مثل Windows</value></data>
+  <data name="Options_LanguageRestart" xml:space="preserve"><value>يُطبق عند فتح Velocity مرة أخرى.</value></data>
+  <data name="Main_QueueLabel" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Main_QueueRunning" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Main_QueueStopped" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Main_QueueDetails" xml:space="preserve"><value>{0}: {1}، {2} قيد التنزيل، {3} في الانتظار</value></data>
+  <data name="Data_Synchronization" xml:space="preserve"><value>المزامنة</value></data>
+  <data name="Data_Compressed" xml:space="preserve"><value>المضغوطة</value></data>
+  <data name="Data_Documents" xml:space="preserve"><value>المستندات</value></data>
+  <data name="Data_Music" xml:space="preserve"><value>الموسيقى</value></data>
+  <data name="Data_Programs" xml:space="preserve"><value>البرامج</value></data>
+  <data name="Data_Video" xml:space="preserve"><value>الفيديو</value></data>
+  <data name="Data_Images" xml:space="preserve"><value>الصور</value></data>
+  <data name="Queues_ShowCalendar" xml:space="preserve"><value>إظهار التقويم</value></data>
+  <data name="Queues_SelectDate" xml:space="preserve"><value>اختر تاريخًا</value></data>
+  <data name="Options_YtdlpAbout" xml:space="preserve"><value>تُقرأ صفحات الفيديو (YouTube ومواقع أخرى كثيرة) باستخدام yt-dlp، وهو برنامج مجاني يُثبَّت مع Velocity؛ ثم ينزّل Velocity الفيديو بنفسه. الخدمات المحمية بـ DRM غير مدعومة. نزّل فقط مقاطع الفيديو المسموح لك بتنزيلها.</value></data>
+  <data name="Options_YtdlpUse" xml:space="preserve"><value>البحث عن مقاطع ال_فيديو في صفحات الويب باستخدام yt-dlp</value></data>
+  <data name="Options_YtdlpProgram" xml:space="preserve"><value>برنامج yt-dlp (_فارغ = النسخة المثبتة مع Velocity)</value></data>
+  <data name="Options_YtdlpPath" xml:space="preserve"><value>مسار yt-dlp</value></data>
+  <data name="Options_YtdlpUpdate" xml:space="preserve"><value>_تحديث yt-dlp</value></data>
+  <data name="Options_YtdlpState" xml:space="preserve"><value>yt-dlp {0} جاهز. {1}</value></data>
+  <data name="Options_YtdlpMissing" xml:space="preserve"><value>لم يُعثر على yt-dlp: لا يمكن قراءة صفحات الفيديو.</value></data>
+  <data name="Options_YtdlpJs" xml:space="preserve"><value>بيئة JavaScript: {0}.</value></data>
+  <data name="Options_YtdlpNoJs" xml:space="preserve"><value>لم يُعثر على بيئة JavaScript: قد يعرض YouTube جودات أقل. تثبيت Node.js أو Deno يساعد.</value></data>
+  <data name="Options_YtdlpUpdating" xml:space="preserve"><value>جارٍ تحديث yt-dlp…</value></data>
+  <data name="Options_YtdlpUpdateTip" xml:space="preserve"><value>تتغير المواقع كثيرًا: عندما تتوقف مقاطع فيديو موقع ما عن العمل، حدّث yt-dlp (يتصل بـ GitHub).</value></data>
+  <data name="Media_ReadingPage" xml:space="preserve"><value>جارٍ قراءة صفحة الفيديو…</value></data>
+  <data name="AddUrl_TooMany" xml:space="preserve"><value>يمكن أن يمثل النمط {0} عنوانًا على الأكثر.</value></data>
+  <data name="AddUrl_PatternTip" xml:space="preserve"><value>تنزيل دفعي: ‎[1-20]‎ أو ‎[001-120]‎ أو ‎[a-z]‎ في العنوان يضيف السلسلة كلها.</value></data>
+  <data name="Main_DropTarget" xml:space="preserve"><value>منطقة الإ_فلات</value></data>
+  <data name="DropTarget_Name" xml:space="preserve"><value>أفلت الروابط هنا لتنزيلها باستخدام Velocity</value></data>
+  <data name="DropTarget_Open" xml:space="preserve"><value>_فتح Velocity</value></data>
+  <data name="DropTarget_Hide" xml:space="preserve"><value>إ_خفاء منطقة الإفلات</value></data>
+  <data name="Main_ImportList" xml:space="preserve"><value>ا_ستيراد قائمة…</value></data>
+  <data name="Main_ExportList" xml:space="preserve"><value>_تصدير القائمة…</value></data>
+  <data name="Main_BackupSettings" xml:space="preserve"><value>_نسخ الإعدادات احتياطيًا…</value></data>
+  <data name="Main_RestoreSettings" xml:space="preserve"><value>ا_ستعادة الإعدادات…</value></data>
+  <data name="Main_ListFilter" xml:space="preserve"><value>قوائم التنزيل (*.txt;*.ef2)|*.txt;*.ef2|كل الملفات (*.*)|*.*</value></data>
+  <data name="Main_ExportFilter" xml:space="preserve"><value>ملف نصي، عنوان في كل سطر (*.txt)|*.txt|تصدير IDM (*.ef2)|*.ef2</value></data>
+  <data name="Main_SettingsFilter" xml:space="preserve"><value>إعدادات Velocity (*.json)|*.json</value></data>
+  <data name="Main_ImportEmpty" xml:space="preserve"><value>لم يُعثر على عناوين تنزيل في هذا الملف.</value></data>
+  <data name="Main_ImportTitle" xml:space="preserve"><value>استيراد {0} تنزيلات</value></data>
+  <data name="Main_ExportDone" xml:space="preserve"><value>حُفظ {0} عنوانًا في {1}.</value></data>
+  <data name="Main_RestoreQuestion" xml:space="preserve"><value>هل تريد استبدال كل الإعدادات الحالية بإعدادات هذه النسخة الاحتياطية؟ كلمات المرور ليست جزءًا من النسخة الاحتياطية وتبقى كما هي.</value></data>
+  <data name="Main_RestoreDone" xml:space="preserve"><value>تمت استعادة الإعدادات.</value></data>
+  <data name="Main_NotABackup" xml:space="preserve"><value>هذا الملف ليس نسخة احتياطية لإعدادات Velocity.</value></data>
+  <data name="Main_ColPage" xml:space="preserve"><value>صفحة الويب</value></data>
+  <data name="Main_TextSize" xml:space="preserve"><value>_حجم النص</value></data>
+  <data name="Main_TextNormal" xml:space="preserve"><value>_عادي</value></data>
+  <data name="Main_TextLarge" xml:space="preserve"><value>_كبير</value></data>
+  <data name="Main_TextLarger" xml:space="preserve"><value>كبير _جدًا</value></data>
+  <data name="Options_DoubleClick" xml:space="preserve"><value>ال_نقر المزدوج على تنزيل</value></data>
+  <data name="Options_DoubleClickOpen" xml:space="preserve"><value>يفتح الملف (المكتمل) أو نافذته</value></data>
+  <data name="Options_DoubleClickProperties" xml:space="preserve"><value>يفتح نافذة التنزيل</value></data>
+  <data name="Options_DoubleClickFolder" xml:space="preserve"><value>يفتح المجلد</value></data>
+  <data name="Options_PanelMinKb" xml:space="preserve"><value>عرض ملفات الوسائط بدءًا من (_KB)</value></data>
+  <data name="Options_PanelAudio" xml:space="preserve"><value>عرض "_صوت فقط" في اللوحة</value></data>
+  <data name="Options_ErrPanelMinKb" xml:space="preserve"><value>يجب أن يكون الحد الأدنى لحجم ملفات الوسائط عددًا صحيحًا بوحدة KB.</value></data>
+  <data name="Cmd_MoveRename" xml:space="preserve"><value>_نقل أو إعادة تسمية…</value></data>
+  <data name="Main_MoveTitle" xml:space="preserve"><value>نقل أو إعادة تسمية</value></data>
+  <data name="Main_MovePrompt" xml:space="preserve"><value>المجلد واسم الملف الجديدان (المسار الكامل):</value></data>
+  <data name="Options_HistoryDays" xml:space="preserve"><value>إزالة التنزيلات المكتملة من ال_قائمة بعد (أيام، 0 = أبدًا)</value></data>
+  <data name="Options_HistoryHint" xml:space="preserve"><value>تُزال الإدخالات من القائمة فقط؛ لا تُحذف الملفات المنزلة أبدًا.</value></data>
+  <data name="Options_ErrHistoryDays" xml:space="preserve"><value>يجب أن يكون عدد الأيام عددًا صحيحًا (0 = أبدًا).</value></data>
+  <data name="Options_HistoryDaysName" xml:space="preserve"><value>الأيام قبل إزالة التنزيلات المكتملة من القائمة</value></data>
+  <data name="Options_PanelMinKbName" xml:space="preserve"><value>أصغر ملف وسائط معروض، بوحدة KB</value></data>
+  <data name="Main_Toolbar" xml:space="preserve"><value>_شريط الأدوات</value></data>
+  <data name="Main_ToolbarButtons" xml:space="preserve"><value>الأ_زرار</value></data>
+  <data name="Main_ToolbarIconsText" xml:space="preserve"><value>أيقونات _ونص</value></data>
+  <data name="Main_ToolbarIcons" xml:space="preserve"><value>أ_يقونات فقط</value></data>
+  <data name="Main_ToolbarText" xml:space="preserve"><value>_نص فقط</value></data>
+  <data name="Main_ToolbarLarge" xml:space="preserve"><value>أزرار _كبيرة</value></data>
+  <data name="Options_ConnType" xml:space="preserve"><value>_نوع الاتصال</value></data>
+  <data name="Options_ConnCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="Options_ConnSlow" xml:space="preserve"><value>بطيء (جوال، قمر صناعي؛ أقل من 10 ميغابت/ث)</value></data>
+  <data name="Options_ConnMedium" xml:space="preserve"><value>متوسط (DSL؛ 10–50 ميغابت/ث)</value></data>
+  <data name="Options_ConnHigh" xml:space="preserve"><value>عالٍ (كابل، ألياف؛ 50–500 ميغابت/ث)</value></data>
+  <data name="Options_ConnVeryHigh" xml:space="preserve"><value>عالٍ جدًا (ألياف؛ أكثر من 500 ميغابت/ث)</value></data>
+  <data name="Options_ConnTypeHint" xml:space="preserve"><value>يضبط الاتصالات لكل تنزيل ولكل خادم والتنزيلات المتزامنة.</value></data>
+  <data name="Main_Skin" xml:space="preserve"><value>ال_مظهر</value></data>
+  <data name="Main_InstallSkin" xml:space="preserve"><value>_تثبيت مظهر…</value></data>
+  <data name="Main_RemoveSkin" xml:space="preserve"><value>إ_زالة هذا المظهر</value></data>
+  <data name="Main_SkinFilter" xml:space="preserve"><value>مظاهر Velocity (*.vdmskin)|*.vdmskin|ملفات ZIP (*.zip)|*.zip</value></data>
+  <data name="Main_SkinInvalid" xml:space="preserve"><value>هذا الملف ليس مظهر Velocity صالحًا: {0}</value></data>
+  <data name="Main_SkinBuiltIn" xml:space="preserve"><value>"{0}" اسم مظهر مدمج؛ غيّر معرّف المظهر.</value></data>
+  <data name="Main_SkinRemoveQuestion" xml:space="preserve"><value>هل تريد إزالة المظهر "{0}"؟</value></data>
+  <data name="Addr_Title" xml:space="preserve"><value>أدخل عنوانًا جديدًا للتنزيل</value></data>
+  <data name="Addr_UseAuthorization" xml:space="preserve"><value>استخدام تسجيل الدخول</value></data>
+  <data name="Cat_Exists" xml:space="preserve"><value>توجد فئة بهذا الاسم بالفعل.</value></data>
+  <data name="Cat_Folder" xml:space="preserve"><value>حفظ ملفات هذه الفئة في المجلد:</value></data>
+  <data name="Cat_Properties" xml:space="preserve"><value>خصائص الفئة</value></data>
+  <data name="Cat_Sites" xml:space="preserve"><value>ضع في هذه الفئة تلقائيًا ملفات هذه المواقع:</value></data>
+  <data name="Cat_Types" xml:space="preserve"><value>ضع في هذه الفئة تلقائيًا أنواع الملفات التالية:</value></data>
+  <data name="Cmd_AddBatch" xml:space="preserve"><value>إضافة تنزيل د_فعي...</value></data>
+  <data name="Cmd_OpenWith" xml:space="preserve"><value>فتح با_ستخدام...</value></data>
+  <data name="Cmd_ShowDownload" xml:space="preserve"><value>إظهار _نافذة التنزيل</value></data>
+  <data name="Done_DontShow" xml:space="preserve"><value>عدم إظهار هذه النافذة مرة أخرى</value></data>
+  <data name="Done_Downloaded" xml:space="preserve"><value>تم تنزيل {0}</value></data>
+  <data name="Done_Drag" xml:space="preserve"><value>اسحب هذه الأيقونة لنسخ الملف إلى مجلد أو برنامج</value></data>
+  <data name="Done_OpenWith" xml:space="preserve"><value>فتح باستخدام...</value></data>
+  <data name="Done_SavedAs" xml:space="preserve"><value>حُفظ الملف باسم</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>اكتمل التنزيل</value></data>
+  <data name="Fmt_Bytes" xml:space="preserve"><value>{0}  بايت</value></data>
+  <data name="Info_AskingServer" xml:space="preserve"><value>جارٍ سؤال الخادم...</value></data>
+  <data name="Info_Later" xml:space="preserve"><value>التنزيل _لاحقًا</value></data>
+  <data name="Info_Remember" xml:space="preserve"><value>تذكّر هذا المسار للفئة «{0}»</value></data>
+  <data name="Info_SaveAs" xml:space="preserve"><value>حفظ باسم</value></data>
+  <data name="Info_Title" xml:space="preserve"><value>معلومات ملف التنزيل</value></data>
+  <data name="Info_Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Keys_Force" xml:space="preserve"><value>مفتاح لفرض التنزيل باستخدام Velocity (اضغطه باستمرار أثناء نقر الرابط):</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>بدون</value></data>
+  <data name="Keys_Prevent" xml:space="preserve"><value>مفتاح لمنع التنزيل باستخدام Velocity (اضغطه باستمرار أثناء نقر الرابط):</value></data>
+  <data name="Keys_Title" xml:space="preserve"><value>استخدام مفاتيح خاصة</value></data>
+  <data name="Main_Arrange" xml:space="preserve"><value>_ترتيب الملفات</value></data>
+  <data name="Main_ArrangeNewest" xml:space="preserve"><value>حسب ترتيب الإضافة (الأحدث أولًا)</value></data>
+  <data name="Main_ColDescription" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Main_ColLastTry" xml:space="preserve"><value>آخر محاولة</value></data>
+  <data name="Main_ColQ" xml:space="preserve"><value>ط</value></data>
+  <data name="Main_ColTransferRate" xml:space="preserve"><value>معدل النقل</value></data>
+  <data name="Main_DeleteCategoryQuestion" xml:space="preserve"><value>حذف الفئة «{0}»؟ تبقى تنزيلاتها وملفاتها.</value></data>
+  <data name="Main_DeleteCompletedQuestion" xml:space="preserve"><value>إزالة كل التنزيلات المكتملة من القائمة؟ تبقى الملفات المنزّلة.</value></data>
+  <data name="Main_EditCategory" xml:space="preserve"><value>_خصائص...</value></data>
+  <data name="Main_File" xml:space="preserve"><value>_ملف</value></data>
+  <data name="Main_GrabberProjects" xml:space="preserve"><value>مشاريع جالب المواقع</value></data>
+  <data name="Main_HideCategories" xml:space="preserve"><value>إخفاء الفئات</value></data>
+  <data name="Main_ShowCategories" xml:space="preserve"><value>_الفئات</value></data>
+  <data name="Main_ShowStatusBar" xml:space="preserve"><value>شريط ال_حالة</value></data>
+  <data name="Main_TellBody" xml:space="preserve"><value>أستخدم Velocity Download Manager لتنزيل الملفات. إنه سريع ويستأنف التنزيلات المنقطعة ويعمل مع المتصفح.</value></data>
+  <data name="Menus_All" xml:space="preserve"><value>تنزيل كل الروابط</value></data>
+  <data name="Menus_Link" xml:space="preserve"><value>التنزيل باستخدام Velocity (الروابط)</value></data>
+  <data name="Menus_Media" xml:space="preserve"><value>تنزيل الصور والفيديو والصوت</value></data>
+  <data name="Menus_Selection" xml:space="preserve"><value>تنزيل الروابط المحددة</value></data>
+  <data name="Menus_Text" xml:space="preserve"><value>إظهار هذه العناصر في قائمة السياق في المتصفحات:</value></data>
+  <data name="Menus_Title" xml:space="preserve"><value>قائمة السياق في المتصفحات</value></data>
+  <data name="Opt_AddBrowser" xml:space="preserve"><value>إضافة متصفح...</value></data>
+  <data name="Opt_AddressList" xml:space="preserve"><value>عدم بدء التنزيل تلقائيًا من هذه العناوين (عنوان في كل سطر، مثل example.com/files/):</value></data>
+  <data name="Opt_AllOther" xml:space="preserve"><value>جميع أنواع الملفات الأخرى</value></data>
+  <data name="Opt_AutoTypes" xml:space="preserve"><value>بدء تنزيل أنواع الملفات التالية تلقائيًا:</value></data>
+  <data name="Opt_CaptureFrom" xml:space="preserve"><value>التقاط التنزيلات من المتصفحات التالية:</value></data>
+  <data name="Opt_CategoryFolder" xml:space="preserve"><value>مجلد التنزيل الافتراضي للفئة «{0}»</value></data>
+  <data name="Opt_CategoryTypes" xml:space="preserve"><value>ضع في الفئة «{0}» تلقائيًا أنواع الملفات التالية:</value></data>
+  <data name="Opt_CustomizeProgress" xml:space="preserve"><value>تخصيص نافذة «تقدّم التنزيل»</value></data>
+  <data name="Opt_Default" xml:space="preserve"><value>افتراضي</value></data>
+  <data name="Opt_DefaultMax" xml:space="preserve"><value>الحد الأقصى الافتراضي للاتصالات</value></data>
+  <data name="Opt_DeleteItem" xml:space="preserve"><value>حذف</value></data>
+  <data name="Opt_DialConnection" xml:space="preserve"><value>الاتصال</value></data>
+  <data name="Opt_DialNote" xml:space="preserve"><value>تنتظر قوائم الانتظار المجدولة حتى يتم إنشاء هذا الاتصال.</value></data>
+  <data name="Opt_DialupTab" xml:space="preserve"><value>طلب هاتفي / VPN</value></data>
+  <data name="Opt_DupAdd" xml:space="preserve"><value>إضافة النسخة المكررة باسم ملف مرقّم</value></data>
+  <data name="Opt_DupAsk" xml:space="preserve"><value>إظهار النافذة والسؤال عمّا يجب فعله</value></data>
+  <data name="Opt_Duplicate" xml:space="preserve"><value>عند إضافة رابط تنزيل مكرر:</value></data>
+  <data name="Opt_Edit" xml:space="preserve"><value>تحرير...</value></data>
+  <data name="Opt_EditList" xml:space="preserve"><value>تحرير القائمة ...</value></data>
+  <data name="Opt_ErrDialEntry" xml:space="preserve"><value>اختر أولًا اتصالًا هاتفيًا أو VPN.</value></data>
+  <data name="Opt_ErrLogin" xml:space="preserve"><value>أدخل عنوان الموقع.</value></data>
+  <data name="Opt_ErrRedial" xml:space="preserve"><value>يجب أن تكون المحاولات 0–1000 والوقت بينها 1–3600 ثانية.</value></data>
+  <data name="Opt_Event" xml:space="preserve"><value>الحدث</value></data>
+  <data name="Opt_Exceptions" xml:space="preserve"><value>استثناءات</value></data>
+  <data name="Opt_FileTypes" xml:space="preserve"><value>أنواع الملفات</value></data>
+  <data name="Opt_HeadConnection" xml:space="preserve"><value>نوع الاتصال</value></data>
+  <data name="Opt_HeadDialup" xml:space="preserve"><value>إعدادات الطلب الهاتفي / VPN</value></data>
+  <data name="Opt_HeadDownloads" xml:space="preserve"><value>إعدادات التنزيل الافتراضية</value></data>
+  <data name="Opt_HeadFileTypes" xml:space="preserve"><value>أنواع الملفات المنزّلة</value></data>
+  <data name="Opt_HeadGeneral" xml:space="preserve"><value>التكامل مع المتصفح والنظام</value></data>
+  <data name="Opt_HeadLogins" xml:space="preserve"><value>أسماء المستخدمين وكلمات المرور للخوادم/المواقع</value></data>
+  <data name="Opt_HeadMore" xml:space="preserve"><value>المزيد من خيارات Velocity</value></data>
+  <data name="Opt_HeadProxy" xml:space="preserve"><value>إعداد الوكيل / socks</value></data>
+  <data name="Opt_HeadSaveTo" xml:space="preserve"><value>الفئات وأنواع الملفات والمجلدات</value></data>
+  <data name="Opt_HeadSounds" xml:space="preserve"><value>إعدادات الصوت</value></data>
+  <data name="Opt_Help" xml:space="preserve"><value>مساعدة</value></data>
+  <data name="Opt_HostTitle" xml:space="preserve"><value>اتصالات خادم واحد</value></data>
+  <data name="Opt_Hours" xml:space="preserve"><value>ساعات</value></data>
+  <data name="Opt_IntegrationOn" xml:space="preserve"><value>التكامل المتقدم مع المتصفح</value></data>
+  <data name="Opt_Keys" xml:space="preserve"><value>المفاتيح...</value></data>
+  <data name="Opt_KeysText" xml:space="preserve"><value>تخصيص مفاتيح منع التنزيل باستخدام Velocity أو فرضه</value></data>
+  <data name="Opt_LoginTitle" xml:space="preserve"><value>تسجيل الدخول لموقع</value></data>
+  <data name="Opt_MaxConn" xml:space="preserve"><value>الحد الأقصى لعدد الاتصالات</value></data>
+  <data name="Opt_MenusText" xml:space="preserve"><value>تخصيص عناصر Velocity في قائمة السياق في المتصفحات</value></data>
+  <data name="Opt_MoreText" xml:space="preserve"><value>السمة واللغة والإشعارات والتحديثات وخيارات Velocity الأخرى</value></data>
+  <data name="Opt_New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Opt_NoAddresses" xml:space="preserve"><value>عدم بدء التنزيل تلقائيًا من العناوين التالية:</value></data>
+  <data name="Opt_NoSites" xml:space="preserve"><value>عدم بدء التنزيل تلقائيًا من المواقع التالية:</value></data>
+  <data name="Opt_Number" xml:space="preserve"><value>العدد</value></data>
+  <data name="Opt_PanelText" xml:space="preserve"><value>تخصيص لوحات تنزيل Velocity في المتصفحات</value></data>
+  <data name="Opt_Play" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Opt_ProxyNote" xml:space="preserve"><value>يدعم وكلاء HTTP وHTTPS وSOCKS.</value></data>
+  <data name="Opt_Redial" xml:space="preserve"><value>محاولات إعادة الاتصال (0 = بلا حد)</value></data>
+  <data name="Opt_RedialPause" xml:space="preserve"><value>الوقت بين المحاولات بالثواني</value></data>
+  <data name="Opt_Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Opt_Restart" xml:space="preserve"><value>إعادة التشغيل</value></data>
+  <data name="Opt_SaveToGroup" xml:space="preserve"><value>الحفظ في...</value></data>
+  <data name="Opt_SeparateBySpaces" xml:space="preserve"><value>(افصل بين الأسماء بمسافات)</value></data>
+  <data name="Opt_Server" xml:space="preserve"><value>الخادم</value></data>
+  <data name="Opt_ShowComplete" xml:space="preserve"><value>إظهار نافذة «اكتمل التنزيل»</value></data>
+  <data name="Opt_SoundFile" xml:space="preserve"><value>ملف الصوت</value></data>
+  <data name="Opt_SoundFilter" xml:space="preserve"><value>ملفات الصوت (*.wav)|*.wav</value></data>
+  <data name="Opt_SoundsGroup" xml:space="preserve"><value>تشغيل الأصوات لهذه الأحداث</value></data>
+  <data name="Opt_SoundsTab" xml:space="preserve"><value>الأصوات</value></data>
+  <data name="Opt_TempGroup" xml:space="preserve"><value>المجلد المؤقت</value></data>
+  <data name="Opt_UseDialup" xml:space="preserve"><value>استخدام اتصال Windows الهاتفي / VPN</value></data>
+  <data name="Opt_UserAgent" xml:space="preserve"><value>User-Agent للتنزيلات المضافة يدويًا:</value></data>
+  <data name="Opt_VelocityTab" xml:space="preserve"><value>Velocity</value></data>
+  <data name="Opt_Virus" xml:space="preserve"><value>إعدادات فحص الفيروسات</value></data>
+  <data name="Pd_Minimized" xml:space="preserve"><value>مصغّرة</value></data>
+  <data name="Pd_None" xml:space="preserve"><value>عدم الإظهار</value></data>
+  <data name="Pd_Normal" xml:space="preserve"><value>بالحجم العادي</value></data>
+  <data name="Pd_ShowCompletion" xml:space="preserve"><value>إظهار تبويب «خيارات عند الاكتمال»</value></data>
+  <data name="Pd_ShowLimiter" xml:space="preserve"><value>إظهار تبويب «محدد السرعة»</value></data>
+  <data name="Pd_StartView" xml:space="preserve"><value>العرض الأولي لنافذة التقدّم:</value></data>
+  <data name="Pd_Title" xml:space="preserve"><value>نافذة تقدّم التنزيل</value></data>
+  <data name="Prog_AfterHint" xml:space="preserve"><value>هذه الإعدادات غير متاحة عند تفعيل «إظهار نافذة اكتمال التنزيل»</value></data>
+  <data name="Prog_ColInfo" xml:space="preserve"><value>معلومات</value></data>
+  <data name="Prog_ColN" xml:space="preserve"><value>م</value></data>
+  <data name="Prog_CompletionTab" xml:space="preserve"><value>خيارات عند الاكتمال</value></data>
+  <data name="Prog_Connections" xml:space="preserve"><value>مواضع البدء وتقدّم التنزيل حسب الاتصالات</value></data>
+  <data name="Prog_Force" xml:space="preserve"><value>فرض إنهاء العمليات</value></data>
+  <data name="Prog_HideDetails" xml:space="preserve"><value>&lt;&lt; إ_خفاء التفاصيل</value></data>
+  <data name="Prog_HideTab" xml:space="preserve"><value>إخفاء التبويب</value></data>
+  <data name="Prog_KBytesSec" xml:space="preserve"><value>كيلوبايت/ث</value></data>
+  <data name="Prog_LimiterTab" xml:space="preserve"><value>محدد السرعة</value></data>
+  <data name="Prog_MaxSpeed" xml:space="preserve"><value>أقصى سرعة تنزيل</value></data>
+  <data name="Prog_NoResumeQuestion" xml:space="preserve"><value>لا يدعم الخادم استئناف هذا الملف: إذا أوقفته الآن فسيبدأ التنزيل من جديد. هل تريد الإيقاف؟</value></data>
+  <data name="Prog_PartDisconnected" xml:space="preserve"><value>غير متصل.</value></data>
+  <data name="Prog_PartDone" xml:space="preserve"><value>انتهى.</value></data>
+  <data name="Prog_PartReceiving" xml:space="preserve"><value>جارٍ استلام البيانات...</value></data>
+  <data name="Prog_Receiving" xml:space="preserve"><value>جارٍ استلام البيانات...</value></data>
+  <data name="Prog_RememberLimit" xml:space="preserve"><value>تذكّر إعدادات محدد السرعة لهذا الملف عند الإيقاف/الاستئناف</value></data>
+  <data name="Prog_ResumeCapability" xml:space="preserve"><value>إمكانية الاستئناف</value></data>
+  <data name="Prog_ShowComplete" xml:space="preserve"><value>إظهار نافذة اكتمال التنزيل</value></data>
+  <data name="Prog_ShowDetails" xml:space="preserve"><value>_إظهار التفاصيل &gt;&gt;</value></data>
+  <data name="Prog_Start" xml:space="preserve"><value>_بدء</value></data>
+  <data name="Prog_StatusTab" xml:space="preserve"><value>حالة التنزيل</value></data>
+  <data name="Prog_TurnOff" xml:space="preserve"><value>إيقاف تشغيل الكمبيوتر عند الانتهاء</value></data>
+  <data name="Prog_UseLimiter" xml:space="preserve"><value>استخدام محدد السرعة</value></data>
+  <data name="Prop_PercentComplete" xml:space="preserve"><value>اكتمل {0}%</value></data>
+  <data name="Prop_Title" xml:space="preserve"><value>خصائص الملف</value></data>
+  <data name="Sch_ApplyQuestion" xml:space="preserve"><value>تطبيق التغييرات على قوائم الانتظار؟</value></data>
+  <data name="Sch_Daily" xml:space="preserve"><value>يوميًا</value></data>
+  <data name="Sch_FilesTab" xml:space="preserve"><value>الملفات في قائمة الانتظار</value></data>
+  <data name="Sch_Minutes" xml:space="preserve"><value>دقائق</value></data>
+  <data name="Sch_OnceAt" xml:space="preserve"><value>مرة واحدة في</value></data>
+  <data name="Sch_OneTime" xml:space="preserve"><value>تنزيل لمرة واحدة</value></data>
+  <data name="Sch_OpenFile" xml:space="preserve"><value>فتح الملف التالي عند الانتهاء:</value></data>
+  <data name="Sch_Periodic" xml:space="preserve"><value>مزامنة دورية</value></data>
+  <data name="Sch_RemoveFromQueue" xml:space="preserve"><value>إزالة من قائمة الانتظار</value></data>
+  <data name="Sch_StartAt" xml:space="preserve"><value>بدء التنزيل في</value></data>
+  <data name="Sch_StartOnLaunch" xml:space="preserve"><value>بدء التنزيل عند تشغيل Velocity</value></data>
+  <data name="Sch_StopAt" xml:space="preserve"><value>إيقاف التنزيل في</value></data>
+  <data name="Snd_Failed" xml:space="preserve"><value>فشل التنزيل</value></data>
+  <data name="Snd_QueueFinished" xml:space="preserve"><value>توقفت/انتهت معالجة قائمة الانتظار</value></data>
+  <data name="Snd_QueueStarted" xml:space="preserve"><value>بدأت معالجة قائمة الانتظار</value></data>
+  <data name="Tool_ChooseQueue" xml:space="preserve"><value>اختر قائمة انتظار</value></data>
+  <data name="Tool_DeleteCompleted" xml:space="preserve"><value>حذف المكتملة</value></data>
+  <data name="Tool_Scheduler" xml:space="preserve"><value>المجدول</value></data>
+  <data name="Tool_TellFriend" xml:space="preserve"><value>أخبر صديقًا</value></data>
+</root>

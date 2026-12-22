@@ -1,0 +1,22 @@
+{
+  "allow_duplicate": false,
+  "category": null,
+  "checksum": null,
+  "connections": 16,
+  "cookie": null,
+  "description": null,
+  "dest_dir": null,
+  "file_name": null,
+  "headers": [],
+  "id": 9,
+  "media": null,
+  "page_title": null,
+  "password": null,
+  "queue_id": null,
+  "referer": null,
+  "start": true,
+  "type": "add",
+  "url": "https://example.test/a.iso",
+  "user_agent": null,
+  "username": null
+}

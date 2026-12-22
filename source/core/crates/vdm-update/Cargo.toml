@@ -1,0 +1,19 @@
+[package]
+name = "vdm-update"
+description = "Velocity Download Manager signed update manifests (Ed25519)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+url.workspace = true
+ed25519-dalek.workspace = true
+
+[dev-dependencies]
+vdm-fuzzkit = { path = "../../../tools/fuzzkit" }

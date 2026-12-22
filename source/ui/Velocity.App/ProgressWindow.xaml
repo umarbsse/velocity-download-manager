@@ -1,0 +1,131 @@
+<Window x:Class="Velocity.App.ProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Width="552" SizeToContent="Height" ResizeMode="CanMinimize" ShowInTaskbar="True" WindowStartupLocation="CenterScreen"
+        AutomationProperties.AutomationId="ProgressWindow">
+    <StackPanel Margin="16,8,17,8">
+        <TabControl x:Name="Tabs" Height="183">
+            <TabItem Header="{local:T Prog_StatusTab}">
+                <Grid Margin="13,8,0,0">
+                    <Grid.Resources><Style TargetType="TextBlock"><Setter Property="Height" Value="16" /></Style></Grid.Resources>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="103" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="17" /><RowDefinition Height="22" /><RowDefinition Height="16" /><RowDefinition Height="16" />
+                        <RowDefinition Height="16" /><RowDefinition Height="16" /><RowDefinition Height="17" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="2" x:Name="UrlText" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="1" Text="{local:T Common_Status}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="StatusText" Margin="-34,0,0,0" Foreground="{DynamicResource Vdm.Link}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="2" Text="{local:T Progress_FileSize}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SizeText" />
+                    <TextBlock Grid.Row="3" Text="{local:T Common_Downloaded}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DoneText" />
+                    <TextBlock Grid.Row="4" Text="{local:T Main_ColTransferRate}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="SpeedText" />
+                    <TextBlock Grid.Row="5" Text="{local:T Common_TimeLeft}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="EtaText" />
+                    <TextBlock Grid.Row="6" Text="{local:T Prog_ResumeCapability}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="ResumeText" Margin="77,0,0,0" />
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="LimiterTab" Header="{local:T Prog_LimiterTab}">
+                <DockPanel Margin="13,8,12,8">
+                    <DockPanel DockPanel.Dock="Bottom">
+                        <Button x:Name="HideLimiter" DockPanel.Dock="Right" VerticalAlignment="Bottom" MinWidth="82" Content="{local:T Prog_HideTab}" Click="OnHideTab" />
+                        <local:SpeedGraph x:Name="Graph" Height="46" Margin="0,0,10,0" />
+                    </DockPanel>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{local:T Main_ColTransferRate}" MinWidth="103" />
+                            <TextBlock x:Name="LimiterSpeed" />
+                        </StackPanel>
+                        <CheckBox x:Name="LimitBox" Content="{local:T Prog_UseLimiter}" Margin="0,8,0,0" Click="OnLimitChanged" />
+                        <StackPanel Orientation="Horizontal" Margin="18,6,0,0">
+                            <Label Content="{local:T Prog_MaxSpeed}" Target="{Binding ElementName=LimitValue}" VerticalAlignment="Center" />
+                            <TextBox x:Name="LimitValue" Width="60" Margin="8,0" Text="10" LostFocus="OnLimitChanged" KeyDown="OnLimitKey" AutomationProperties.Name="{local:T Progress_SpeedLimitInKBPerSecond}" />
+                            <TextBlock Text="{local:T Prog_KBytesSec}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <CheckBox x:Name="RememberBox" Content="{local:T Prog_RememberLimit}" IsChecked="True" Margin="0,8,0,8" />
+                    </StackPanel>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="CompletionTab" Header="{local:T Prog_CompletionTab}">
+                <DockPanel Margin="13,8,12,8">
+                    <DockPanel DockPanel.Dock="Bottom">
+                        <Button x:Name="HideCompletion" DockPanel.Dock="Right" VerticalAlignment="Bottom" MinWidth="82" Content="{local:T Prog_HideTab}" Click="OnHideTab" />
+                        <CheckBox x:Name="ForceBox" Content="{local:T Prog_Force}" Click="OnAfterChanged" Margin="18,0,0,0" />
+                    </DockPanel>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{local:T Common_SaveToDialog}" MinWidth="50" />
+                            <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                        </StackPanel>
+                        <CheckBox x:Name="ShowDialogBox" Content="{local:T Prog_ShowComplete}" Margin="0,6,0,5" Click="OnAfterChanged" />
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" />
+                        <TextBlock x:Name="AfterHint" Text="{local:T Prog_AfterHint}" TextWrapping="Wrap" Margin="0,4" />
+                        <StackPanel x:Name="AfterPanel">
+                            <CheckBox x:Name="HangupBox" Content="{local:T Queues_ActHangup}" Click="OnAfterChanged" />
+                            <CheckBox x:Name="ExitBox" Content="{local:T Queues_ActExit}" Margin="0,4" Click="OnAfterChanged" />
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox x:Name="PowerBox" Content="{local:T Prog_TurnOff}" VerticalAlignment="Center" Click="OnAfterChanged" />
+                                <ComboBox x:Name="PowerKind" Width="110" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="OnAfterChanged" AutomationProperties.Name="{local:T Queues_ActionWhenFinished}">
+                                    <ComboBoxItem Content="{local:T Queues_ActShutdown}" Tag="shutdown" />
+                                    <ComboBoxItem Content="{local:T Queues_ActSleep}" Tag="sleep" />
+                                    <ComboBoxItem Content="{local:T Queues_ActHibernate}" Tag="hibernate" />
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+
+        <ProgressBar x:Name="Bar" Height="16" Maximum="100" Margin="-1,8,-1,0" AutomationProperties.Name="{local:T Progress_OverallProgress}" />
+        <Grid Margin="13,10,34,0">
+            <Button x:Name="DetailsButton" HorizontalAlignment="Left" Width="139" Click="OnToggleDetails" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="PauseButton" MinWidth="83" IsDefault="True" Click="OnPauseResume" />
+                <Button x:Name="CancelButton" MinWidth="75" Margin="28,0,0,0" Content="{local:T Common_Cancel}" Click="OnCancel" />
+            </StackPanel>
+        </Grid>
+        <StackPanel x:Name="Details">
+            <TextBlock Text="{local:T Prog_Connections}" HorizontalAlignment="Center" Margin="0,5,0,3" />
+            <local:SegmentBar x:Name="Segments" Height="16" Margin="-1,0" />
+            <ListView x:Name="Parts" Height="128" Margin="-1,8,-1,0" Focusable="False" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      Background="{DynamicResource Vdm.Rows}" Foreground="{DynamicResource Vdm.RowsText}" BorderBrush="{DynamicResource Vdm.Sunken}"
+                      AutomationProperties.Name="{local:T Progress_PartsOfTheFile}">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="OverridesDefaultStyle" Value="True" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value><ControlTemplate TargetType="ListViewItem"><GridViewRowPresenter Height="17" VerticalAlignment="Center" /></ControlTemplate></Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.View>
+                    <GridView AllowsColumnReorder="False">
+                        <GridView.ColumnHeaderContainerStyle>
+                            <Style TargetType="GridViewColumnHeader">
+                                <Setter Property="OverridesDefaultStyle" Value="True" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="GridViewColumnHeader">
+                                            <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="{DynamicResource Vdm.GridLine}" BorderThickness="0,0,1,0" Height="24" Padding="6,0">
+                                                <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GridView.ColumnHeaderContainerStyle>
+                        <GridViewColumn Header="{local:T Prog_ColN}" Width="30" DisplayMemberBinding="{Binding N}" />
+                        <GridViewColumn Header="{local:T Common_Downloaded}" Width="100" DisplayMemberBinding="{Binding Done}" />
+                        <GridViewColumn Header="{local:T Prog_ColInfo}" Width="350" DisplayMemberBinding="{Binding Info}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </StackPanel>
+    </StackPanel>
+</Window>

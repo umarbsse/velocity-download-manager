@@ -1,0 +1,287 @@
+//! yt-dlp: reads video pages (YouTube and many other sites) and reports the
+//! addresses of their video and audio streams. Velocity downloads those
+//! streams itself; yt-dlp only reads the page.
+//!
+//! yt-dlp runs without a window, with a time limit, with the page address
+//! after `--` (so it can never be read as an option), and without the user's
+//! yt-dlp configuration files. It contacts the network only when the user asks
+//! for a page's videos or presses "Update yt-dlp".
+
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use vdm_engine::media::site::MAX_JSON_BYTES;
+
+const PROBE_TIMEOUT: Duration = Duration::from_secs(120);
+const UPDATE_TIMEOUT: Duration = Duration::from_secs(300);
+const EXE: &str = "yt-dlp.exe";
+
+/// Velocity's own copy (written by "Update yt-dlp" when the install folder is read-only).
+pub fn tools_dir() -> PathBuf {
+    crate::paths::data_dir().join("tools")
+}
+
+/// yt-dlp.exe: the configured path, else Velocity's own copy in the data
+/// folder, else next to vdmcore.exe, else on PATH.
+pub fn find(configured: &str) -> Option<PathBuf> {
+    let configured = configured.trim();
+    if !configured.is_empty() {
+        let p = PathBuf::from(configured);
+        let p = if p.is_dir() { p.join(EXE) } else { p };
+        return p.is_file().then_some(p);
+    }
+    let mut dirs = vec![tools_dir()];
+    if let Some(d) = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(Path::to_path_buf))
+    {
+        dirs.push(d);
+    }
+    if let Some(path) = std::env::var_os("PATH") {
+        dirs.extend(std::env::split_paths(&path));
+    }
+    dirs.into_iter().map(|d| d.join(EXE)).find(|p| p.is_file())
+}
+
+/// A JavaScript runtime yt-dlp can use for YouTube's player code (without
+/// one, YouTube offers fewer qualities). Deno, Node.js or Bun on PATH or in
+/// their usual install folders, else the Node.js installed with Velocity.
+pub fn js_runtime() -> Option<(&'static str, PathBuf)> {
+    let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect())
+        .unwrap_or_default();
+    if let Some(pf) = std::env::var_os("ProgramFiles") {
+        dirs.push(PathBuf::from(pf).join("nodejs"));
+    }
+    if let Some(home) = std::env::var_os("USERPROFILE") {
+        dirs.push(PathBuf::from(&home).join(".deno").join("bin"));
+        dirs.push(PathBuf::from(&home).join(".bun").join("bin"));
+    }
+    if let Some(p) = std::env::current_exe().ok().and_then(|e| bundled_node(&e)) {
+        dirs.push(p);
+    }
+    for (name, exe) in [
+        ("deno", "deno.exe"),
+        ("node", "node.exe"),
+        ("bun", "bun.exe"),
+    ] {
+        if let Some(p) = dirs.iter().map(|d| d.join(exe)).find(|p| p.is_file()) {
+            return Some((name, p));
+        }
+    }
+    None
+}
+
+/// Folder of the Node.js shipped with Velocity (`nodejs` next to vdmcore.exe).
+fn bundled_node(core_exe: &Path) -> Option<PathBuf> {
+    let dir = core_exe.parent()?.join("nodejs");
+    dir.join("node.exe").is_file().then_some(dir)
+}
+
+fn base_command(exe: &Path) -> Command {
+    let mut cmd = Command::new(exe);
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
+/// Run to completion (or until the time limit); returns (exit code, stdout, stderr).
+fn run(mut cmd: Command, timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("could not start yt-dlp: {e}"))?;
+    let mut out = child.stdout.take();
+    let mut err = child.stderr.take();
+    // Read both pipes on their own threads so a full pipe never blocks yt-dlp.
+    let reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(o) = out.as_mut() {
+            let _ = o.take(MAX_JSON_BYTES as u64 + 1).read_to_end(&mut buf);
+        }
+        buf
+    });
+    let err_reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(e) = err.as_mut() {
+            let _ = e.take(256 * 1024).read_to_end(&mut buf);
+        }
+        String::from_utf8_lossy(&buf).into_owned()
+    });
+    let start = Instant::now();
+    let code = loop {
+        match child.try_wait() {
+            Ok(Some(st)) => break st.code().unwrap_or(-1),
+            Ok(None) if start.elapsed() < timeout => std::thread::sleep(Duration::from_millis(50)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("yt-dlp did not finish in time".into());
+            }
+            Err(e) => return Err(e.to_string()),
+        }
+    };
+    let stdout = reader.join().unwrap_or_default();
+    let stderr = err_reader.join().unwrap_or_default();
+    Ok((code, stdout, stderr))
+}
+
+/// yt-dlp's own error text ("ERROR: [youtube] …: Video unavailable"), shortened.
+fn error_text(stderr: &str) -> String {
+    let line = stderr
+        .lines()
+        .rev()
+        .find(|l| l.starts_with("ERROR:"))
+        .or_else(|| stderr.lines().rev().find(|l| !l.trim().is_empty()))
+        .unwrap_or("yt-dlp failed")
+        .trim_start_matches("ERROR:")
+        .trim();
+    line.chars().take(400).collect()
+}
+
+/// Options shared by every read of a page.
+pub struct ProbeOptions {
+    /// `--proxy` value (manual proxy only).
+    pub proxy: Option<String>,
+}
+
+/// Describe one video page (`yt-dlp -J`). Returns the JSON text.
+pub fn probe(exe: &Path, page_url: &str, opt: &ProbeOptions) -> Result<String, String> {
+    let lower = page_url.to_ascii_lowercase();
+    if !(lower.starts_with("https://") || lower.starts_with("http://")) {
+        return Err("only http and https pages can be read".into());
+    }
+    let mut cmd = base_command(exe);
+    cmd.args([
+        "--dump-single-json",
+        "--no-playlist",
+        "--ignore-config",
+        "--no-warnings",
+        "--no-progress",
+        "--no-color",
+        "--socket-timeout",
+        "30",
+    ]);
+    cmd.arg("--cache-dir").arg(tools_dir().join("yt-dlp-cache"));
+    if let Some((name, path)) = js_runtime() {
+        cmd.arg("--js-runtimes")
+            .arg(format!("{name}:{}", path.display()));
+    }
+    if let Some(p) = &opt.proxy {
+        cmd.arg("--proxy").arg(p);
+    }
+    cmd.arg("--").arg(page_url);
+    let (code, out, err) = run(cmd, PROBE_TIMEOUT)?;
+    if code != 0 || out.is_empty() {
+        return Err(error_text(&err));
+    }
+    if out.len() > MAX_JSON_BYTES {
+        return Err("yt-dlp answer is too large".into());
+    }
+    String::from_utf8(out).map_err(|_| "yt-dlp answer is not text".into())
+}
+
+pub fn version(exe: &Path) -> Option<String> {
+    let mut cmd = base_command(exe);
+    cmd.arg("--version");
+    match run(cmd, Duration::from_secs(30)) {
+        Ok((0, out, _)) => {
+            let v = String::from_utf8_lossy(&out).trim().to_owned();
+            (!v.is_empty() && v.len() < 100).then_some(v)
+        }
+        _ => None,
+    }
+}
+
+/// Update yt-dlp with its own updater. A copy in a read-only folder (an
+/// all-users install) is first copied to Velocity's data folder, which is
+/// found before it from then on. Returns the updated program.
+pub fn update(exe: &Path) -> Result<PathBuf, String> {
+    let writable = exe
+        .parent()
+        .map(|d| {
+            let probe = d.join(".vdm-write-test");
+            let ok = std::fs::write(&probe, b"").is_ok();
+            let _ = std::fs::remove_file(&probe);
+            ok
+        })
+        .unwrap_or(false);
+    let target = if writable {
+        exe.to_path_buf()
+    } else {
+        let dir = tools_dir();
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let t = dir.join(EXE);
+        std::fs::copy(exe, &t).map_err(|e| format!("could not copy yt-dlp: {e}"))?;
+        t
+    };
+    let mut cmd = base_command(&target);
+    cmd.args(["--update", "--ignore-config", "--no-color"]);
+    let (code, out, err) = run(cmd, UPDATE_TIMEOUT)?;
+    if code != 0 {
+        let msg = if err.trim().is_empty() {
+            String::from_utf8_lossy(&out).into_owned()
+        } else {
+            err
+        };
+        return Err(error_text(&msg));
+    }
+    Ok(target)
+}
+
+pub fn status(configured: &str) -> vdm_proto::YtdlpStatus {
+    let path = find(configured);
+    vdm_proto::YtdlpStatus {
+        version: path.as_deref().and_then(version),
+        path: path.map(|p| p.display().to_string()),
+        js_runtime: js_runtime().map(|(n, _)| n.to_owned()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_bundled_node() {
+        let d = tempfile::tempdir().unwrap();
+        let exe = d.path().join("vdmcore.exe");
+        assert_eq!(bundled_node(&exe), None);
+        std::fs::create_dir(d.path().join("nodejs")).unwrap();
+        std::fs::write(d.path().join("nodejs").join("node.exe"), b"x").unwrap();
+        assert_eq!(bundled_node(&exe), Some(d.path().join("nodejs")));
+    }
+
+    #[test]
+    fn error_lines() {
+        assert_eq!(
+            error_text("WARNING: x\nERROR: [youtube] abc: Video unavailable\n"),
+            "[youtube] abc: Video unavailable"
+        );
+        assert_eq!(error_text("something odd\n\n"), "something odd");
+        assert_eq!(error_text(""), "yt-dlp failed");
+    }
+
+    #[test]
+    fn only_web_pages_are_read() {
+        let exe = Path::new(r"C:\nonexistent\yt-dlp.exe");
+        let o = ProbeOptions { proxy: None };
+        assert!(probe(exe, "file:///C:/x", &o).unwrap_err().contains("http"));
+        assert!(probe(exe, "--exec=calc", &o).unwrap_err().contains("http"));
+        assert!(probe(exe, "https://v.test/watch", &o)
+            .unwrap_err()
+            .contains("could not start"));
+    }
+
+    #[test]
+    fn configured_path_must_exist() {
+        assert_eq!(find(r"C:\nonexistent\yt-dlp.exe"), None);
+    }
+}

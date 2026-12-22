@@ -1,0 +1,34 @@
+[package]
+name = "vdm-engine"
+description = "Velocity Download Manager download engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+thiserror.workspace = true
+curl.workspace = true
+serde.workspace = true
+percent-encoding.workspace = true
+url.workspace = true
+sha2.workspace = true
+sha1.workspace = true
+md-5.workspace = true
+roxmltree.workspace = true
+aes.workspace = true
+cbc.workspace = true
+serde_json.workspace = true
+vdm-proto = { path = "../vdm-proto" }
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_Networking_WinHttp",
+] }
+
+[dev-dependencies]
+vdm-fuzzkit = { path = "../../../tools/fuzzkit" }
+vdm-testserver = { path = "../../../tools/testserver" }
+tempfile.workspace = true

@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Machine-assisted translation; needs review by a native speaker. -->
+  <data name="AddUrl_AddDownload" xml:space="preserve"><value>Добавить загрузку</value></data>
+  <data name="AddUrl_AddressOnePerLineForSeveral" xml:space="preserve"><value>_Адрес (по одному на строку для нескольких загрузок)</value></data>
+  <data name="AddUrl_DownloadAddress" xml:space="preserve"><value>Адрес загрузки</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>Сохранить _в</value></data>
+  <data name="Common_DestinationFolder" xml:space="preserve"><value>Папка назначения</value></data>
+  <data name="AddUrl_LeaveEmptyToChooseAFolder" xml:space="preserve"><value>Оставьте пустым, чтобы папка выбиралась автоматически по типу файла (категории).</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>_Обзор…</value></data>
+  <data name="Common_FileName" xml:space="preserve"><value>_Имя файла</value></data>
+  <data name="Common_FileName2" xml:space="preserve"><value>Имя файла</value></data>
+  <data name="AddUrl_LeaveEmptyToUseTheName" xml:space="preserve"><value>Оставьте пустым, чтобы использовать имя с сервера.</value></data>
+  <data name="Common_Connections" xml:space="preserve"><value>_Подключения</value></data>
+  <data name="Common_Connections2" xml:space="preserve"><value>Подключения</value></data>
+  <data name="AddUrl_ParallelConnectionsForThisFile" xml:space="preserve"><value>параллельных подключений для этого файла</value></data>
+  <data name="Common_Queue" xml:space="preserve"><value>_Очередь</value></data>
+  <data name="Common_Queue2" xml:space="preserve"><value>Очередь</value></data>
+  <data name="AddUrl_Checksum" xml:space="preserve"><value>_Контрольная сумма</value></data>
+  <data name="AddUrl_ExpectedChecksum" xml:space="preserve"><value>Ожидаемая контрольная сумма</value></data>
+  <data name="AddUrl_OptionalSha256Sha1OrMd5Or" xml:space="preserve"><value>Необязательно. sha256:…, sha1:… или md5:… (или только шестнадцатеричное значение). Файл проверяется перед тем, как будет отмечен как завершённый.</value></data>
+  <data name="AddUrl_Advanced" xml:space="preserve"><value>Д_ополнительно</value></data>
+  <data name="AddUrl_Referrer" xml:space="preserve"><value>_Реферер</value></data>
+  <data name="AddUrl_Referrer2" xml:space="preserve"><value>Реферер</value></data>
+  <data name="AddUrl_UserName" xml:space="preserve"><value>Имя _пользователя</value></data>
+  <data name="Common_UserName" xml:space="preserve"><value>Имя пользователя</value></data>
+  <data name="AddUrl_Password" xml:space="preserve"><value>Па_роль</value></data>
+  <data name="Common_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="AddUrl_KeptInMemoryForThisSession" xml:space="preserve"><value>Хранится в памяти только в этом сеансе.</value></data>
+  <data name="Common_StartDownload" xml:space="preserve"><value>_Начать загрузку</value></data>
+  <data name="Common_AddPaused" xml:space="preserve"><value>Добавить на _паузе</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Common_SiteGrabber" xml:space="preserve"><value>Граббер сайтов</value></data>
+  <data name="Grabber_Project" xml:space="preserve"><value>_Проект</value></data>
+  <data name="Grabber_New" xml:space="preserve"><value>_Новый</value></data>
+  <data name="Grabber_Save" xml:space="preserve"><value>Со_хранить</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>_Удалить</value></data>
+  <data name="Grabber_Import" xml:space="preserve"><value>_Импорт…</value></data>
+  <data name="Grabber_Export" xml:space="preserve"><value>Э_кспорт…</value></data>
+  <data name="Grabber_Project2" xml:space="preserve"><value>Проект</value></data>
+  <data name="Grabber_Start" xml:space="preserve"><value>Начало</value></data>
+  <data name="Grabber_StartAddress" xml:space="preserve"><value>Начальный _адрес</value></data>
+  <data name="Grabber_StartAddress2" xml:space="preserve"><value>Начальный адрес</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>_Имя</value></data>
+  <data name="Grabber_ProjectName" xml:space="preserve"><value>Имя проекта</value></data>
+  <data name="Grabber_LeaveEmptyToUseTheSite" xml:space="preserve"><value>Оставьте пустым, чтобы использовать имя сайта.</value></data>
+  <data name="Grabber_WhatToCollect" xml:space="preserve"><value>_Что собирать</value></data>
+  <data name="Grabber_WhatToCollect2" xml:space="preserve"><value>Что собирать</value></data>
+  <data name="Grabber_LeaveEmptyForDownloadsGrabberProject" xml:space="preserve"><value>Оставьте пустым для Загрузки\Grabber\имя проекта.</value></data>
+  <data name="Grabber_OnlyExploreSitesYouAreAllowed" xml:space="preserve"><value>Обходите только сайты, которые вам разрешено копировать. Входы, сохранённые в Параметры → Входы, используются для соответствующих сайтов. Страницы читаются как HTML; скрипты не выполняются.</value></data>
+  <data name="Grabber_Filters" xml:space="preserve"><value>Фильтры</value></data>
+  <data name="Grabber_FileTypes" xml:space="preserve"><value>_Типы файлов</value></data>
+  <data name="Grabber_FileTypes2" xml:space="preserve"><value>Типы файлов</value></data>
+  <data name="Grabber_ExtensionsSeparatedBySpacesOrCommas" xml:space="preserve"><value>Расширения через пробелы или запятые, например: jpg png gif. Пусто = любой файл.</value></data>
+  <data name="Grabber_AddressesMustContain" xml:space="preserve"><value>Адреса должны _содержать</value></data>
+  <data name="Grabber_IncludePatterns" xml:space="preserve"><value>Шаблоны включения</value></data>
+  <data name="Grabber_OnePerLineAndAreWildcards" xml:space="preserve"><value>По одному на строку. * и ? — подстановочные знаки; начните строку с re: для регулярного выражения. Пусто = все.</value></data>
+  <data name="Grabber_SkipAddressesWith" xml:space="preserve"><value>_Пропускать адреса с</value></data>
+  <data name="Grabber_ExcludePatterns" xml:space="preserve"><value>Шаблоны исключения</value></data>
+  <data name="Grabber_OnePerLineAppliesToPages" xml:space="preserve"><value>По одному на строку; относится к страницам и файлам. * и ? — подстановочные знаки; re: для регулярного выражения.</value></data>
+  <data name="Grabber_FileSizeKB" xml:space="preserve"><value>Ра_змер файла (КБ)</value></data>
+  <data name="Grabber_AtLeast" xml:space="preserve"><value>не меньше</value></data>
+  <data name="Grabber_MinimumSizeInKB" xml:space="preserve"><value>Минимальный размер в КБ</value></data>
+  <data name="Grabber_AtMost" xml:space="preserve"><value>не больше</value></data>
+  <data name="Grabber_MaximumSizeInKB" xml:space="preserve"><value>Максимальный размер в КБ</value></data>
+  <data name="Grabber_EmptyNoLimitCheckedWithOne" xml:space="preserve"><value>пусто = без ограничения; проверяется одним запросом на файл</value></data>
+  <data name="Grabber_AlsoCollectFilesStoredOnOther" xml:space="preserve"><value>Также собирать файлы, хранящиеся на _других сайтах (CDN); их страницы никогда не обходятся</value></data>
+  <data name="Grabber_Limits" xml:space="preserve"><value>Ограничения</value></data>
+  <data name="Grabber_LinkDepth" xml:space="preserve"><value>_Глубина ссылок</value></data>
+  <data name="Grabber_LinkDepth2" xml:space="preserve"><value>Глубина ссылок</value></data>
+  <data name="Grabber_0StartPageOnly" xml:space="preserve"><value>0 = только начальная страница</value></data>
+  <data name="Grabber_AtMost2" xml:space="preserve"><value>Не более</value></data>
+  <data name="Grabber_MaximumPages" xml:space="preserve"><value>Максимум страниц</value></data>
+  <data name="Grabber_PagesAnd" xml:space="preserve"><value>страниц и</value></data>
+  <data name="Grabber_MaximumFiles" xml:space="preserve"><value>Максимум файлов</value></data>
+  <data name="Grabber_Files" xml:space="preserve"><value>файлов</value></data>
+  <data name="Grabber_PauseBetweenRequests" xml:space="preserve"><value>Па_уза между запросами</value></data>
+  <data name="Grabber_PauseBetweenRequestsInMilliseconds" xml:space="preserve"><value>Пауза между запросами в миллисекундах</value></data>
+  <data name="Grabber_MsRobotsTxtCrawlDelayIs" xml:space="preserve"><value>мс (используется Crawl-delay из robots.txt, если он больше)</value></data>
+  <data name="Grabber_ExplorePagesOn" xml:space="preserve"><value>О_бходить страницы на</value></data>
+  <data name="Grabber_ExplorePagesOn2" xml:space="preserve"><value>Обходить страницы на</value></data>
+  <data name="Grabber_Domains" xml:space="preserve"><value>Доме_ны</value></data>
+  <data name="Grabber_Domains2" xml:space="preserve"><value>Домены</value></data>
+  <data name="Grabber_ExtraDomainsToExploreSeparatedBy" xml:space="preserve"><value>Дополнительные домены для обхода через пробелы или запятые (включая поддомены).</value></data>
+  <data name="Grabber_ObeyTheSiteSRobotsTxt" xml:space="preserve"><value>Соблюдать _robots.txt сайта (рекомендуется)</value></data>
+  <data name="Grabber_OnlyTurnThisOffForSites" xml:space="preserve"><value>Отключайте это только для своих сайтов или сайтов, которые вам разрешено копировать.</value></data>
+  <data name="Grabber_Saving" xml:space="preserve"><value>Сохранение</value></data>
+  <data name="Grabber_KeepTheSiteSFolderStructure" xml:space="preserve"><value>_Сохранять структуру папок сайта (имя сайта\папки\файл)</value></data>
+  <data name="Grabber_SaveTheExploredPagesTooCopy" xml:space="preserve"><value>Сохранять и обойдённые _страницы (копия сайта)</value></data>
+  <data name="Grabber_ChangeLinksInSavedPagesTo" xml:space="preserve"><value>_Менять ссылки в сохранённых страницах на локальные копии (офлайн-просмотр)</value></data>
+  <data name="Grabber_OnLaterRunsMarkFilesThat" xml:space="preserve"><value>При следующих запусках отмечать _неизменённые на сервере файлы и пропускать их</value></data>
+  <data name="Grabber_RunAgainEvery" xml:space="preserve"><value>_Запускать снова каждые</value></data>
+  <data name="Grabber_RunAgainEveryHours" xml:space="preserve"><value>Запускать снова каждые столько часов</value></data>
+  <data name="Grabber_HoursAndDownloadWhatIsNew" xml:space="preserve"><value>часов и загружать новое (0 = никогда; Velocity должен работать)</value></data>
+  <data name="Grabber_ExploreSite" xml:space="preserve"><value>_Обойти сайт</value></data>
+  <data name="Grabber_ExploreAndDownloadAll" xml:space="preserve"><value>Обойти и загрузить _всё</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>_Стоп</value></data>
+  <data name="Grabber_SelectAll" xml:space="preserve"><value>Выбрать _все</value></data>
+  <data name="Grabber_SelectNone" xml:space="preserve"><value>Снять в_ыбор</value></data>
+  <data name="Grabber_DownloadSelected" xml:space="preserve"><value>Загрузить _выбранное</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Grabber_FilesFound" xml:space="preserve"><value>Найденные файлы</value></data>
+  <data name="Grabber_File" xml:space="preserve"><value>Файл</value></data>
+  <data name="Common_Type" xml:space="preserve"><value>Тип</value></data>
+  <data name="Common_Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Common_Address" xml:space="preserve"><value>Адрес</value></data>
+  <data name="Main_VelocityDownloadManager" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="Main_Tasks" xml:space="preserve"><value>_Задачи</value></data>
+  <data name="Main_Downloads" xml:space="preserve"><value>_Загрузки</value></data>
+  <data name="Main_View" xml:space="preserve"><value>_Вид</value></data>
+  <data name="Main_Theme" xml:space="preserve"><value>_Тема</value></data>
+  <data name="Main_System" xml:space="preserve"><value>_Системная</value></data>
+  <data name="Main_Light" xml:space="preserve"><value>_Светлая</value></data>
+  <data name="Main_Dark" xml:space="preserve"><value>_Тёмная</value></data>
+  <data name="Main_Columns" xml:space="preserve"><value>_Столбцы</value></data>
+  <data name="Main_Help" xml:space="preserve"><value>_Справка</value></data>
+  <data name="Main_AddURL" xml:space="preserve"><value>Добавить URL</value></data>
+  <data name="Main_AddADownloadCtrlN" xml:space="preserve"><value>Добавить загрузку (Ctrl+N)</value></data>
+  <data name="Common_Resume" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Main_ResumeSelectedCtrlR" xml:space="preserve"><value>Продолжить выбранные (Ctrl+R)</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="Main_PauseSelectedCtrlP" xml:space="preserve"><value>Приостановить выбранные (Ctrl+P)</value></data>
+  <data name="Main_ResumeAll" xml:space="preserve"><value>Продолжить все</value></data>
+  <data name="Main_ResumeAllCtrlShiftR" xml:space="preserve"><value>Продолжить все (Ctrl+Shift+R)</value></data>
+  <data name="Main_PauseAll" xml:space="preserve"><value>Пауза для всех</value></data>
+  <data name="Main_PauseAllCtrlShiftP" xml:space="preserve"><value>Приостановить все (Ctrl+Shift+P)</value></data>
+  <data name="Main_StartQueue" xml:space="preserve"><value>Запустить очередь</value></data>
+  <data name="Main_StartTheSelectedQueueMainIf" xml:space="preserve"><value>Запустить выбранную очередь (Основную, если ничего не выбрано)</value></data>
+  <data name="Main_StopQueue" xml:space="preserve"><value>Остановить очередь</value></data>
+  <data name="Main_StopTheSelectedQueue" xml:space="preserve"><value>Остановить выбранную очередь</value></data>
+  <data name="Common_Queues" xml:space="preserve"><value>Очереди</value></data>
+  <data name="Main_QueuesAndSchedulerCtrlQ" xml:space="preserve"><value>Очереди и расписание (Ctrl+Q)</value></data>
+  <data name="Main_SiteGrabberCtrlG" xml:space="preserve"><value>Граббер сайтов (Ctrl+G)</value></data>
+  <data name="Main_Grabber" xml:space="preserve"><value>Граббер</value></data>
+  <data name="Main_Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Main_DeleteSelectedDel" xml:space="preserve"><value>Удалить выбранные (Del)</value></data>
+  <data name="Common_Options" xml:space="preserve"><value>Параметры</value></data>
+  <data name="Main_OptionsCtrl" xml:space="preserve"><value>Параметры (Ctrl+,)</value></data>
+  <data name="Main_SearchDownloads" xml:space="preserve"><value>Поиск загрузок</value></data>
+  <data name="Main_SearchByFileNameOrAddress" xml:space="preserve"><value>Поиск по имени файла или адресу (Ctrl+F)</value></data>
+  <data name="Main_Connecting" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>Категории</value></data>
+  <data name="Main_Downloads2" xml:space="preserve"><value>Загрузки</value></data>
+  <data name="Main_MoveToQueue" xml:space="preserve"><value>Переместить в _очередь</value></data>
+  <data name="Main_Progress" xml:space="preserve"><value>Прогресс</value></data>
+  <data name="Common_Downloaded" xml:space="preserve"><value>Загружено</value></data>
+  <data name="Main_AvgSpeed" xml:space="preserve"><value>Ср. скорость</value></data>
+  <data name="Common_TimeLeft" xml:space="preserve"><value>Осталось</value></data>
+  <data name="Main_Category" xml:space="preserve"><value>Категория</value></data>
+  <data name="Main_Date" xml:space="preserve"><value>Дата</value></data>
+  <data name="Media_DownloadVideoOrAudioStream" xml:space="preserve"><value>Загрузить видео- или аудиопоток</value></data>
+  <data name="Media_StreamAddressHLSM3u8OrDASH" xml:space="preserve"><value>_Адрес потока (HLS .m3u8 или DASH .mpd)</value></data>
+  <data name="Media_StreamAddress" xml:space="preserve"><value>Адрес потока</value></data>
+  <data name="Media_CheckStream" xml:space="preserve"><value>_Проверить поток</value></data>
+  <data name="Media_OnlyStreamsYouAreAllowedTo" xml:space="preserve"><value>Только потоки, которые вам разрешено загружать. Потоки с DRM и прямые трансляции не поддерживаются.</value></data>
+  <data name="Media_Format" xml:space="preserve"><value>_Формат</value></data>
+  <data name="Media_Format2" xml:space="preserve"><value>Формат</value></data>
+  <data name="Media_Quality" xml:space="preserve"><value>_Качество</value></data>
+  <data name="Media_VideoQuality" xml:space="preserve"><value>Качество видео</value></data>
+  <data name="Media_Audio" xml:space="preserve"><value>_Аудио</value></data>
+  <data name="Media_AudioTrack" xml:space="preserve"><value>Звуковая дорожка</value></data>
+  <data name="Media_Subtitles" xml:space="preserve"><value>_Субтитры</value></data>
+  <data name="Media_Subtitles2" xml:space="preserve"><value>Субтитры</value></data>
+  <data name="Media_LeaveEmptyToUseTheVideo" xml:space="preserve"><value>Оставьте пустым, чтобы использовать папку категории «Видео» или «Музыка».</value></data>
+  <data name="Media_WithoutExtensionTheFormatDecidesIt" xml:space="preserve"><value>Без расширения; его определяет формат.</value></data>
+  <data name="Media_SegmentsDownloadedAtTheSameTime" xml:space="preserve"><value>сегментов загружаются одновременно</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>ОК</value></data>
+  <data name="Options_General" xml:space="preserve"><value>Общие</value></data>
+  <data name="Options_DownloadsAtTheSameTime" xml:space="preserve"><value>Одновременных _загрузок</value></data>
+  <data name="Options_DownloadsAtTheSameTime2" xml:space="preserve"><value>Одновременных загрузок</value></data>
+  <data name="Options_DefaultConnectionsPerDownload2" xml:space="preserve"><value>Подключений на загрузку по умолчанию</value></data>
+  <data name="Options_Theme" xml:space="preserve"><value>_Тема</value></data>
+  <data name="Options_Theme2" xml:space="preserve"><value>Тема</value></data>
+  <data name="Options_System" xml:space="preserve"><value>Системная</value></data>
+  <data name="Options_Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Options_Dark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="Options_ShowANotificationWhenADownload" xml:space="preserve"><value>Показывать _уведомление по завершении загрузки</value></data>
+  <data name="Options_MarkDownloadedFilesAsComingFrom" xml:space="preserve"><value>Помечать загруженные файлы как полученные из _Интернета (рекомендуется)</value></data>
+  <data name="Options_AddsWindowsMarkOfTheWeb" xml:space="preserve"><value>Добавляет отметку Windows «Mark of the Web», чтобы SmartScreen и Office осторожно обращались с загруженными файлами.</value></data>
+  <data name="Options_OfferToDownloadLinksICopy" xml:space="preserve"><value>Предлагать загрузить _копируемые ссылки (отслеживание буфера обмена)</value></data>
+  <data name="Options_WhenYouCopyALinkTo" xml:space="preserve"><value>Когда вы копируете ссылку на тип файла из списка на вкладке «Браузер», Velocity спрашивает, загрузить ли его.</value></data>
+  <data name="Options_KeepTheComputerAwakeWhileDownloading" xml:space="preserve"><value>Не давать компьютеру _засыпать во время загрузки</value></data>
+  <data name="Options_StartVelocityWhenISignIn" xml:space="preserve"><value>_Запускать Velocity при входе в Windows</value></data>
+  <data name="Options_RunsTheBackgroundServiceAtSign" xml:space="preserve"><value>Запускает фоновую службу при входе, чтобы запланированные и прерванные загрузки продолжались.</value></data>
+  <data name="Options_SaveTo" xml:space="preserve"><value>Сохранение</value></data>
+  <data name="Common_Browse2" xml:space="preserve"><value>Обзор…</value></data>
+  <data name="Options_TemporaryFolder2" xml:space="preserve"><value>Временная папка</value></data>
+  <data name="Options_WhereUnfinishedDownloadsAreStoredEmpty" xml:space="preserve"><value>Где хранятся незавершённые загрузки. Пусто = рядом с итоговым файлом (быстрее всего: без копирования в конце).</value></data>
+  <data name="Options_AddCategory" xml:space="preserve"><value>_Добавить категорию</value></data>
+  <data name="Options_RemoveCategory" xml:space="preserve"><value>_Удалить категорию</value></data>
+  <data name="Options_CatchDownloadsStartedInTheBrowser" xml:space="preserve"><value>Перехватывать _загрузки, начатые в браузере</value></data>
+  <data name="Options_AskBeforeStartingACaughtDownload" xml:space="preserve"><value>Спрашивать перед _началом перехваченной загрузки</value></data>
+  <data name="Options_SendTheBrowserSCookiesFor" xml:space="preserve"><value>Отправлять cookie браузера для сайта загрузки (нужно для файлов за входом; cookie отправляются только этому сайту)</value></data>
+  <data name="Options_FileTypesToCatch" xml:space="preserve"><value>Типы перехватываемых файлов</value></data>
+  <data name="Options_ExcludedSites" xml:space="preserve"><value>Исключённые сайты</value></data>
+  <data name="Options_SkipFilesSmallerThanKB" xml:space="preserve"><value>Пропускать файлы меньше (_КБ)</value></data>
+  <data name="Options_MinimumFileSizeInKB" xml:space="preserve"><value>Минимальный размер файла в КБ</value></data>
+  <data name="Options_Connection" xml:space="preserve"><value>Подключение</value></data>
+  <data name="Options_ConnectionTimeoutSeconds" xml:space="preserve"><value>_Тайм-аут подключения (секунды)</value></data>
+  <data name="Options_ConnectionTimeoutInSeconds" xml:space="preserve"><value>Тайм-аут подключения в секундах</value></data>
+  <data name="Options_RetriesAfterErrors" xml:space="preserve"><value>_Повторы после ошибок</value></data>
+  <data name="Options_RetriesAfterErrors2" xml:space="preserve"><value>Повторы после ошибок</value></data>
+  <data name="Options_TotalSpeedLimitKBS0" xml:space="preserve"><value>Общее _ограничение скорости (КБ/с, 0 = без ограничения)</value></data>
+  <data name="Options_TotalSpeedLimitInKBPer" xml:space="preserve"><value>Общее ограничение скорости в КБ в секунду</value></data>
+  <data name="Options_ConnectionsPerServer0Unlimited" xml:space="preserve"><value>Подключений на _сервер (0 = без ограничения)</value></data>
+  <data name="Options_ConnectionsPerServer" xml:space="preserve"><value>Подключений на сервер</value></data>
+  <data name="Options_DownloadQuota" xml:space="preserve"><value>Квота загрузки</value></data>
+  <data name="Options_DownloadAtMost" xml:space="preserve"><value>Загружать не более</value></data>
+  <data name="Options_QuotaInMegabytes" xml:space="preserve"><value>Квота в мегабайтах</value></data>
+  <data name="Options_MBEvery" xml:space="preserve"><value>МБ каждые</value></data>
+  <data name="Options_QuotaPeriodInHours" xml:space="preserve"><value>Период квоты в часах</value></data>
+  <data name="Options_Proxy" xml:space="preserve"><value>Прокси</value></data>
+  <data name="Options_NoProxy" xml:space="preserve"><value>_Без прокси</value></data>
+  <data name="Options_UseWindowsProxySettingsRecommended" xml:space="preserve"><value>Использовать настройки прокси _Windows (рекомендуется)</value></data>
+  <data name="Options_ManualProxy" xml:space="preserve"><value>_Ручной прокси</value></data>
+  <data name="Options_ProxyAddress" xml:space="preserve"><value>Адрес прокси</value></data>
+  <data name="Options_ForExampleHttpProxy8080Socks5h" xml:space="preserve"><value>Например http://proxy:8080, socks5h://proxy:1080 (socks5h разрешает имена через прокси)</value></data>
+  <data name="Options_ProxyUserName" xml:space="preserve"><value>Имя пользователя прокси</value></data>
+  <data name="Options_ProxyPassword" xml:space="preserve"><value>Пароль прокси</value></data>
+  <data name="Options_SavedInWindowsCredentialManagerLeave" xml:space="preserve"><value>Хранится в диспетчере учётных данных Windows. Оставьте пустым, чтобы сохранить текущий пароль.</value></data>
+  <data name="Options_BypassFor" xml:space="preserve"><value>Не использовать для</value></data>
+  <data name="Options_HostsThatBypassTheProxy" xml:space="preserve"><value>Узлы, обходящие прокси</value></data>
+  <data name="Options_SeparatedBySemicolonsEGLocal" xml:space="preserve"><value>Через точку с запятой, например &lt;local&gt;; *.corp.example; 10.*</value></data>
+  <data name="Options_Logins" xml:space="preserve"><value>Входы</value></data>
+  <data name="Options_SavedLoginsAreUsedForDownloads" xml:space="preserve"><value>Сохранённые входы используются для загрузок с этих сайтов (и их поддоменов). Пароли хранятся в диспетчере учётных данных Windows, а не в файлах Velocity.</value></data>
+  <data name="Options_SavedLogins" xml:space="preserve"><value>Сохранённые входы</value></data>
+  <data name="Options_SiteEGExampleCom" xml:space="preserve"><value>Сайт (напр. example.com)</value></data>
+  <data name="Options_Media" xml:space="preserve"><value>_Медиа</value></data>
+  <data name="Options_VelocityDownloadsHLSAndDASHStreams" xml:space="preserve"><value>Velocity загружает потоки HLS и DASH, которые вам разрешено загружать. Потоки с DRM и прямые трансляции не поддерживаются. FFmpeg (отдельная бесплатная программа) используется для объединения видео со звуком и преобразования форматов; для одного потока в собственном формате он не нужен.</value></data>
+  <data name="Options_FFmpegProgramFfmpegExe" xml:space="preserve"><value>Программа _FFmpeg (ffmpeg.exe)</value></data>
+  <data name="Options_FFmpegPath" xml:space="preserve"><value>Путь к FFmpeg</value></data>
+  <data name="Options_LeaveEmptyToUseFfmpegExe" xml:space="preserve"><value>Оставьте пустым, чтобы использовать ffmpeg.exe рядом с Velocity или из PATH.</value></data>
+  <data name="Options_Browse" xml:space="preserve"><value>О_бзор…</value></data>
+  <data name="Options_DefaultVideoFormat" xml:space="preserve"><value>_Формат видео по умолчанию</value></data>
+  <data name="Options_DefaultVideoFormat2" xml:space="preserve"><value>Формат видео по умолчанию</value></data>
+  <data name="Options_MP4" xml:space="preserve"><value>MP4</value></data>
+  <data name="Options_MKV" xml:space="preserve"><value>MKV</value></data>
+  <data name="Options_WebM" xml:space="preserve"><value>WebM</value></data>
+  <data name="Options_MPEGTS" xml:space="preserve"><value>MPEG-TS</value></data>
+  <data name="Options_ShowDownloadPanelOnPagesWith" xml:space="preserve"><value>Показывать панель загрузки на страницах с видео</value></data>
+  <data name="Options_ShowADownloadVideoPanelOn" xml:space="preserve"><value>Показывать _панель «Загрузить видео» на страницах с потоком (расширение браузера)</value></data>
+  <data name="Options_Security" xml:space="preserve"><value>_Безопасность</value></data>
+  <data name="Options_ScanFinishedDownloadsForViruses" xml:space="preserve"><value>Проверять завершённые загрузки на вирусы</value></data>
+  <data name="Options_ScanFinishedDownloadsWithAVirus" xml:space="preserve"><value>Проверять завершённые загрузки _антивирусом</value></data>
+  <data name="Options_ScannerProgramEmptyMicrosoftDefender" xml:space="preserve"><value>_Программа проверки (пусто = Microsoft Defender)</value></data>
+  <data name="Options_ScannerProgram" xml:space="preserve"><value>Программа проверки</value></data>
+  <data name="Options_Browse2" xml:space="preserve"><value>Об_зор…</value></data>
+  <data name="Options_ScannerArgumentsFileTheDownloadedFile" xml:space="preserve"><value>_Аргументы проверки ({file} = загруженный файл)</value></data>
+  <data name="Options_ScannerArguments" xml:space="preserve"><value>Аргументы проверки</value></data>
+  <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>Проверка запускается после каждой загрузки. Если она сообщает о проблеме (любой код выхода, кроме 0), загрузка показывает предупреждение, а Windows — уведомление. Аргументы разделяются пробелами; заключите аргумент в двойные кавычки, если он содержит пробелы.</value></data>
+  <data name="Options_Updates" xml:space="preserve"><value>_Обновления</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity не связывается с сервером обновлений, пока вы не укажете его адрес здесь. Обновление устанавливается, только если оно подписано ключом издателя, встроенным в эту программу, а загруженный установщик совпадает по подписанным размеру и SHA-256.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>_Адрес обновлений</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Адрес обновлений</value></data>
+  <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>Адрес https:// подписанных сведений об обновлении, публикуемых с каждым выпуском.</value></data>
+  <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>Проверять обновления раз в неделю</value></data>
+  <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>Автоматически проверять обновления раз в _неделю</value></data>
+  <data name="Options_CheckNow" xml:space="preserve"><value>Проверить _сейчас</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Загрузить обновление</value></data>
+  <data name="Options_InstallUpdate" xml:space="preserve"><value>_Установить обновление</value></data>
+  <data name="Options_ReleaseNotes" xml:space="preserve"><value>Заметки о выпуске</value></data>
+  <data name="Progress_OverallProgress" xml:space="preserve"><value>Общий прогресс</value></data>
+  <data name="Progress_FileSize" xml:space="preserve"><value>Размер файла</value></data>
+  <data name="Progress_PartsOfTheFile" xml:space="preserve"><value>Части файла</value></data>
+  <data name="Progress_SpeedLimitInKBPerSecond" xml:space="preserve"><value>Ограничение скорости в КБ в секунду</value></data>
+  <data name="Progress_Apply" xml:space="preserve"><value>При_менить</value></data>
+  <data name="Progress_Details" xml:space="preserve"><value>_Подробности</value></data>
+  <data name="Progress_DownloadDetails" xml:space="preserve"><value>Подробности загрузки</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>_Открыть</value></data>
+  <data name="Progress_OpenFolder" xml:space="preserve"><value>Открыть _папку</value></data>
+  <data name="Progress_Pause" xml:space="preserve"><value>_Пауза</value></data>
+  <data name="Queues_NewQueue" xml:space="preserve"><value>_Новая очередь</value></data>
+  <data name="Queues_QueueName" xml:space="preserve"><value>Имя очереди</value></data>
+  <data name="Queues_DownloadsAtTheSameTime" xml:space="preserve"><value>Одновременных _загрузок</value></data>
+  <data name="Queues_DownloadsAtTheSameTimeIn" xml:space="preserve"><value>Одновременных загрузок в этой очереди</value></data>
+  <data name="Queues_0NoLimitBesidesTheGlobal" xml:space="preserve"><value>0 = без ограничения, кроме общего</value></data>
+  <data name="Queues_StartNow" xml:space="preserve"><value>_Запустить сейчас</value></data>
+  <data name="Queues_Schedule" xml:space="preserve"><value>Расписание</value></data>
+  <data name="Queues_StartTime" xml:space="preserve"><value>Время запуска</value></data>
+  <data name="Queues_StopTime" xml:space="preserve"><value>Время остановки</value></data>
+  <data name="Queues_OneTimeDate" xml:space="preserve"><value>Разовая дата</value></data>
+  <data name="Queues_ActionWhenFinished" xml:space="preserve"><value>Действие по завершении</value></data>
+  <data name="Queues_ProgramToRun" xml:space="preserve"><value>Запускаемая программа</value></data>
+  <data name="Queues_ArgumentsOnePerLine" xml:space="preserve"><value>Аргументы (по одному на строку)</value></data>
+  <data name="Queues_ProgramArgumentsOnePerLine" xml:space="preserve"><value>Аргументы программы, по одному на строку</value></data>
+  <data name="Queues_CheckFinishedFilesForChangesEvery" xml:space="preserve"><value>Проверять завершённые файлы на изменения каждые</value></data>
+  <data name="Queues_SynchronizationIntervalInMinutes" xml:space="preserve"><value>Интервал синхронизации в минутах</value></data>
+  <data name="Cmd_AddUrl" xml:space="preserve"><value>_Добавить URL…</value></data>
+  <data name="Cmd_AddMedia" xml:space="preserve"><value>Добавить _видео- или аудиопоток…</value></data>
+  <data name="Cmd_Grabber" xml:space="preserve"><value>_Граббер сайтов…</value></data>
+  <data name="Cmd_Resume" xml:space="preserve"><value>_Продолжить</value></data>
+  <data name="Cmd_Pause" xml:space="preserve"><value>Па_уза</value></data>
+  <data name="Cmd_ResumeAll" xml:space="preserve"><value>Продолжить _все</value></data>
+  <data name="Cmd_PauseAll" xml:space="preserve"><value>Пауза для в_сех</value></data>
+  <data name="Cmd_Delete" xml:space="preserve"><value>_Удалить</value></data>
+  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Удалить с _файлом</value></data>
+  <data name="Cmd_Restart" xml:space="preserve"><value>_Начать заново</value></data>
+  <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Обновить _адрес загрузки…</value></data>
+  <data name="Cmd_OpenFile" xml:space="preserve"><value>_Открыть</value></data>
+  <data name="Cmd_OpenFolder" xml:space="preserve"><value>Открыть _папку</value></data>
+  <data name="Cmd_CopyUrl" xml:space="preserve"><value>_Копировать адрес</value></data>
+  <data name="Cmd_Properties" xml:space="preserve"><value>_Ход и подробности…</value></data>
+  <data name="Cmd_Options" xml:space="preserve"><value>_Параметры…</value></data>
+  <data name="Cmd_Find" xml:space="preserve"><value>_Найти</value></data>
+  <data name="Cmd_CloseWindow" xml:space="preserve"><value>_Закрыть окно</value></data>
+  <data name="Cmd_ExitAll" xml:space="preserve"><value>_Выйти из Velocity (остановить загрузки)</value></data>
+  <data name="Cmd_CheckUpdates" xml:space="preserve"><value>Проверить _обновления…</value></data>
+  <data name="Cmd_About" xml:space="preserve"><value>_О программе</value></data>
+  <data name="Cmd_StartQueue" xml:space="preserve"><value>_Запустить очередь</value></data>
+  <data name="Cmd_StopQueue" xml:space="preserve"><value>_Остановить очередь</value></data>
+  <data name="Cmd_ManageQueues" xml:space="preserve"><value>_Очереди и расписание…</value></data>
+  <data name="Cmd_MoveUp" xml:space="preserve"><value>_Выше</value></data>
+  <data name="Cmd_MoveDown" xml:space="preserve"><value>_Ниже</value></data>
+  <data name="Fmt_DaysHours" xml:space="preserve"><value>{0} д {1} ч</value></data>
+  <data name="Fmt_HoursMinutes" xml:space="preserve"><value>{0} ч {1:00} мин</value></data>
+  <data name="Fmt_MinutesSeconds" xml:space="preserve"><value>{0} мин {1:00} с</value></data>
+  <data name="Fmt_Seconds" xml:space="preserve"><value>{0} с</value></data>
+  <data name="Fmt_PerSecond" xml:space="preserve"><value>{0}/с</value></data>
+  <data name="Status_Queued" xml:space="preserve"><value>В очереди</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>Загрузка</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Пауза</value></data>
+  <data name="Status_Complete" xml:space="preserve"><value>Завершено</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Status_ErrorWith" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="Main_GeneralCategory" xml:space="preserve"><value>Общие</value></data>
+  <data name="Main_MainQueue" xml:space="preserve"><value>Основная</value></data>
+  <data name="Progress_SegmentsSummary" xml:space="preserve"><value>{0}% загружено в {1} частях, активных подключений: {2}</value></data>
+  <data name="Progress_SizeUnknown" xml:space="preserve"><value>Размер неизвестен</value></data>
+  <data name="Progress_SpeedGraphName" xml:space="preserve"><value>График скорости, сейчас {0}, пик {1}</value></data>
+  <data name="Progress_Peak" xml:space="preserve"><value>пик {0}</value></data>
+  <data name="App_CannotConnect" xml:space="preserve"><value>Не удалось подключиться к службе Velocity.
+
+{0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="AddUrl_FromBrowserOne" xml:space="preserve"><value>Загрузка из браузера</value></data>
+  <data name="AddUrl_FromBrowserMany" xml:space="preserve"><value>Загрузок из браузера: {0}</value></data>
+  <data name="AddUrl_FromPage" xml:space="preserve"><value>Из: {0}</value></data>
+  <data name="AddUrl_QueueHint" xml:space="preserve"><value>начнётся, когда запустится эта очередь («Запустить очередь» или по расписанию)</value></data>
+  <data name="AddUrl_OneAddress" xml:space="preserve"><value>1 адрес</value></data>
+  <data name="AddUrl_ManyAddresses" xml:space="preserve"><value>Адресов: {0} — каждый станет отдельной загрузкой</value></data>
+  <data name="AddUrl_StartMany" xml:space="preserve"><value>_Начать загрузки ({0})</value></data>
+  <data name="AddUrl_StartOne" xml:space="preserve"><value>_Начать загрузку</value></data>
+  <data name="AddUrl_PickFolder" xml:space="preserve"><value>Сохранять загрузки в</value></data>
+  <data name="AddUrl_NeedAddress" xml:space="preserve"><value>Введите хотя бы один адрес http, https или ftp.</value></data>
+  <data name="AddUrl_FolderNotFull" xml:space="preserve"><value>Папка должна быть указана полным путём, например C:\Downloads.</value></data>
+  <data name="AddUrl_DuplicateQuestion" xml:space="preserve"><value>Этот адрес уже есть в списке загрузок:
+{0}
+
+Загрузить снова? Новый файл получит номер в имени, например «file (2).zip».</value></data>
+  <data name="AddUrl_DuplicateTitle" xml:space="preserve"><value>Уже в списке</value></data>
+  <data name="Progress_FinalAddress" xml:space="preserve"><value>Итоговый адрес: {0}</value></data>
+  <data name="Progress_ContentType" xml:space="preserve"><value>Тип содержимого: {0}</value></data>
+  <data name="Progress_ETag" xml:space="preserve"><value>ETag: {0}</value></data>
+  <data name="Progress_LastModified" xml:space="preserve"><value>Изменён: {0}</value></data>
+  <data name="Progress_Checksum" xml:space="preserve"><value>Ожидаемая контрольная сумма: {0}</value></data>
+  <data name="Progress_Parts" xml:space="preserve"><value>Части: {0}</value></data>
+  <data name="Progress_ResumeYes" xml:space="preserve"><value>Поддерживается</value></data>
+  <data name="Progress_ResumeNo" xml:space="preserve"><value>Не поддерживается сервером</value></data>
+  <data name="Progress_LimitInvalid" xml:space="preserve"><value>Введите ограничение целым числом КБ/с.</value></data>
+  <data name="Main_ConnectionLost" xml:space="preserve"><value>Связь со службой Velocity потеряна. Загрузки сохранены; откройте Velocity снова, чтобы продолжить.</value></data>
+  <data name="Main_StatusCounts" xml:space="preserve"><value>Загрузок: {0} · активных: {1}</value></data>
+  <data name="Main_StatusQueued" xml:space="preserve"><value> · в очереди: {0}</value></data>
+  <data name="Main_StatusQuota" xml:space="preserve"><value> · достигнута квота загрузки</value></data>
+  <data name="Main_TotalSpeed" xml:space="preserve"><value>Всего {0}</value></data>
+  <data name="Main_AllDownloads" xml:space="preserve"><value>Все загрузки</value></data>
+  <data name="Main_QueuesNode" xml:space="preserve"><value>Очереди</value></data>
+  <data name="Main_Unfinished" xml:space="preserve"><value>Незавершённые</value></data>
+  <data name="Main_Finished" xml:space="preserve"><value>Завершённые</value></data>
+  <data name="Main_NDownloads" xml:space="preserve"><value>загрузки ({0})</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>Убрать {0} из списка и переместить загруженные файлы в корзину?</value></data>
+  <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>Убрать {0} из списка? Загруженные файлы сохраняются; незавершённые части удаляются.</value></data>
+  <data name="Main_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
+  <data name="Main_RestartQuestion" xml:space="preserve"><value>Загрузить «{0}» заново с начала?</value></data>
+  <data name="Main_RestartTitle" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Main_RefreshTitle" xml:space="preserve"><value>Обновить адрес загрузки</value></data>
+  <data name="Main_RefreshPrompt" xml:space="preserve"><value>Введите новый адрес этого файла (например, свежую ссылку, скопированную с сайта). Velocity проверит, что он указывает на тот же файл, прежде чем продолжить.</value></data>
+  <data name="Main_FileGone" xml:space="preserve"><value>Файл больше не существует:
+{0}</value></data>
+  <data name="Main_FolderMissing" xml:space="preserve"><value>Папка ещё не существует:
+{0}</value></data>
+  <data name="Main_ExitWithActive" xml:space="preserve"><value>Полностью выйти из Velocity? Активные или ожидающие загрузки ({0}) будут приостановлены и продолжатся при следующем запуске Velocity.</value></data>
+  <data name="Main_ExitQuestion" xml:space="preserve"><value>Полностью выйти из Velocity (включая значок в области уведомлений)?</value></data>
+  <data name="Main_ExitTitle" xml:space="preserve"><value>Выход</value></data>
+  <data name="Main_AboutText" xml:space="preserve"><value>Velocity Download Manager
+
+Версия приложения {0}
+Версия службы {1}
+
+Менеджер загрузок с открытым кодом. Без рекламы и телеметрии.</value></data>
+  <data name="Main_AboutTitle" xml:space="preserve"><value>О Velocity</value></data>
+  <data name="Media_DefaultAudio" xml:space="preserve"><value>По умолчанию (встроенная или лучшая)</value></data>
+  <data name="Media_NeedAddress" xml:space="preserve"><value>Введите адрес http или https потока .m3u8 или .mpd.</value></data>
+  <data name="Media_Reading" xml:space="preserve"><value>Чтение потока…</value></data>
+  <data name="Media_Drm" xml:space="preserve"><value>Этот поток защищён DRM. Velocity не загружает защищённое содержимое.</value></data>
+  <data name="Media_Live" xml:space="preserve"><value>Это прямая трансляция. Загрузить можно только потоки с концом (видео по запросу).</value></data>
+  <data name="Media_Summary" xml:space="preserve"><value>Поток {0}{1}: {2}, {3}, {4}.</value></data>
+  <data name="Media_QualitiesOne" xml:space="preserve"><value>1 качество видео</value></data>
+  <data name="Media_QualitiesMany" xml:space="preserve"><value>качеств видео: {0}</value></data>
+  <data name="Media_AudioTracksOne" xml:space="preserve"><value>1 звуковая дорожка</value></data>
+  <data name="Media_AudioTracksMany" xml:space="preserve"><value>звуковых дорожек: {0}</value></data>
+  <data name="Media_SubtitleTracksOne" xml:space="preserve"><value>1 дорожка субтитров</value></data>
+  <data name="Media_SubtitleTracksMany" xml:space="preserve"><value>дорожек субтитров: {0}</value></data>
+  <data name="Media_NoFfmpegNeeded" xml:space="preserve"><value>FFmpeg не нужен</value></data>
+  <data name="Media_NeedsFfmpeg" xml:space="preserve"><value>нужен FFmpeg (Параметры → Медиа), если поток ещё не в этом формате</value></data>
+  <data name="Media_FolderNotFull" xml:space="preserve"><value>Папка должна быть указана полным путём, например C:\Videos.</value></data>
+  <data name="Queues_ActExit" xml:space="preserve"><value>Выйти из Velocity</value></data>
+  <data name="Queues_ActHangup" xml:space="preserve"><value>Разорвать коммутируемое / VPN-подключение</value></data>
+  <data name="Queues_ActSleep" xml:space="preserve"><value>Перевести компьютер в спящий режим</value></data>
+  <data name="Queues_ActHibernate" xml:space="preserve"><value>Перевести компьютер в гибернацию</value></data>
+  <data name="Queues_ActShutdown" xml:space="preserve"><value>Выключить компьютер</value></data>
+  <data name="Queues_NotSaved" xml:space="preserve"><value>Ещё не сохранено</value></data>
+  <data name="Queues_Running" xml:space="preserve"><value>Работает · активных: {0}, ожидают: {1}</value></data>
+  <data name="Queues_Stopped" xml:space="preserve"><value>Остановлена · ожидают: {0}</value></data>
+  <data name="Queues_ErrParallel" xml:space="preserve"><value>Одновременных загрузок должно быть 0–32.</value></data>
+  <data name="Queues_ErrTime" xml:space="preserve"><value>Время должно выглядеть как 07:30 (24-часовой формат).</value></data>
+  <data name="Queues_ErrSync" xml:space="preserve"><value>Интервал синхронизации должен быть 0–10080 минут.</value></data>
+  <data name="Queues_ErrProgram" xml:space="preserve"><value>Выберите существующую программу для запуска.</value></data>
+  <data name="Queues_ProgramFilter" xml:space="preserve"><value>Программы|*.exe;*.bat;*.cmd|Все файлы|*.*</value></data>
+  <data name="Queues_NewName" xml:space="preserve"><value>Очередь {0}</value></data>
+  <data name="Queues_DeleteQuestion" xml:space="preserve"><value>Удалить очередь «{0}»? Её загрузки перейдут в Основную очередь.</value></data>
+  <data name="Common_SaveToDialog" xml:space="preserve"><value>Сохранить в</value></data>
+  <data name="Grabber_StUnchanged" xml:space="preserve"><value>Не изменён</value></data>
+  <data name="Grabber_StChanged" xml:space="preserve"><value>Изменён</value></data>
+  <data name="Grabber_StAdded" xml:space="preserve"><value>Добавлен</value></data>
+  <data name="Grabber_StNew" xml:space="preserve"><value>Новый</value></data>
+  <data name="Grabber_KindPage" xml:space="preserve"><value>страница</value></data>
+  <data name="Grabber_TplImages" xml:space="preserve"><value>Изображения</value></data>
+  <data name="Grabber_TplAudio" xml:space="preserve"><value>Аудио</value></data>
+  <data name="Grabber_TplVideo" xml:space="preserve"><value>Видеофайлы</value></data>
+  <data name="Grabber_TplDocuments" xml:space="preserve"><value>Документы</value></data>
+  <data name="Grabber_TplSite" xml:space="preserve"><value>Весь сайт (страницы и всё, что они используют)</value></data>
+  <data name="Grabber_TplCustom" xml:space="preserve"><value>Свой вариант (выбрать типы файлов)</value></data>
+  <data name="Grabber_ScopeSite" xml:space="preserve"><value>Тот же сайт (включая поддомены)</value></data>
+  <data name="Grabber_ScopeHost" xml:space="preserve"><value>Только то же имя узла</value></data>
+  <data name="Grabber_ScopeList" xml:space="preserve"><value>Тот же узел и эти домены</value></data>
+  <data name="Grabber_ErrWhole" xml:space="preserve"><value>{0}: должно быть целое число.</value></data>
+  <data name="Grabber_ErrKb" xml:space="preserve"><value>{0}: должно быть число килобайт или пусто.</value></data>
+  <data name="Grabber_FieldMinSize" xml:space="preserve"><value>Минимальный размер</value></data>
+  <data name="Grabber_FieldMaxSize" xml:space="preserve"><value>Максимальный размер</value></data>
+  <data name="Grabber_FieldDepth" xml:space="preserve"><value>Глубина ссылок</value></data>
+  <data name="Grabber_FieldPages" xml:space="preserve"><value>Предел страниц</value></data>
+  <data name="Grabber_FieldFiles" xml:space="preserve"><value>Предел файлов</value></data>
+  <data name="Grabber_FieldDelay" xml:space="preserve"><value>Пауза между запросами</value></data>
+  <data name="Grabber_FieldRerun" xml:space="preserve"><value>Интервал повторного запуска</value></data>
+  <data name="Grabber_Saved" xml:space="preserve"><value>Проект сохранён.</value></data>
+  <data name="Grabber_DeleteQuestion" xml:space="preserve"><value>Удалить проект «{0}»? Уже загруженные файлы останутся на месте.</value></data>
+  <data name="Grabber_ExportTitle" xml:space="preserve"><value>Экспорт проекта граббера</value></data>
+  <data name="Grabber_FileFilter" xml:space="preserve"><value>Проект граббера (*.vdmgrab.json)|*.vdmgrab.json</value></data>
+  <data name="Grabber_ImportTitle" xml:space="preserve"><value>Импорт проекта граббера</value></data>
+  <data name="Grabber_FileFilterAll" xml:space="preserve"><value>Проект граббера (*.vdmgrab.json)|*.vdmgrab.json|Все файлы|*.*</value></data>
+  <data name="Grabber_ImportFailed" xml:space="preserve"><value>Не удалось прочитать файл как проект граббера: {0}</value></data>
+  <data name="Grabber_Imported" xml:space="preserve"><value>Импортировано. Проверьте параметры, затем сохраните или запустите обход.</value></data>
+  <data name="Grabber_FileCountOne" xml:space="preserve"><value>1 файл</value></data>
+  <data name="Grabber_FileCountMany" xml:space="preserve"><value>файлов: {0}</value></data>
+  <data name="Grabber_PagesOne" xml:space="preserve"><value>1 странице</value></data>
+  <data name="Grabber_PagesMany" xml:space="preserve"><value>страницах: {0}</value></data>
+  <data name="Grabber_AddressesOne" xml:space="preserve"><value>1 адрес</value></data>
+  <data name="Grabber_AddressesMany" xml:space="preserve"><value>адресов: {0}</value></data>
+  <data name="Grabber_Counts" xml:space="preserve"><value>найдено {0} на {1}</value></data>
+  <data name="Grabber_CountsErrors" xml:space="preserve"><value>, не удалось прочитать: {0}</value></data>
+  <data name="Grabber_RunExploring" xml:space="preserve"><value>Обход… {0}</value></data>
+  <data name="Grabber_RunReady" xml:space="preserve"><value>Готово: {0}{1}. Выберите файлы и нажмите «Загрузить выбранное».</value></data>
+  <data name="Grabber_RunDownloading" xml:space="preserve"><value>Загрузки добавлены ({0}){1}.</value></data>
+  <data name="Grabber_RunStopped" xml:space="preserve"><value>Остановлено: {0}{1}.</value></data>
+  <data name="Grabber_RunFailed" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Grabber_RunNew" xml:space="preserve"><value>Введите начальный адрес, выберите, что собирать, и нажмите «Обойти сайт».</value></data>
+  <data name="Grabber_RunIdle" xml:space="preserve"><value>Обход ещё не выполнялся.</value></data>
+  <data name="Grabber_Selected" xml:space="preserve"><value>Выбрано {0} из {1}</value></data>
+  <data name="Grabber_SelectedBytes" xml:space="preserve"><value> (известно {0})</value></data>
+  <data name="Grabber_AddedOne" xml:space="preserve"><value>Добавлена 1 загрузка.</value></data>
+  <data name="Grabber_AddedMany" xml:space="preserve"><value>Добавлено загрузок: {0}.</value></data>
+  <data name="Options_PwSaved" xml:space="preserve"><value>сохранён</value></data>
+  <data name="Options_PwNotSet" xml:space="preserve"><value>не задан</value></data>
+  <data name="Options_ProxyPwSaved" xml:space="preserve"><value>Пароль сохранён. Оставьте пустым, чтобы его сохранить.</value></data>
+  <data name="Options_NmHostMissing" xml:space="preserve"><value>vdm-nmhost.exe не найден рядом с Velocity.exe.</value></data>
+  <data name="Options_ExtHelp" xml:space="preserve"><value>1. Отметьте свой браузер в списке «Перехватывать загрузки из следующих браузеров» и нажмите «ОК».
+2. Установите расширение Velocity в браузер:
+   • Chrome, Edge, Brave, Opera, Vivaldi: откройте страницу расширений, включите режим разработчика, выберите «Загрузить распакованное» и укажите папку «browser-extension\chromium» в папке установки Velocity.
+   • Firefox: установите подписанный файл дополнения из папки установки Velocity.
+3. Нажмите кнопку Velocity на панели браузера: должно быть написано «Подключено».</value></data>
+  <data name="Options_ExtHelpTitle" xml:space="preserve"><value>Установка расширения браузера</value></data>
+  <data name="Options_NewCategory" xml:space="preserve"><value>Новая категория</value></data>
+  <data name="Options_ErrDefaultDir" xml:space="preserve"><value>Папка по умолчанию должна быть указана полным путём.</value></data>
+  <data name="Options_ErrTempDir" xml:space="preserve"><value>Временная папка должна быть полным путём или пустой.</value></data>
+  <data name="Options_ErrTimeout" xml:space="preserve"><value>Тайм-аут должен быть 5–300 секунд.</value></data>
+  <data name="Options_ErrRetries" xml:space="preserve"><value>Повторов должно быть 0–1000.</value></data>
+  <data name="Options_ErrCategory" xml:space="preserve"><value>Категории «{0}» нужны имя и полный путь к папке.</value></data>
+  <data name="Options_ErrFfmpeg" xml:space="preserve"><value>FFmpeg не найден по указанному пути.</value></data>
+  <data name="Options_ErrScanner" xml:space="preserve"><value>Антивирус должен быть указан полным путём к существующей программе.</value></data>
+  <data name="Options_ErrNoDefender" xml:space="preserve"><value>Microsoft Defender не найден. Выберите программу-антивирус или отключите проверку.</value></data>
+  <data name="Options_ErrUpdateUrl" xml:space="preserve"><value>Адрес обновлений должен начинаться с https://.</value></data>
+  <data name="Options_ErrQuota" xml:space="preserve"><value>Для квоты нужно положительное число МБ и часов.</value></data>
+  <data name="Options_ErrMinSize" xml:space="preserve"><value>Минимальный размер должен быть целым числом КБ.</value></data>
+  <data name="Options_ErrSpeed" xml:space="preserve"><value>Ограничение скорости должно быть целым числом КБ/с (0 = без ограничения).</value></data>
+  <data name="Options_ErrPerHost" xml:space="preserve"><value>Подключений на сервер должно быть 0–64.</value></data>
+  <data name="Options_ErrProxy" xml:space="preserve"><value>Введите адрес прокси, например http://proxy:8080.</value></data>
+  <data name="Options_FfmpegAuto" xml:space="preserve"><value>Автоматически: ffmpeg.exe рядом с Velocity или из PATH (если есть).</value></data>
+  <data name="Options_FfmpegFound" xml:space="preserve"><value>Найден.</value></data>
+  <data name="Options_FfmpegNotFound" xml:space="preserve"><value>Не найден по этому пути.</value></data>
+  <data name="Options_PickFfmpeg" xml:space="preserve"><value>Выберите ffmpeg.exe</value></data>
+  <data name="Options_FfmpegFilter" xml:space="preserve"><value>ffmpeg.exe|ffmpeg.exe|Программы (*.exe)|*.exe</value></data>
+  <data name="Options_DefenderMissing" xml:space="preserve"><value>Microsoft Defender на этом компьютере не найден. Выберите программу проверки.</value></data>
+  <data name="Options_DefenderUsed" xml:space="preserve"><value>Будет использоваться Microsoft Defender ({0}).</value></data>
+  <data name="Options_ProgramMissing" xml:space="preserve"><value>Программа не найдена.</value></data>
+  <data name="Options_ExeFilter" xml:space="preserve"><value>Программы (*.exe)|*.exe</value></data>
+  <data name="Options_PickScanner" xml:space="preserve"><value>Выберите антивирус</value></data>
+  <data name="Updates_LastChecked" xml:space="preserve"><value> Последняя проверка: {0}.</value></data>
+  <data name="Updates_NoKey" xml:space="preserve"><value>В этой сборке Velocity ({0}) нет ключа обновлений, поэтому она не может проверять и устанавливать обновления. Получайте новые версии у издателя.</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>Проверка обновлений…</value></data>
+  <data name="Updates_Available" xml:space="preserve"><value>Доступна Velocity {0} ({1}). У вас {2}.</value></data>
+  <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} — последняя версия.</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Загрузка Velocity {0}…</value></data>
+  <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} загружена и проверена. Установите её для обновления.</value></data>
+  <data name="Updates_Failed" xml:space="preserve"><value>Проверка обновлений не удалась.</value></data>
+  <data name="Updates_Current" xml:space="preserve"><value>У вас Velocity {0}.</value></data>
+  <data name="Updates_More" xml:space="preserve"><value>Подробнее: {0}</value></data>
+  <data name="Updates_NeedAddress" xml:space="preserve"><value>Сначала введите адрес обновлений.</value></data>
+  <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity закроется, и запустится установщик. Идущие загрузки будут приостановлены и продолжатся после обновления.
+
+Установить сейчас?</value></data>
+  <data name="Updates_InstallTitle" xml:space="preserve"><value>Установка обновления</value></data>
+  <data name="Options_Language" xml:space="preserve"><value>_Язык</value></data>
+  <data name="Options_LanguageName" xml:space="preserve"><value>Язык</value></data>
+  <data name="Options_LanguageWindows" xml:space="preserve"><value>Как в Windows</value></data>
+  <data name="Options_LanguageRestart" xml:space="preserve"><value>Применится при следующем открытии Velocity.</value></data>
+  <data name="Main_QueueLabel" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Main_QueueRunning" xml:space="preserve"><value>работает</value></data>
+  <data name="Main_QueueStopped" xml:space="preserve"><value>остановлена</value></data>
+  <data name="Main_QueueDetails" xml:space="preserve"><value>{0}: {1}, загружается: {2}, ожидают: {3}</value></data>
+  <data name="Data_Synchronization" xml:space="preserve"><value>Синхронизация</value></data>
+  <data name="Data_Compressed" xml:space="preserve"><value>Архивы</value></data>
+  <data name="Data_Documents" xml:space="preserve"><value>Документы</value></data>
+  <data name="Data_Music" xml:space="preserve"><value>Музыка</value></data>
+  <data name="Data_Programs" xml:space="preserve"><value>Программы</value></data>
+  <data name="Data_Video" xml:space="preserve"><value>Видео</value></data>
+  <data name="Data_Images" xml:space="preserve"><value>Изображения</value></data>
+  <data name="Queues_ShowCalendar" xml:space="preserve"><value>Показать календарь</value></data>
+  <data name="Queues_SelectDate" xml:space="preserve"><value>Выберите дату</value></data>
+  <data name="Options_YtdlpAbout" xml:space="preserve"><value>Страницы с видео (YouTube и многие другие сайты) читаются с помощью yt-dlp — бесплатной программы, устанавливаемой вместе с Velocity; затем Velocity сам загружает видео. Сервисы с DRM не поддерживаются. Загружайте только видео, которые вам разрешено загружать.</value></data>
+  <data name="Options_YtdlpUse" xml:space="preserve"><value>Находить _видео на веб-страницах с помощью yt-dlp</value></data>
+  <data name="Options_YtdlpProgram" xml:space="preserve"><value>_Программа yt-dlp (пусто = копия, установленная с Velocity)</value></data>
+  <data name="Options_YtdlpPath" xml:space="preserve"><value>Путь к yt-dlp</value></data>
+  <data name="Options_YtdlpUpdate" xml:space="preserve"><value>_Обновить yt-dlp</value></data>
+  <data name="Options_YtdlpState" xml:space="preserve"><value>yt-dlp {0} готов. {1}</value></data>
+  <data name="Options_YtdlpMissing" xml:space="preserve"><value>yt-dlp не найден: страницы с видео не могут быть прочитаны.</value></data>
+  <data name="Options_YtdlpJs" xml:space="preserve"><value>Среда JavaScript: {0}.</value></data>
+  <data name="Options_YtdlpNoJs" xml:space="preserve"><value>Среда JavaScript не найдена: YouTube может предлагать меньше качеств. Поможет установка Node.js или Deno.</value></data>
+  <data name="Options_YtdlpUpdating" xml:space="preserve"><value>Обновление yt-dlp…</value></data>
+  <data name="Options_YtdlpUpdateTip" xml:space="preserve"><value>Сайты часто меняются: если видео с сайта перестали загружаться, обновите yt-dlp (обращается к GitHub).</value></data>
+  <data name="Media_ReadingPage" xml:space="preserve"><value>Чтение страницы с видео…</value></data>
+  <data name="AddUrl_TooMany" xml:space="preserve"><value>Шаблон может обозначать не более {0} адресов.</value></data>
+  <data name="AddUrl_PatternTip" xml:space="preserve"><value>Пакетная загрузка: [1-20], [001-120] или [a-z] в адресе добавляет всю серию.</value></data>
+  <data name="Main_DropTarget" xml:space="preserve"><value>_Зона перетаскивания</value></data>
+  <data name="DropTarget_Name" xml:space="preserve"><value>Перетащите сюда ссылки, чтобы загрузить их с помощью Velocity</value></data>
+  <data name="DropTarget_Open" xml:space="preserve"><value>_Открыть Velocity</value></data>
+  <data name="DropTarget_Hide" xml:space="preserve"><value>_Скрыть зону перетаскивания</value></data>
+  <data name="Main_ImportList" xml:space="preserve"><value>_Импорт списка…</value></data>
+  <data name="Main_ExportList" xml:space="preserve"><value>Э_кспорт списка…</value></data>
+  <data name="Main_BackupSettings" xml:space="preserve"><value>_Резервная копия параметров…</value></data>
+  <data name="Main_RestoreSettings" xml:space="preserve"><value>_Восстановить параметры…</value></data>
+  <data name="Main_ListFilter" xml:space="preserve"><value>Списки загрузок (*.txt;*.ef2)|*.txt;*.ef2|Все файлы (*.*)|*.*</value></data>
+  <data name="Main_ExportFilter" xml:space="preserve"><value>Текстовый файл, по адресу на строку (*.txt)|*.txt|Экспорт IDM (*.ef2)|*.ef2</value></data>
+  <data name="Main_SettingsFilter" xml:space="preserve"><value>Параметры Velocity (*.json)|*.json</value></data>
+  <data name="Main_ImportEmpty" xml:space="preserve"><value>В этом файле не найдено адресов загрузок.</value></data>
+  <data name="Main_ImportTitle" xml:space="preserve"><value>Импорт загрузок: {0}</value></data>
+  <data name="Main_ExportDone" xml:space="preserve"><value>Адресов сохранено: {0} в {1}.</value></data>
+  <data name="Main_RestoreQuestion" xml:space="preserve"><value>Заменить все текущие параметры параметрами из этой копии? Пароли не входят в копию и остаются без изменений.</value></data>
+  <data name="Main_RestoreDone" xml:space="preserve"><value>Параметры восстановлены.</value></data>
+  <data name="Main_NotABackup" xml:space="preserve"><value>Этот файл не является резервной копией параметров Velocity.</value></data>
+  <data name="Main_ColPage" xml:space="preserve"><value>Веб-страница</value></data>
+  <data name="Main_TextSize" xml:space="preserve"><value>_Размер текста</value></data>
+  <data name="Main_TextNormal" xml:space="preserve"><value>_Обычный</value></data>
+  <data name="Main_TextLarge" xml:space="preserve"><value>_Крупный</value></data>
+  <data name="Main_TextLarger" xml:space="preserve"><value>_Очень крупный</value></data>
+  <data name="Options_DoubleClick" xml:space="preserve"><value>_Двойной щелчок по загрузке</value></data>
+  <data name="Options_DoubleClickOpen" xml:space="preserve"><value>Открывает файл (завершённый) или его окно</value></data>
+  <data name="Options_DoubleClickProperties" xml:space="preserve"><value>Открывает окно загрузки</value></data>
+  <data name="Options_DoubleClickFolder" xml:space="preserve"><value>Открывает папку</value></data>
+  <data name="Options_PanelMinKb" xml:space="preserve"><value>Предлагать медиафайлы от (_КБ)</value></data>
+  <data name="Options_PanelAudio" xml:space="preserve"><value>Предлагать «_Только звук» в панели</value></data>
+  <data name="Options_ErrPanelMinKb" xml:space="preserve"><value>Минимальный размер медиафайла должен быть целым числом КБ.</value></data>
+  <data name="Cmd_MoveRename" xml:space="preserve"><value>_Переместить или переименовать…</value></data>
+  <data name="Main_MoveTitle" xml:space="preserve"><value>Переместить или переименовать</value></data>
+  <data name="Main_MovePrompt" xml:space="preserve"><value>Новая папка и имя файла (полный путь):</value></data>
+  <data name="Options_HistoryDays" xml:space="preserve"><value>Убирать завершённые загрузки из _списка через (дней, 0 = никогда)</value></data>
+  <data name="Options_HistoryHint" xml:space="preserve"><value>Удаляется только запись в списке; загруженные файлы никогда не удаляются.</value></data>
+  <data name="Options_ErrHistoryDays" xml:space="preserve"><value>Число дней должно быть целым (0 = никогда).</value></data>
+  <data name="Options_HistoryDaysName" xml:space="preserve"><value>Дней до удаления завершённых загрузок из списка</value></data>
+  <data name="Options_PanelMinKbName" xml:space="preserve"><value>Наименьший предлагаемый медиафайл, в КБ</value></data>
+  <data name="Main_Toolbar" xml:space="preserve"><value>_Панель инструментов</value></data>
+  <data name="Main_ToolbarButtons" xml:space="preserve"><value>_Кнопки</value></data>
+  <data name="Main_ToolbarIconsText" xml:space="preserve"><value>Значки _и текст</value></data>
+  <data name="Main_ToolbarIcons" xml:space="preserve"><value>Только _значки</value></data>
+  <data name="Main_ToolbarText" xml:space="preserve"><value>Только _текст</value></data>
+  <data name="Main_ToolbarLarge" xml:space="preserve"><value>_Крупные кнопки</value></data>
+  <data name="Options_ConnType" xml:space="preserve"><value>_Тип подключения</value></data>
+  <data name="Options_ConnCustom" xml:space="preserve"><value>Особый</value></data>
+  <data name="Options_ConnSlow" xml:space="preserve"><value>Медленное (мобильное, спутниковое; до 10 Мбит/с)</value></data>
+  <data name="Options_ConnMedium" xml:space="preserve"><value>Среднее (DSL; 10–50 Мбит/с)</value></data>
+  <data name="Options_ConnHigh" xml:space="preserve"><value>Быстрое (кабель, оптоволокно; 50–500 Мбит/с)</value></data>
+  <data name="Options_ConnVeryHigh" xml:space="preserve"><value>Очень быстрое (оптоволокно; свыше 500 Мбит/с)</value></data>
+  <data name="Options_ConnTypeHint" xml:space="preserve"><value>Задаёт подключения на загрузку, на сервер и число одновременных загрузок.</value></data>
+  <data name="Main_Skin" xml:space="preserve"><value>_Обложка</value></data>
+  <data name="Main_InstallSkin" xml:space="preserve"><value>_Установить обложку…</value></data>
+  <data name="Main_RemoveSkin" xml:space="preserve"><value>_Удалить эту обложку</value></data>
+  <data name="Main_SkinFilter" xml:space="preserve"><value>Обложки Velocity (*.vdmskin)|*.vdmskin|Файлы ZIP (*.zip)|*.zip</value></data>
+  <data name="Main_SkinInvalid" xml:space="preserve"><value>Этот файл не является пригодной обложкой Velocity: {0}</value></data>
+  <data name="Main_SkinBuiltIn" xml:space="preserve"><value>«{0}» — имя встроенной обложки; измените id обложки.</value></data>
+  <data name="Main_SkinRemoveQuestion" xml:space="preserve"><value>Удалить обложку «{0}»?</value></data>
+  <data name="Addr_Title" xml:space="preserve"><value>Введите новый адрес для загрузки</value></data>
+  <data name="Addr_UseAuthorization" xml:space="preserve"><value>Использовать авторизацию</value></data>
+  <data name="Cat_Exists" xml:space="preserve"><value>Категория с таким именем уже существует.</value></data>
+  <data name="Cat_Folder" xml:space="preserve"><value>Сохранять файлы этой категории в папку:</value></data>
+  <data name="Cat_Properties" xml:space="preserve"><value>Свойства категории</value></data>
+  <data name="Cat_Sites" xml:space="preserve"><value>Автоматически помещать в эту категорию файлы с этих сайтов:</value></data>
+  <data name="Cat_Types" xml:space="preserve"><value>Автоматически помещать в эту категорию следующие типы файлов:</value></data>
+  <data name="Cmd_AddBatch" xml:space="preserve"><value>Добавить _пакетную загрузку...</value></data>
+  <data name="Cmd_OpenWith" xml:space="preserve"><value>Открыть _с помощью...</value></data>
+  <data name="Cmd_ShowDownload" xml:space="preserve"><value>Показать _окно загрузки</value></data>
+  <data name="Done_DontShow" xml:space="preserve"><value>Больше не показывать это окно</value></data>
+  <data name="Done_Downloaded" xml:space="preserve"><value>Загружено: {0}</value></data>
+  <data name="Done_Drag" xml:space="preserve"><value>Перетащите этот значок, чтобы скопировать файл в папку или программу</value></data>
+  <data name="Done_OpenWith" xml:space="preserve"><value>Открыть с помощью...</value></data>
+  <data name="Done_SavedAs" xml:space="preserve"><value>Файл сохранён как</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>Загрузка завершена</value></data>
+  <data name="Fmt_Bytes" xml:space="preserve"><value>{0}  байт</value></data>
+  <data name="Info_AskingServer" xml:space="preserve"><value>Запрос к серверу...</value></data>
+  <data name="Info_Later" xml:space="preserve"><value>Загрузить _позже</value></data>
+  <data name="Info_Remember" xml:space="preserve"><value>Запомнить этот путь для категории «{0}»</value></data>
+  <data name="Info_SaveAs" xml:space="preserve"><value>Сохранить как</value></data>
+  <data name="Info_Title" xml:space="preserve"><value>Сведения о загружаемом файле</value></data>
+  <data name="Info_Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Keys_Force" xml:space="preserve"><value>Клавиша для принудительной загрузки через Velocity (удерживайте при щелчке по ссылке):</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>Нет</value></data>
+  <data name="Keys_Prevent" xml:space="preserve"><value>Клавиша для отмены загрузки через Velocity (удерживайте при щелчке по ссылке):</value></data>
+  <data name="Keys_Title" xml:space="preserve"><value>Использование специальных клавиш</value></data>
+  <data name="Main_Arrange" xml:space="preserve"><value>_Упорядочить файлы</value></data>
+  <data name="Main_ArrangeNewest" xml:space="preserve"><value>По порядку добавления (сначала новые)</value></data>
+  <data name="Main_ColDescription" xml:space="preserve"><value>Описание</value></data>
+  <data name="Main_ColLastTry" xml:space="preserve"><value>Последняя попытка</value></data>
+  <data name="Main_ColQ" xml:space="preserve"><value>О</value></data>
+  <data name="Main_ColTransferRate" xml:space="preserve"><value>Скорость передачи</value></data>
+  <data name="Main_DeleteCategoryQuestion" xml:space="preserve"><value>Удалить категорию «{0}»? Её загрузки и файлы сохранятся.</value></data>
+  <data name="Main_DeleteCompletedQuestion" xml:space="preserve"><value>Убрать из списка все завершённые загрузки? Загруженные файлы сохранятся.</value></data>
+  <data name="Main_EditCategory" xml:space="preserve"><value>_Свойства...</value></data>
+  <data name="Main_File" xml:space="preserve"><value>_Файл</value></data>
+  <data name="Main_GrabberProjects" xml:space="preserve"><value>Проекты граббера</value></data>
+  <data name="Main_HideCategories" xml:space="preserve"><value>Скрыть категории</value></data>
+  <data name="Main_ShowCategories" xml:space="preserve"><value>_Категории</value></data>
+  <data name="Main_ShowStatusBar" xml:space="preserve"><value>_Строка состояния</value></data>
+  <data name="Main_TellBody" xml:space="preserve"><value>Я загружаю файлы с помощью Velocity Download Manager. Он быстрый, продолжает прерванные загрузки и работает вместе с браузером.</value></data>
+  <data name="Menus_All" xml:space="preserve"><value>Скачать все ссылки</value></data>
+  <data name="Menus_Link" xml:space="preserve"><value>Скачать с Velocity (ссылки)</value></data>
+  <data name="Menus_Media" xml:space="preserve"><value>Скачать изображения, видео и аудио</value></data>
+  <data name="Menus_Selection" xml:space="preserve"><value>Скачать выделенные ссылки</value></data>
+  <data name="Menus_Text" xml:space="preserve"><value>Показывать эти пункты в контекстном меню браузеров:</value></data>
+  <data name="Menus_Title" xml:space="preserve"><value>Контекстное меню браузеров</value></data>
+  <data name="Opt_AddBrowser" xml:space="preserve"><value>Добавить браузер...</value></data>
+  <data name="Opt_AddressList" xml:space="preserve"><value>Не начинать загрузку автоматически с этих адресов (по одному в строке, например example.com/files/):</value></data>
+  <data name="Opt_AllOther" xml:space="preserve"><value>Все остальные типы файлов</value></data>
+  <data name="Opt_AutoTypes" xml:space="preserve"><value>Автоматически загружать следующие типы файлов:</value></data>
+  <data name="Opt_CaptureFrom" xml:space="preserve"><value>Перехватывать загрузки из следующих браузеров:</value></data>
+  <data name="Opt_CategoryFolder" xml:space="preserve"><value>Папка загрузки по умолчанию для категории «{0}»</value></data>
+  <data name="Opt_CategoryTypes" xml:space="preserve"><value>Автоматически помещать в категорию «{0}» следующие типы файлов:</value></data>
+  <data name="Opt_CustomizeProgress" xml:space="preserve"><value>Настроить окно «Ход загрузки»</value></data>
+  <data name="Opt_Default" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="Opt_DefaultMax" xml:space="preserve"><value>Макс. число соединений по умолчанию</value></data>
+  <data name="Opt_DeleteItem" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Opt_DialConnection" xml:space="preserve"><value>Подключение</value></data>
+  <data name="Opt_DialNote" xml:space="preserve"><value>Очереди, запускаемые по расписанию, ждут установки этого подключения.</value></data>
+  <data name="Opt_DialupTab" xml:space="preserve"><value>Модем / VPN</value></data>
+  <data name="Opt_DupAdd" xml:space="preserve"><value>Добавить дубликат с нумерованным именем файла</value></data>
+  <data name="Opt_DupAsk" xml:space="preserve"><value>Показать окно и спросить, что делать</value></data>
+  <data name="Opt_Duplicate" xml:space="preserve"><value>Если добавлена повторяющаяся ссылка:</value></data>
+  <data name="Opt_Edit" xml:space="preserve"><value>Изменить...</value></data>
+  <data name="Opt_EditList" xml:space="preserve"><value>Изменить список ...</value></data>
+  <data name="Opt_ErrDialEntry" xml:space="preserve"><value>Сначала выберите модемное или VPN-подключение.</value></data>
+  <data name="Opt_ErrLogin" xml:space="preserve"><value>Введите адрес сайта.</value></data>
+  <data name="Opt_ErrRedial" xml:space="preserve"><value>Число попыток — 0–1000, пауза между ними — 1–3600 секунд.</value></data>
+  <data name="Opt_Event" xml:space="preserve"><value>Событие</value></data>
+  <data name="Opt_Exceptions" xml:space="preserve"><value>Исключения</value></data>
+  <data name="Opt_FileTypes" xml:space="preserve"><value>Типы файлов</value></data>
+  <data name="Opt_HeadConnection" xml:space="preserve"><value>Тип подключения</value></data>
+  <data name="Opt_HeadDialup" xml:space="preserve"><value>Параметры модема / VPN</value></data>
+  <data name="Opt_HeadDownloads" xml:space="preserve"><value>Параметры загрузки по умолчанию</value></data>
+  <data name="Opt_HeadFileTypes" xml:space="preserve"><value>Загружаемые типы файлов</value></data>
+  <data name="Opt_HeadGeneral" xml:space="preserve"><value>Интеграция с браузером и системой</value></data>
+  <data name="Opt_HeadLogins" xml:space="preserve"><value>Имена пользователей и пароли для серверов и сайтов</value></data>
+  <data name="Opt_HeadMore" xml:space="preserve"><value>Другие параметры Velocity</value></data>
+  <data name="Opt_HeadProxy" xml:space="preserve"><value>Настройка прокси / socks</value></data>
+  <data name="Opt_HeadSaveTo" xml:space="preserve"><value>Категории, типы файлов, папки</value></data>
+  <data name="Opt_HeadSounds" xml:space="preserve"><value>Настройки звуков</value></data>
+  <data name="Opt_Help" xml:space="preserve"><value>Справка</value></data>
+  <data name="Opt_HostTitle" xml:space="preserve"><value>Соединения для одного сервера</value></data>
+  <data name="Opt_Hours" xml:space="preserve"><value>ч</value></data>
+  <data name="Opt_IntegrationOn" xml:space="preserve"><value>Расширенная интеграция с браузером</value></data>
+  <data name="Opt_Keys" xml:space="preserve"><value>Клавиши...</value></data>
+  <data name="Opt_KeysText" xml:space="preserve"><value>Настроить клавиши отмены или принудительной загрузки через Velocity</value></data>
+  <data name="Opt_LoginTitle" xml:space="preserve"><value>Вход на сайт</value></data>
+  <data name="Opt_MaxConn" xml:space="preserve"><value>Максимальное число соединений</value></data>
+  <data name="Opt_MenusText" xml:space="preserve"><value>Настроить пункты Velocity в контекстном меню браузеров</value></data>
+  <data name="Opt_MoreText" xml:space="preserve"><value>Тема, язык, уведомления, обновления и другие параметры Velocity</value></data>
+  <data name="Opt_New" xml:space="preserve"><value>Создать</value></data>
+  <data name="Opt_NoAddresses" xml:space="preserve"><value>Не начинать загрузку автоматически со следующих адресов:</value></data>
+  <data name="Opt_NoSites" xml:space="preserve"><value>Не начинать загрузку автоматически со следующих сайтов:</value></data>
+  <data name="Opt_Number" xml:space="preserve"><value>Число</value></data>
+  <data name="Opt_PanelText" xml:space="preserve"><value>Настроить панели загрузки Velocity в браузерах</value></data>
+  <data name="Opt_Play" xml:space="preserve"><value>Прослушать</value></data>
+  <data name="Opt_ProxyNote" xml:space="preserve"><value>Поддерживаются прокси HTTP, HTTPS и SOCKS.</value></data>
+  <data name="Opt_Redial" xml:space="preserve"><value>Попытки дозвона (0 = без ограничения)</value></data>
+  <data name="Opt_RedialPause" xml:space="preserve"><value>Пауза между попытками, секунд</value></data>
+  <data name="Opt_Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="Opt_Restart" xml:space="preserve"><value>Перезапустить</value></data>
+  <data name="Opt_SaveToGroup" xml:space="preserve"><value>Сохранять в...</value></data>
+  <data name="Opt_SeparateBySpaces" xml:space="preserve"><value>(разделяйте имена пробелами)</value></data>
+  <data name="Opt_Server" xml:space="preserve"><value>Сервер</value></data>
+  <data name="Opt_ShowComplete" xml:space="preserve"><value>Показывать окно «Загрузка завершена»</value></data>
+  <data name="Opt_SoundFile" xml:space="preserve"><value>Звуковой файл</value></data>
+  <data name="Opt_SoundFilter" xml:space="preserve"><value>Звуковые файлы (*.wav)|*.wav</value></data>
+  <data name="Opt_SoundsGroup" xml:space="preserve"><value>Воспроизводить звуки для этих событий</value></data>
+  <data name="Opt_SoundsTab" xml:space="preserve"><value>Звуки</value></data>
+  <data name="Opt_TempGroup" xml:space="preserve"><value>Временная папка</value></data>
+  <data name="Opt_UseDialup" xml:space="preserve"><value>Использовать модемное / VPN-подключение Windows</value></data>
+  <data name="Opt_UserAgent" xml:space="preserve"><value>User-Agent для загрузок, добавленных вручную:</value></data>
+  <data name="Opt_VelocityTab" xml:space="preserve"><value>Velocity</value></data>
+  <data name="Opt_Virus" xml:space="preserve"><value>Параметры проверки на вирусы</value></data>
+  <data name="Pd_Minimized" xml:space="preserve"><value>Свёрнутое</value></data>
+  <data name="Pd_None" xml:space="preserve"><value>Не показывать</value></data>
+  <data name="Pd_Normal" xml:space="preserve"><value>Обычное</value></data>
+  <data name="Pd_ShowCompletion" xml:space="preserve"><value>Показывать вкладку «По завершении»</value></data>
+  <data name="Pd_ShowLimiter" xml:space="preserve"><value>Показывать вкладку «Ограничение скорости»</value></data>
+  <data name="Pd_StartView" xml:space="preserve"><value>Начальный вид окна загрузки:</value></data>
+  <data name="Pd_Title" xml:space="preserve"><value>Окно хода загрузки</value></data>
+  <data name="Prog_AfterHint" xml:space="preserve"><value>Эти параметры недоступны, когда включён показ окна о завершении загрузки</value></data>
+  <data name="Prog_ColInfo" xml:space="preserve"><value>Сведения</value></data>
+  <data name="Prog_ColN" xml:space="preserve"><value>№</value></data>
+  <data name="Prog_CompletionTab" xml:space="preserve"><value>По завершении</value></data>
+  <data name="Prog_Connections" xml:space="preserve"><value>Начальные позиции и ход загрузки по соединениям</value></data>
+  <data name="Prog_Force" xml:space="preserve"><value>Принудительно завершать программы</value></data>
+  <data name="Prog_HideDetails" xml:space="preserve"><value>&lt;&lt; С_крыть подробности</value></data>
+  <data name="Prog_HideTab" xml:space="preserve"><value>Скрыть вкладку</value></data>
+  <data name="Prog_KBytesSec" xml:space="preserve"><value>КБ/с</value></data>
+  <data name="Prog_LimiterTab" xml:space="preserve"><value>Ограничение скорости</value></data>
+  <data name="Prog_MaxSpeed" xml:space="preserve"><value>Максимальная скорость загрузки</value></data>
+  <data name="Prog_NoResumeQuestion" xml:space="preserve"><value>Сервер не поддерживает докачку этого файла: если остановить сейчас, загрузка начнётся сначала. Всё равно остановить?</value></data>
+  <data name="Prog_PartDisconnected" xml:space="preserve"><value>Отключено.</value></data>
+  <data name="Prog_PartDone" xml:space="preserve"><value>Готово.</value></data>
+  <data name="Prog_PartReceiving" xml:space="preserve"><value>Получение данных...</value></data>
+  <data name="Prog_Receiving" xml:space="preserve"><value>Получение данных...</value></data>
+  <data name="Prog_RememberLimit" xml:space="preserve"><value>Помнить ограничение для этого файла при остановке и продолжении</value></data>
+  <data name="Prog_ResumeCapability" xml:space="preserve"><value>Возможность докачки</value></data>
+  <data name="Prog_ShowComplete" xml:space="preserve"><value>Показывать окно о завершении загрузки</value></data>
+  <data name="Prog_ShowDetails" xml:space="preserve"><value>По_казать подробности &gt;&gt;</value></data>
+  <data name="Prog_Start" xml:space="preserve"><value>_Начать</value></data>
+  <data name="Prog_StatusTab" xml:space="preserve"><value>Состояние загрузки</value></data>
+  <data name="Prog_TurnOff" xml:space="preserve"><value>Выключить компьютер по завершении</value></data>
+  <data name="Prog_UseLimiter" xml:space="preserve"><value>Ограничивать скорость</value></data>
+  <data name="Prop_PercentComplete" xml:space="preserve"><value>Выполнено {0}%</value></data>
+  <data name="Prop_Title" xml:space="preserve"><value>Свойства файла</value></data>
+  <data name="Sch_ApplyQuestion" xml:space="preserve"><value>Применить изменения очередей?</value></data>
+  <data name="Sch_Daily" xml:space="preserve"><value>Ежедневно</value></data>
+  <data name="Sch_FilesTab" xml:space="preserve"><value>Файлы в очереди</value></data>
+  <data name="Sch_Minutes" xml:space="preserve"><value>мин</value></data>
+  <data name="Sch_OnceAt" xml:space="preserve"><value>Один раз</value></data>
+  <data name="Sch_OneTime" xml:space="preserve"><value>Однократная загрузка</value></data>
+  <data name="Sch_OpenFile" xml:space="preserve"><value>По завершении открыть файл:</value></data>
+  <data name="Sch_Periodic" xml:space="preserve"><value>Периодическая синхронизация</value></data>
+  <data name="Sch_RemoveFromQueue" xml:space="preserve"><value>Убрать из очереди</value></data>
+  <data name="Sch_StartAt" xml:space="preserve"><value>Начать загрузку в</value></data>
+  <data name="Sch_StartOnLaunch" xml:space="preserve"><value>Начинать загрузку при запуске Velocity</value></data>
+  <data name="Sch_StopAt" xml:space="preserve"><value>Остановить загрузку в</value></data>
+  <data name="Snd_Failed" xml:space="preserve"><value>Ошибка загрузки</value></data>
+  <data name="Snd_QueueFinished" xml:space="preserve"><value>Очередь остановлена/завершена</value></data>
+  <data name="Snd_QueueStarted" xml:space="preserve"><value>Очередь запущена</value></data>
+  <data name="Tool_ChooseQueue" xml:space="preserve"><value>Выбрать очередь</value></data>
+  <data name="Tool_DeleteCompleted" xml:space="preserve"><value>Удалить завершённые</value></data>
+  <data name="Tool_Scheduler" xml:space="preserve"><value>Планировщик</value></data>
+  <data name="Tool_TellFriend" xml:space="preserve"><value>Рассказать другу</value></data>
+</root>

@@ -1,0 +1,82 @@
+<Window x:Class="Velocity.App.MediaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T Media_DownloadVideoOrAudioStream}" Width="640" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FocusManager.FocusedElement="{Binding ElementName=UrlBox}">
+    <StackPanel Margin="16">
+        <Label Content="{local:T Media_StreamAddressHLSM3u8OrDASH}" Target="{Binding ElementName=UrlBox}" Padding="0,0,0,4" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="UrlBox" AutomationProperties.Name="{local:T Media_StreamAddress}" TextChanged="OnUrlChanged" />
+            <Button Grid.Column="1" x:Name="AnalyzeButton" Content="{local:T Media_CheckStream}" Margin="6,0,0,0" MinWidth="110" Click="OnAnalyze" />
+        </Grid>
+        <TextBlock x:Name="StatusText" Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.8"
+                   Text="{local:T Media_OnlyStreamsYouAreAllowedTo}" />
+
+        <Grid x:Name="Choices" Margin="0,12,0,0" IsEnabled="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Content="{local:T Media_Format}" Target="{Binding ElementName=FormatBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4">
+                <ComboBox x:Name="FormatBox" Width="260" AutomationProperties.Name="{local:T Media_Format2}" SelectionChanged="OnFormatChanged" />
+                <TextBlock x:Name="FormatHint" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.75" TextWrapping="Wrap" MaxWidth="250" />
+            </StackPanel>
+
+            <Label Grid.Row="1" Content="{local:T Media_Quality}" Target="{Binding ElementName=QualityBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="QualityBox" Margin="0,4" DisplayMemberPath="Label" AutomationProperties.Name="{local:T Media_VideoQuality}" />
+
+            <Label Grid.Row="2" Content="{local:T Media_Audio}" Target="{Binding ElementName=AudioBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="AudioBox" Margin="0,4" DisplayMemberPath="Label" AutomationProperties.Name="{local:T Media_AudioTrack}" />
+
+            <Label Grid.Row="3" Content="{local:T Media_Subtitles}" VerticalAlignment="Top" Margin="0,4,12,0" />
+            <ItemsControl Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="SubsList" Margin="0,6" AutomationProperties.Name="{local:T Media_Subtitles2}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Label}" IsChecked="{Binding Selected}" Margin="0,2" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Label Grid.Row="4" Content="{local:T Common_SaveTo}" Target="{Binding ElementName=FolderBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox Grid.Row="4" Grid.Column="1" x:Name="FolderBox" Margin="0,4" AutomationProperties.Name="{local:T Common_DestinationFolder}"
+                     ToolTip="{local:T Media_LeaveEmptyToUseTheVideo}" />
+            <Button Grid.Row="4" Grid.Column="2" Content="{local:T Common_Browse}" Margin="6,4,0,4" Click="OnBrowse" />
+
+            <Label Grid.Row="5" Content="{local:T Common_FileName}" Target="{Binding ElementName=NameBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Margin="0,4" AutomationProperties.Name="{local:T Common_FileName2}"
+                     ToolTip="{local:T Media_WithoutExtensionTheFormatDecidesIt}" />
+
+            <Label Grid.Row="6" Content="{local:T Common_Connections}" Target="{Binding ElementName=ConnBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                <ComboBox x:Name="ConnBox" Width="90" AutomationProperties.Name="{local:T Common_Connections2}" />
+                <TextBlock Text="{local:T Media_SegmentsDownloadedAtTheSameTime}" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.75" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="ErrorText" Foreground="#C42B1C" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="StartButton" Content="{local:T Common_StartDownload}" IsDefault="True" MinWidth="130" Click="OnStart" Margin="0,0,8,0" IsEnabled="False" />
+            <Button x:Name="PausedButton" Content="{local:T Common_AddPaused}" MinWidth="110" Click="OnAddPaused" Margin="0,0,8,0" IsEnabled="False" />
+            <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

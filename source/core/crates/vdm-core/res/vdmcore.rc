@@ -1,0 +1,29 @@
+#include <winver.h>
+
+1 ICON "../../../../assets/velocity.ico"
+1 24 "vdmcore.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,6,3,0
+PRODUCTVERSION 0,6,3,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Velocity Download Manager contributors"
+      VALUE "FileDescription", "Velocity Download Manager background service"
+      VALUE "FileVersion", "0.6.3"
+      VALUE "InternalName", "vdmcore"
+      VALUE "OriginalFilename", "vdmcore.exe"
+      VALUE "ProductName", "Velocity Download Manager"
+      VALUE "ProductVersion", "0.6.3"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

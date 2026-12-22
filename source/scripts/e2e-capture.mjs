@@ -1,0 +1,154 @@
+// Real-browser capture test: does the browser keep its own copy of a file that
+// Velocity took? Drives Chrome or Edge through the DevTools pipe with a
+// throwaway profile, an isolated vdmcore and vdm-testserver.
+//
+//   node scripts/e2e-capture.mjs [--browser <exe>] [--only <case,case>] [--port <n>] [--log]
+//
+// The bridge is registered under a test name (com.velocity_dm.nmhost_e2e<port>) used
+// by a changed copy of the extension, so an installed Velocity keeps its own.
+import { spawn, execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const bin = join(root, "target", "debug");
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const browser = arg("--browser", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
+const only = arg("--only", "");
+const port = Number(arg("--port", "8793")); // runs side by side need their own
+const NAME = "com.velocity_dm.nmhost", TEST_NAME = `${NAME}_e2e${port}`;
+const KEYS = ["Google\\Chrome", "Microsoft\\Edge"].map((b) => `HKCU\\Software\\${b}\\NativeMessagingHosts\\${TEST_NAME}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (f, ms, what) => { const end = Date.now() + ms; for (;;) { const v = await f(); if (v) return v; if (Date.now() > end) { if (what) throw new Error(`timeout: ${what}`); return undefined; } await sleep(200); } };
+
+const work = mkdtempSync(join(tmpdir(), "vdm-capture-"));
+const dirs = Object.fromEntries(["data", "velocity", "browser", "profile", "ext"].map((n) => { const p = join(work, n); mkdirSync(p); return [n, p]; }));
+const pipeName = "vdm-e2e-" + randomUUID();
+const env = { ...process.env, VDM_DATA_DIR: dirs.data, VDM_PIPE_NAME: pipeName, VDM_NO_TRAY: "1", VDM_CORE_PATH: join(bin, "vdmcore.exe"), VDM_UI_PATH: join(work, "none.exe") };
+
+cpSync(join(root, "extension", "dist", "chromium"), dirs.ext, { recursive: true });
+for (const f of readdirSync(dirs.ext).filter((x) => x.endsWith(".js")))
+  writeFileSync(join(dirs.ext, f), readFileSync(join(dirs.ext, f), "utf8").replaceAll(NAME, TEST_NAME));
+const manifest = JSON.parse(readFileSync(join(dirs.ext, "manifest.json"), "utf8"));
+const wrapper = join(work, "host.bat");
+writeFileSync(wrapper, ["@echo off", ...Object.keys(env).filter((k) => k.startsWith("VDM_")).map((k) => `set ${k}=${env[k]}`),
+  `if exist "${work}\\slow" ping -n 3 127.0.0.1 >nul`, `if exist "${work}\\late" ping -n 19 127.0.0.1 >nul`, `"${bin}\\vdm-nmhost.exe" %*`].join("\r\n"));
+const hostJson = join(work, "host.json");
+const EXT_ID = "ffoaehjafnlkjecfaigcfajdmkmhhbgf";
+writeFileSync(hostJson, JSON.stringify({ name: TEST_NAME, description: "test", path: wrapper, type: "stdio", allowed_origins: [`chrome-extension://${EXT_ID}/`] }));
+
+// -- vdmcore client -----------------------------------------------------------
+let core, coreId = 1, coreBuf = Buffer.alloc(0); const coreWait = new Map();
+function coreCall(req) {
+  const id = coreId++; const b = Buffer.from(JSON.stringify({ ...req, id })); const h = Buffer.alloc(4); h.writeUInt32LE(b.length);
+  return new Promise((ok, bad) => { coreWait.set(id, (m) => (m.ok ? ok(m.result) : bad(new Error(JSON.stringify(m))))); core.write(Buffer.concat([h, b])); });
+}
+async function coreConnect() {
+  await until(() => existsSync(join(dirs.data, "ipc.token")), 10000, "vdmcore token");
+  core = await until(() => new Promise((r) => { const s = connect("\\\\.\\pipe\\" + pipeName, () => r(s)); s.on("error", () => r(undefined)); }), 10000, "vdmcore pipe");
+  core.on("data", (d) => {
+    coreBuf = Buffer.concat([coreBuf, d]);
+    while (coreBuf.length >= 4 && coreBuf.length >= 4 + coreBuf.readUInt32LE()) {
+      const n = coreBuf.readUInt32LE(); const m = JSON.parse(coreBuf.subarray(4, 4 + n)); coreBuf = coreBuf.subarray(4 + n);
+      if (m.type === "response") { coreWait.get(m.id)?.(m); coreWait.delete(m.id); }
+    }
+  });
+  await coreCall({ type: "hello", token: readFileSync(join(dirs.data, "ipc.token"), "utf8").trim(), client: "e2e", protocol: 1 });
+}
+
+// -- DevTools pipe --------------------------------------------------------------
+let br, cdpId = 1, cdpBuf = ""; const cdpWait = new Map();
+function cdp(method, params = {}, sessionId) {
+  const id = cdpId++;
+  return new Promise((ok, bad) => { cdpWait.set(id, (m) => (m.error ? bad(new Error(`${method}: ${m.error.message}`)) : ok(m.result))); br.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + "\0"); });
+}
+async function worker(expression) {
+  const t = await until(async () => (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.includes(EXT_ID)), 10000, "extension worker");
+  const { sessionId } = await cdp("Target.attachToTarget", { targetId: t.targetId, flatten: true });
+  const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId);
+  await cdp("Target.detachFromTarget", { sessionId });
+  if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails));
+  return r.result.value;
+}
+
+const cases = [
+  { name: "normal", size: 3000000, q: "&rate=1000000" },
+  { name: "small-fast", size: 40000, q: "" },
+  { name: "large-fast", size: 60000000, q: "" },
+  { name: "confirm", size: 3000000, q: "&rate=1000000", confirm: true },
+  { name: "confirm-small", size: 40000, q: "", confirm: true },
+  { name: "slow-bridge", size: 3000000, q: "&rate=1000000", slow: true },
+  { name: "slow-bridge-small", size: 40000, q: "", slow: true },
+  { name: "worker-asleep", size: 40000, q: "", stop: true },
+  { name: "worker-asleep-slow-bridge", size: 3000000, q: "&rate=1000000", stop: true, slow: true },
+  { name: "redirect", size: 40000, q: "", redirect: true },
+  { name: "two-clicks", size: 40000, q: "", clicks: 2 },
+  { name: "late-bridge", size: 40000, q: "", stop: true, late: true },
+];
+
+let srv, coreProc, failed = 0;
+try {
+  for (const k of KEYS) execFileSync("reg", ["add", k, "/ve", "/d", hostJson, "/f"], { stdio: "ignore" });
+  srv = spawn(join(bin, "vdm-testserver.exe"), ["--addr", `127.0.0.1:${port}`], { stdio: "ignore" });
+  coreProc = spawn(join(bin, "vdmcore.exe"), [], { env, stdio: "ignore" });
+  await coreConnect();
+  const s = await coreCall({ type: "get_settings" });
+  s.default_dir = dirs.velocity; for (const c of s.categories) c.folder = dirs.velocity;
+  mkdirSync(join(dirs.profile, "Default"));
+  writeFileSync(join(dirs.profile, "Default", "Preferences"), JSON.stringify({ download: { default_directory: dirs.browser, prompt_for_download: false } }));
+  br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync", "about:blank"],
+    { env, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  br.stdio[4].on("data", (d) => {
+    cdpBuf += d; let i;
+    while ((i = cdpBuf.indexOf("\0")) >= 0) { const m = JSON.parse(cdpBuf.slice(0, i)); cdpBuf = cdpBuf.slice(i + 1); if (m.id) { cdpWait.get(m.id)?.(m); cdpWait.delete(m.id); } }
+  });
+  console.log((await cdp("Browser.getVersion")).product, "extension", manifest.version);
+  await cdp("Extensions.loadUnpacked", { path: dirs.ext });
+  await sleep(1500);
+  await worker(`(() => { globalThis.__log = []; chrome.downloads.onCreated.addListener(i => __log.push("created " + i.id + " " + i.state));
+    chrome.downloads.onChanged.addListener(d => __log.push(JSON.stringify(d))); chrome.downloads.onErased.addListener(i => __log.push("erased " + i));
+    const w = console.warn; console.warn = (...a) => { __log.push("WARN " + a.map(String).join(" ")); w(...a); }; })()`);
+
+  for (const c of cases.filter((c) => !only || only.split(",").includes(c.name))) {
+    s.browser.confirm_dialog = !!c.confirm; await coreCall({ type: "set_settings", settings: s });
+    if (c.slow) writeFileSync(join(work, "slow"), ""); else rmSync(join(work, "slow"), { force: true });
+    if (c.late) writeFileSync(join(work, "late"), ""); else rmSync(join(work, "late"), { force: true });
+    if (c.stop) {
+      const w = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.includes(EXT_ID));
+      if (w) await cdp("Target.closeTarget", { targetId: w.targetId });
+      await sleep(1000);
+    } else await worker("(globalThis.__log ??= []).length = 0");
+    const file = `cap-${c.name}.zip`;
+    const direct = `/file/${c.size}?seed=7${c.q}&name=${file}`;
+    const url = `http://127.0.0.1:${port}${direct}`;
+    const link = c.redirect ? `http://127.0.0.1:${port}/redirect/1?to=${encodeURIComponent(direct)}` : url;
+    const { targetId } = await cdp("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
+    await cdp("Runtime.evaluate", { expression: `(() => { const a = document.createElement("a"); a.href = ${JSON.stringify(link)}; document.body.append(a); a.click(); ${c.clicks ? "setTimeout(() => a.click(), 300);" : ""} })()`, userGesture: true }, sessionId);
+    const took = await until(async () => c.confirm
+      ? (await coreCall({ type: "take_pending_adds" })).some((p) => p.add.url === url)
+      : (await coreCall({ type: "list" })).some((d) => d.url === url && d.status === "completed"), c.late ? 40000 : 20000);
+    await sleep(c.size > 1e6 ? 4000 : 2000);
+    const copies = readdirSync(dirs.browser);
+    const left = await worker(`chrome.downloads.search({}).then(l => l.map(i => i.id + " " + i.state + (i.paused ? " paused" : "") + " " + i.filename))`);
+    // Past the browser's 15 s limit the browser may keep the file, but then Velocity must not have it too.
+    const ok = c.late ? !!took !== copies.length > 0 : took && !copies.length && !left.length;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok    " : "FAILED"} ${c.name}: Velocity ${took ? "took it" : "did not take it"}; browser files [${copies}]; browser list [${left}]`);
+    if (!ok || process.argv.includes("--log")) console.log("   " + (await worker("globalThis.__log ?? []")).join("\n   "));
+    for (const f of copies) rmSync(join(dirs.browser, f), { force: true });
+    await cdp("Target.closeTarget", { targetId }).catch(() => {});
+  }
+} catch (e) { failed++; console.log("ERROR", e.message); }
+finally {
+  if (br) { await Promise.race([cdp("Browser.close").catch(() => {}), sleep(3000)]); await sleep(1000); br.kill(); }
+  if (core) await Promise.race([coreCall({ type: "shutdown" }).catch(() => {}), sleep(2000)]);
+  coreProc?.kill(); srv?.kill();
+  for (const k of KEYS) try { execFileSync("reg", ["delete", k, "/f"], { stdio: "ignore" }); } catch { /* not there */ }
+  await sleep(500); try { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { console.log("left:", work); }
+}
+console.log(failed ? `FAILED (${failed})` : "PASS"); process.exit(failed ? 1 : 0);

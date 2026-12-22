@@ -1,0 +1,35 @@
+# Built installers: too large for git, published under GitHub Releases
+/installer/*
+!/installer/README.md
+
+# Rust
+target/
+
+# .NET
+/source/ui/**/bin/
+/source/ui/**/obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / extension
+node_modules/
+/source/extension/dist/
+/source/extension/*.zip
+
+# Build outputs
+/source/out/
+/source/installer/Output/
+
+# Third-party programs fetched by source/scripts/get-tools.ps1 (never committed)
+/source/third_party/
+
+# Personal and local files
+.env
+*.vdmpart
+*.log
+*.db
+*.pfx
+*.pem
+*.key

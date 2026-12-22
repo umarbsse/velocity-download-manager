@@ -1,0 +1,392 @@
+﻿<Window x:Class="Velocity.App.OptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T Common_Options}" Width="432" Height="590" MinWidth="400" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="10,8,10,10">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="ErrorText" Foreground="#C42B1C" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="{local:T Common_OK}" IsDefault="True" MinWidth="82" Click="OnOk" />
+                <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="82" Margin="8,0,0,0" />
+                <Button x:Name="HelpButton" Content="{local:T Opt_Help}" MinWidth="82" Margin="8,0,0,0" Click="OnExtensionHelp" />
+            </StackPanel>
+        </StackPanel>
+        <TabControl x:Name="Tabs">
+            <TabItem x:Name="GeneralTab" Header="{local:T Options_General}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Options" Text="{local:T Opt_HeadGeneral}" />
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Restart}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnRegisterBrowsers" />
+                            <TextBlock Text="{local:T Opt_IntegrationOn}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock x:Name="IntegrationStatus" TextWrapping="Wrap" Opacity="0.8" />
+                        <CheckBox x:Name="AutostartBox" Margin="0,4" ToolTip="{local:T Options_RunsTheBackgroundServiceAtSign}"><AccessText TextWrapping="Wrap" Text="{local:T Options_StartVelocityWhenISignIn}" /></CheckBox>
+                        <CheckBox x:Name="ClipboardBox" Margin="0,4" ToolTip="{local:T Options_WhenYouCopyALinkTo}"><AccessText TextWrapping="Wrap" Text="{local:T Options_OfferToDownloadLinksICopy}" /></CheckBox>
+                        <GroupBox Header="{local:T Opt_CaptureFrom}" Margin="0,4" Padding="6,4">
+                            <StackPanel>
+                                <Border BorderThickness="1" BorderBrush="{DynamicResource Vdm.Sunken}" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" Height="84">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="BrowserList" Margin="5,3" /></ScrollViewer>
+                                </Border>
+                                <Button Content="{local:T Opt_AddBrowser}" MinWidth="110" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OnExtensionHelp" />
+                            </StackPanel>
+                        </GroupBox>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Keys}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnKeys" />
+                            <TextBlock Text="{local:T Opt_KeysText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Edit}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnMenus" AutomationProperties.Name="{local:T Opt_MenusText}" />
+                            <TextBlock Text="{local:T Opt_MenusText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Edit}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnMediaOptions" AutomationProperties.Name="{local:T Opt_PanelText}" />
+                            <TextBlock Text="{local:T Opt_PanelText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Edit}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" x:Name="MoreButton" Click="OnMore" AutomationProperties.Name="{local:T Opt_MoreText}" />
+                            <TextBlock Text="{local:T Opt_MoreText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="FileTypesTab" Header="{local:T Opt_FileTypes}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Documents" Text="{local:T Opt_HeadFileTypes}" />
+                        <TextBlock Text="{local:T Opt_AutoTypes}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <TextBox x:Name="ExtBox" TextWrapping="Wrap" AcceptsReturn="True" Height="84" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="{local:T Options_FileTypesToCatch}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0"><Button Content="{local:T Opt_Default}" MinWidth="76" Margin="6,0,0,0" Click="OnDefaultTypes" /></StackPanel>
+                        <TextBlock Text="{local:T Opt_NoSites}" TextWrapping="Wrap" Margin="0,8,0,2" />
+                        <TextBox x:Name="ExcludeBox" TextWrapping="Wrap" AcceptsReturn="True" Height="84" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="{local:T Options_ExcludedSites}" />
+                        <DockPanel Margin="0,6,0,0"><Button DockPanel.Dock="Right" Content="{local:T Opt_Default}" MinWidth="76" Click="OnDefaultSites" />
+                            <TextBlock Text="{local:T Opt_SeparateBySpaces}" Opacity="0.8" TextWrapping="Wrap" /></DockPanel>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_EditList}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnAddresses" />
+                            <TextBlock Text="{local:T Opt_NoAddresses}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="SaveToTab" Header="{local:T Options_SaveTo}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="all" Text="{local:T Opt_HeadSaveTo}" />
+                        <GroupBox Header="{local:T Opt_SaveToGroup}" Margin="0,4" Padding="6,4">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Label Content="{local:T Main_Category}" Target="{Binding ElementName=CategoryBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0" />
+                                    <Button DockPanel.Dock="Right" x:Name="EditCategoryButton" Content="{local:T Opt_Edit}" MinWidth="66" Margin="6,0,0,0" Click="OnEditCategory" />
+                                    <Button DockPanel.Dock="Right" Content="{local:T Opt_New}" MinWidth="66" Margin="6,0,0,0" Click="OnNewCategory" />
+                                    <ComboBox x:Name="CategoryBox" SelectionChanged="OnCategoryChanged" AutomationProperties.Name="{local:T Main_Category}" />
+                                </DockPanel>
+                                <TextBlock x:Name="CategoryTypesText" TextWrapping="Wrap" Margin="0,8,0,2" />
+                                <TextBox x:Name="CategoryTypesBox" TextWrapping="Wrap" Height="56" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="{local:T Cat_Types}" />
+                                <TextBlock x:Name="CategoryFolderText" TextWrapping="Wrap" Margin="0,8,0,2" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{local:T Common_Browse2}" MinWidth="76" Margin="6,0,0,0" Click="OnBrowseCategory" />
+                                    <TextBox x:Name="CategoryFolderBox" AutomationProperties.Name="{local:T Cat_Folder}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="{local:T Opt_TempGroup}" Margin="0,4" Padding="6,4">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{local:T Common_Browse2}" MinWidth="76" Margin="6,0,0,0" Click="OnBrowseTemp" />
+                                    <TextBox x:Name="TempDirBox" AutomationProperties.Name="{local:T Options_TemporaryFolder2}" />
+                                </DockPanel>
+                                <TextBlock Text="{local:T Options_WhereUnfinishedDownloadsAreStoredEmpty}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.8" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="DownloadsTab" Header="{local:T Main_Downloads2}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Resume" Text="{local:T Opt_HeadDownloads}" />
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Edit}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnProgressOptions" AutomationProperties.Name="{local:T Opt_CustomizeProgress}" />
+                            <TextBlock Text="{local:T Opt_CustomizeProgress}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <CheckBox x:Name="ConfirmBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_AskBeforeStartingACaughtDownload}" /></CheckBox>
+                        <CheckBox x:Name="CompleteBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Opt_ShowComplete}" /></CheckBox>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <TextBlock Text="{local:T Opt_Duplicate}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <ComboBox x:Name="DuplicateBox" AutomationProperties.Name="{local:T Opt_Duplicate}"><ComboBoxItem Content="{local:T Opt_DupAsk}" Tag="ask" /><ComboBoxItem Content="{local:T Opt_DupAdd}" Tag="add" /></ComboBox>
+                        <TextBlock Text="{local:T Opt_UserAgent}" TextWrapping="Wrap" Margin="0,10,0,2" />
+                        <TextBox x:Name="UserAgentBox" MaxLength="512" AutomationProperties.Name="{local:T Opt_UserAgent}" />
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <DockPanel Margin="0,4">
+                            <Button DockPanel.Dock="Right" Content="{local:T Opt_Edit}" MinWidth="82" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnVirusOptions" AutomationProperties.Name="{local:T Opt_Virus}" />
+                            <TextBlock Text="{local:T Opt_Virus}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="ConnectionTab" Header="{local:T Options_Connection}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="ResumeAll" Text="{local:T Opt_HeadConnection}" />
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="ConnTypeBox" Width="220" AutomationProperties.Name="{local:T Options_ConnTypeHint}" ToolTip="{local:T Options_ConnTypeHint}" SelectionChanged="OnConnTypeChanged" />
+                            <Label Target="{Binding ElementName=ConnTypeBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_ConnType}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <GroupBox Header="{local:T Opt_MaxConn}" Margin="0,6" Padding="6,4"><StackPanel>
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="ConnBox" Width="70" AutomationProperties.Name="{local:T Options_DefaultConnectionsPerDownload2}" />
+                            <Label Target="{Binding ElementName=ConnBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Opt_DefaultMax}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="PerHostBox" Width="70" AutomationProperties.Name="{local:T Options_ConnectionsPerServer}" />
+                            <Label Target="{Binding ElementName=PerHostBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_ConnectionsPerServer0Unlimited}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="ParallelBox" Width="70" AutomationProperties.Name="{local:T Options_DownloadsAtTheSameTime2}" />
+                            <Label Target="{Binding ElementName=ParallelBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_DownloadsAtTheSameTime}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <TextBlock Text="{local:T Opt_Exceptions}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                        <DataGrid x:Name="HostGrid" Height="84" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" IsReadOnly="True"
+                                  SelectionMode="Single" BorderBrush="{DynamicResource Vdm.Sunken}" AutomationProperties.Name="{local:T Opt_Exceptions}">
+                            <DataGrid.Columns><DataGridTextColumn Header="{local:T Opt_Server}" Binding="{Binding Host}" Width="*" /><DataGridTextColumn Header="{local:T Opt_Number}" Binding="{Binding Connections}" Width="80" /></DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0"><Button Content="{local:T Opt_New}" MinWidth="76" Margin="6,0,0,0" Click="OnAddHost" /><Button Content="{local:T Opt_DeleteItem}" MinWidth="76" Margin="6,0,0,0" Click="OnRemoveHost" /><Button Content="{local:T Opt_Edit}" MinWidth="76" Margin="6,0,0,0" Click="OnEditHost" /></StackPanel>
+                        </StackPanel></GroupBox>
+                        <GroupBox Margin="0,4" Padding="6,4"><GroupBox.Header><CheckBox x:Name="QuotaBox" Content="{local:T Options_DownloadQuota}" /></GroupBox.Header>
+                            <WrapPanel IsEnabled="{Binding IsChecked, ElementName=QuotaBox}">
+                                <TextBlock Text="{local:T Options_DownloadAtMost}" VerticalAlignment="Center" />
+                                <TextBox x:Name="QuotaMbBox" Width="55" Margin="6,0" AutomationProperties.Name="{local:T Options_QuotaInMegabytes}" />
+                                <TextBlock Text="{local:T Options_MBEvery}" VerticalAlignment="Center" />
+                                <TextBox x:Name="QuotaHoursBox" Width="40" Margin="6,0" AutomationProperties.Name="{local:T Options_QuotaPeriodInHours}" />
+                                <TextBlock Text="{local:T Opt_Hours}" VerticalAlignment="Center" />
+                            </WrapPanel></GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="ProxyTab" Header="{local:T Options_Proxy}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Grabber" Text="{local:T Opt_HeadProxy}" />
+                            <RadioButton x:Name="ProxyNone" Content="{local:T Options_NoProxy}" GroupName="proxy" Margin="0,2" />
+                            <RadioButton x:Name="ProxySystem" Content="{local:T Options_UseWindowsProxySettingsRecommended}" GroupName="proxy" Margin="0,2" />
+                            <RadioButton x:Name="ProxyManual" Content="{local:T Options_ManualProxy}" GroupName="proxy" Margin="0,2" />
+                            <Grid Margin="22,4,0,0" IsEnabled="{Binding IsChecked, ElementName=ProxyManual}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                <Label Content="{local:T Common_Address}" Target="{Binding ElementName=ProxyUrlBox}" Margin="0,0,8,0" />
+                                <TextBox Grid.Column="1" x:Name="ProxyUrlBox" Margin="0,2" AutomationProperties.Name="{local:T Options_ProxyAddress}"
+                                         ToolTip="{local:T Options_ForExampleHttpProxy8080Socks5h}" />
+                                <Label Grid.Row="1" Content="{local:T Common_UserName}" Target="{Binding ElementName=ProxyUserBox}" Margin="0,0,8,0" />
+                                <TextBox Grid.Row="1" Grid.Column="1" x:Name="ProxyUserBox" Margin="0,2" AutomationProperties.Name="{local:T Options_ProxyUserName}" />
+                                <Label Grid.Row="2" Content="{local:T Common_Password}" Target="{Binding ElementName=ProxyPassBox}" Margin="0,0,8,0" />
+                                <PasswordBox Grid.Row="2" Grid.Column="1" x:Name="ProxyPassBox" Margin="0,2" AutomationProperties.Name="{local:T Options_ProxyPassword}"
+                                             ToolTip="{local:T Options_SavedInWindowsCredentialManagerLeave}" />
+                                <Label Grid.Row="3" Content="{local:T Options_BypassFor}" Target="{Binding ElementName=ProxyBypassBox}" Margin="0,0,8,0" />
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="ProxyBypassBox" Margin="0,2" AutomationProperties.Name="{local:T Options_HostsThatBypassTheProxy}"
+                                         ToolTip="{local:T Options_SeparatedBySemicolonsEGLocal}" />
+                            </Grid>
+                        <TextBlock Text="{local:T Opt_ProxyNote}" TextWrapping="Wrap" Margin="0,10,0,0" Opacity="0.8" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="LoginsTab" Header="{local:T Options_Logins}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="TellFriend" Text="{local:T Opt_HeadLogins}" />
+                        <DataGrid x:Name="LoginGrid" Height="250" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" IsReadOnly="True"
+                                  SelectionMode="Single" BorderBrush="{DynamicResource Vdm.Sunken}" AutomationProperties.Name="{local:T Options_SavedLogins}">
+                            <DataGrid.Columns><DataGridTextColumn Header="{local:T Options_SiteEGExampleCom}" Binding="{Binding Host}" Width="*" /><DataGridTextColumn Header="{local:T Common_UserName}" Binding="{Binding Username}" Width="110" /><DataGridTextColumn Header="{local:T Common_Password}" Binding="{Binding PasswordState}" Width="80" /></DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0"><Button Content="{local:T Opt_New}" MinWidth="76" Margin="6,0,0,0" Click="OnAddLogin" /><Button Content="{local:T Opt_Edit}" MinWidth="76" Margin="6,0,0,0" Click="OnEditLogin" /><Button Content="{local:T Opt_Remove}" MinWidth="76" Margin="6,0,0,0" Click="OnRemoveLogin" /></StackPanel>
+                        <TextBlock Text="{local:T Options_SavedLoginsAreUsedForDownloads}" TextWrapping="Wrap" Margin="0,8,0,0" Opacity="0.8" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="DialupTab" Header="{local:T Opt_DialupTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Grabber" Text="{local:T Opt_HeadDialup}" />
+                        <CheckBox x:Name="DialupBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Opt_UseDialup}" /></CheckBox>
+                        <StackPanel IsEnabled="{Binding IsChecked, ElementName=DialupBox}">
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="DialEntryBox" Width="210" AutomationProperties.Name="{local:T Opt_DialConnection}" IsEditable="True" />
+                            <Label Target="{Binding ElementName=DialEntryBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Opt_DialConnection}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="DialUserBox" Width="210" AutomationProperties.Name="{local:T Common_UserName}" />
+                            <Label Target="{Binding ElementName=DialUserBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Common_UserName}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <PasswordBox DockPanel.Dock="Right" x:Name="DialPassBox" Width="210" AutomationProperties.Name="{local:T Common_Password}" ToolTip="{local:T Options_SavedInWindowsCredentialManagerLeave}" />
+                            <Label Target="{Binding ElementName=DialPassBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Common_Password}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="DialAttemptsBox" Width="60" AutomationProperties.Name="{local:T Opt_Redial}" />
+                            <Label Target="{Binding ElementName=DialAttemptsBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Opt_Redial}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="DialIntervalBox" Width="60" AutomationProperties.Name="{local:T Opt_RedialPause}" />
+                            <Label Target="{Binding ElementName=DialIntervalBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Opt_RedialPause}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        </StackPanel>
+                        <TextBlock Text="{local:T Opt_DialNote}" TextWrapping="Wrap" Margin="0,10,0,0" Opacity="0.8" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="SoundsTab" Header="{local:T Opt_SoundsTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Music" Text="{local:T Opt_HeadSounds}" />
+                        <GroupBox Header="{local:T Opt_SoundsGroup}" Margin="0,4" Padding="6,4"><StackPanel>
+                        <ListView x:Name="SoundList" Height="170" BorderBrush="{DynamicResource Vdm.Sunken}" SelectionMode="Single" AutomationProperties.Name="{local:T Opt_HeadSounds}">
+                            <ListView.View><GridView>
+                                <GridViewColumn Header="{local:T Opt_Event}" Width="205"><GridViewColumn.CellTemplate><DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Focusable="True" />
+                                </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                                <GridViewColumn Header="{local:T Opt_SoundFile}" Width="115" DisplayMemberBinding="{Binding FileName}" />
+                            </GridView></ListView.View>
+                        </ListView>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0"><Button Content="{local:T Common_Browse2}" MinWidth="76" Margin="6,0,0,0" Click="OnBrowseSound" /><Button Content="{local:T Opt_Play}" MinWidth="76" Margin="6,0,0,0" Click="OnPlaySound" /></StackPanel>
+                        </StackPanel></GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="VelocityTab" Header="{local:T Opt_VelocityTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,6,10,8">
+                        <local:PageHead Icon="Programs" Text="{local:T Opt_HeadMore}" />
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="ThemeBox" Width="170" AutomationProperties.Name="{local:T Options_Theme2}"><ComboBoxItem Content="{local:T Options_System}" Tag="system" /><ComboBoxItem Content="{local:T Options_Light}" Tag="light" /><ComboBoxItem Content="{local:T Options_Dark}" Tag="dark" /></ComboBox>
+                            <Label Target="{Binding ElementName=ThemeBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_Theme}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="LanguageBox" Width="170" AutomationProperties.Name="{local:T Options_LanguageName}" SelectionChanged="OnLanguageChanged" />
+                            <Label Target="{Binding ElementName=LanguageBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_Language}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <TextBlock x:Name="LanguageHint" HorizontalAlignment="Right" Opacity="0.8" TextWrapping="Wrap" />
+                        <DockPanel Margin="0,3">
+                            <ComboBox DockPanel.Dock="Right" x:Name="DoubleClickBox" Width="220" AutomationProperties.Name="{local:T Options_DoubleClick}"><ComboBoxItem Content="{local:T Options_DoubleClickOpen}" Tag="open" /><ComboBoxItem Content="{local:T Options_DoubleClickProperties}" Tag="properties" /><ComboBoxItem Content="{local:T Options_DoubleClickFolder}" Tag="folder" /></ComboBox>
+                            <Label Target="{Binding ElementName=DoubleClickBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_DoubleClick}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <CheckBox x:Name="NotifyBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_ShowANotificationWhenADownload}" /></CheckBox>
+                        <CheckBox x:Name="MotwBox" Margin="0,4" ToolTip="{local:T Options_AddsWindowsMarkOfTheWeb}"><AccessText TextWrapping="Wrap" Text="{local:T Options_MarkDownloadedFilesAsComingFrom}" /></CheckBox>
+                        <CheckBox x:Name="SleepBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_KeepTheComputerAwakeWhileDownloading}" /></CheckBox>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="TimeoutBox" Width="70" AutomationProperties.Name="{local:T Options_ConnectionTimeoutInSeconds}" />
+                            <Label Target="{Binding ElementName=TimeoutBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_ConnectionTimeoutSeconds}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="RetriesBox" Width="70" AutomationProperties.Name="{local:T Options_RetriesAfterErrors2}" />
+                            <Label Target="{Binding ElementName=RetriesBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_RetriesAfterErrors}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="SpeedLimitBox" Width="70" AutomationProperties.Name="{local:T Options_TotalSpeedLimitInKBPer}" />
+                            <Label Target="{Binding ElementName=SpeedLimitBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_TotalSpeedLimitKBS0}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="HistoryBox" Width="70" AutomationProperties.Name="{local:T Options_HistoryDaysName}" ToolTip="{local:T Options_HistoryHint}" />
+                            <Label Target="{Binding ElementName=HistoryBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_HistoryDays}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Vdm.Edge}" Margin="0,6" />
+                        <CheckBox x:Name="BrowserEnabledBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_CatchDownloadsStartedInTheBrowser}" /></CheckBox>
+                        <CheckBox x:Name="CookiesBox" Margin="0,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_SendTheBrowserSCookiesFor}" /></CheckBox>
+                        <DockPanel Margin="0,3">
+                            <TextBox DockPanel.Dock="Right" x:Name="MinSizeBox" Width="70" AutomationProperties.Name="{local:T Options_MinimumFileSizeInKB}" />
+                            <Label Target="{Binding ElementName=MinSizeBox}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0"><AccessText Text="{local:T Options_SkipFilesSmallerThanKB}" TextWrapping="Wrap" /></Label>
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{local:T Options_Media}" x:Name="MediaTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,10"
+                               Text="{local:T Options_VelocityDownloadsHLSAndDASHStreams}" />
+                    <Label Content="{local:T Options_FFmpegProgramFfmpegExe}" Target="{Binding ElementName=FfmpegBox}" Padding="0,0,0,4" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="FfmpegBox" AutomationProperties.Name="{local:T Options_FFmpegPath}"
+                                 ToolTip="{local:T Options_LeaveEmptyToUseFfmpegExe}" />
+                        <Button Grid.Column="1" Content="{local:T Options_Browse}" Margin="6,0,0,0" Click="OnBrowseFfmpeg" />
+                    </Grid>
+                    <TextBlock x:Name="FfmpegState" Margin="0,4,0,10" Opacity="0.75" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <Label Content="{local:T Options_DefaultVideoFormat}" Target="{Binding ElementName=MediaFormatBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ComboBox x:Name="MediaFormatBox" Width="120" AutomationProperties.Name="{local:T Options_DefaultVideoFormat2}">
+                            <ComboBoxItem Content="{local:T Options_MP4}" Tag="mp4" />
+                            <ComboBoxItem Content="{local:T Options_MKV}" Tag="mkv" />
+                            <ComboBoxItem Content="{local:T Options_WebM}" Tag="webm" />
+                            <ComboBoxItem Content="{local:T Options_MPEGTS}" Tag="ts" />
+                        </ComboBox>
+                    </StackPanel>
+                    <CheckBox x:Name="MediaPanelBox" Margin="4,8" AutomationProperties.Name="{local:T Options_ShowDownloadPanelOnPagesWith}"><AccessText TextWrapping="Wrap" Text="{local:T Options_ShowADownloadVideoPanelOn}" /></CheckBox>
+                    <StackPanel Orientation="Horizontal" Margin="24,0,0,4">
+                        <Label Content="{local:T Options_PanelMinKb}" Target="{Binding ElementName=PanelMinBox}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBox x:Name="PanelMinBox" AutomationProperties.Name="{local:T Options_PanelMinKbName}" Width="80" VerticalContentAlignment="Center" />
+                    </StackPanel>
+                    <CheckBox x:Name="PanelAudioBox" Margin="28,4,4,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_PanelAudio}" /></CheckBox>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,12,0,6" Text="{local:T Options_YtdlpAbout}" />
+                    <CheckBox x:Name="YtdlpUseBox" Margin="4,4"><AccessText TextWrapping="Wrap" Text="{local:T Options_YtdlpUse}" /></CheckBox>
+                    <Label Content="{local:T Options_YtdlpProgram}" Target="{Binding ElementName=YtdlpBox}" Padding="0,6,0,4" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="YtdlpBox" AutomationProperties.Name="{local:T Options_YtdlpPath}" />
+                        <Button Grid.Column="1" x:Name="YtdlpUpdateButton" Content="{local:T Options_YtdlpUpdate}" Margin="6,0,0,0"
+                                ToolTip="{local:T Options_YtdlpUpdateTip}" Click="OnUpdateYtdlp" />
+                    </Grid>
+                    <TextBlock x:Name="YtdlpState" Margin="0,4,0,0" Opacity="0.75" TextWrapping="Wrap" />
+                </StackPanel></ScrollViewer>
+            </TabItem>
+            <TabItem Header="{local:T Options_Security}" x:Name="SecurityTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
+                    <CheckBox x:Name="ScanBox" Margin="4,0,4,8" AutomationProperties.Name="{local:T Options_ScanFinishedDownloadsForViruses}"><AccessText TextWrapping="Wrap" Text="{local:T Options_ScanFinishedDownloadsWithAVirus}" /></CheckBox>
+                    <Label Content="{local:T Options_ScannerProgramEmptyMicrosoftDefender}" Target="{Binding ElementName=ScanProgramBox}" Padding="0,0,0,4" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="ScanProgramBox" AutomationProperties.Name="{local:T Options_ScannerProgram}" />
+                        <Button Grid.Column="1" Content="{local:T Options_Browse2}" Margin="6,0,0,0" Click="OnBrowseScanner" />
+                    </Grid>
+                    <Label Content="{local:T Options_ScannerArgumentsFileTheDownloadedFile}" Target="{Binding ElementName=ScanArgsBox}" Padding="0,8,0,4" />
+                    <TextBox x:Name="ScanArgsBox" AutomationProperties.Name="{local:T Options_ScannerArguments}" />
+                    <TextBlock x:Name="ScanState" Margin="0,6,0,0" Opacity="0.75" TextWrapping="Wrap" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,12,0,0"
+                               Text="{local:T Options_TheScannerRunsAfterEachDownload}" />
+                </StackPanel></ScrollViewer>
+            </TabItem>
+            <TabItem Header="{local:T Options_Updates}" x:Name="UpdatesTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,10"
+                               Text="{local:T Options_VelocityContactsNoUpdateServerUnless}" />
+                    <Label Content="{local:T Options_UpdateAddress}" Target="{Binding ElementName=UpdateUrlBox}" Padding="0,0,0,4" />
+                    <TextBox x:Name="UpdateUrlBox" AutomationProperties.Name="{local:T Options_UpdateAddress2}"
+                             ToolTip="{local:T Options_HttpsAddressOfTheSignedUpdate}" />
+                    <CheckBox x:Name="UpdateAutoBox" Margin="4,8" AutomationProperties.Name="{local:T Options_CheckForUpdatesOnceAWeek}"><AccessText TextWrapping="Wrap" Text="{local:T Options_CheckForUpdatesAutomaticallyOnceA}" /></CheckBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <Button x:Name="CheckUpdateButton" Content="{local:T Options_CheckNow}" MinWidth="110" Click="OnCheckUpdates" />
+                        <Button x:Name="DownloadUpdateButton" Content="{local:T Options_DownloadUpdate}" MinWidth="130" Margin="8,0,0,0" Click="OnDownloadUpdate" Visibility="Collapsed" />
+                        <Button x:Name="InstallUpdateButton" Content="{local:T Options_InstallUpdate}" MinWidth="130" Margin="8,0,0,0" Click="OnInstallUpdate" Visibility="Collapsed" />
+                    </StackPanel>
+                    <TextBlock x:Name="UpdateStateText" Margin="0,8,0,4" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBox x:Name="UpdateNotesBox" IsReadOnly="True" TextWrapping="Wrap" Height="120" VerticalScrollBarVisibility="Auto"
+                             AutomationProperties.Name="{local:T Options_ReleaseNotes}" Visibility="Collapsed" />
+                </StackPanel></ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

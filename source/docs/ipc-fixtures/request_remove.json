@@ -1,0 +1,9 @@
+{
+  "delete_files": true,
+  "id": 10,
+  "ids": [
+    1,
+    2
+  ],
+  "type": "remove"
+}

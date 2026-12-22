@@ -1,0 +1,182 @@
+<Window x:Class="Velocity.App.GrabberWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T Common_SiteGrabber}" Width="960" Height="720" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="12">
+        <!-- Project bar -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Label Content="{local:T Grabber_Project}" Target="{Binding ElementName=ProjectBox}" VerticalAlignment="Center" Padding="0,0,8,0" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{local:T Grabber_New}" MinWidth="70" Margin="8,0,0,0" Click="OnNew" />
+                <Button x:Name="SaveButton" Content="{local:T Grabber_Save}" MinWidth="70" Margin="8,0,0,0" Click="OnSave" />
+                <Button x:Name="DeleteButton" Content="{local:T Common_Delete}" MinWidth="70" Margin="8,0,0,0" Click="OnDelete" />
+                <Button Content="{local:T Grabber_Import}" MinWidth="70" Margin="8,0,0,0" Click="OnImport" />
+                <Button x:Name="ExportButton" Content="{local:T Grabber_Export}" MinWidth="70" Margin="8,0,0,0" Click="OnExport" />
+            </StackPanel>
+            <ComboBox x:Name="ProjectBox" AutomationProperties.Name="{local:T Grabber_Project2}" SelectionChanged="OnProjectChanged" />
+        </DockPanel>
+
+        <TabControl DockPanel.Dock="Top" x:Name="Tabs" Height="310">
+            <TabItem Header="{local:T Grabber_Start}">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Content="{local:T Grabber_StartAddress}" Target="{Binding ElementName=UrlBox}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Grid.ColumnSpan="2" x:Name="UrlBox" Margin="0,3" AutomationProperties.Name="{local:T Grabber_StartAddress2}" />
+                    <Label Grid.Row="1" Content="{local:T Common_Name}" Target="{Binding ElementName=NameBox}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Margin="0,3" AutomationProperties.Name="{local:T Grabber_ProjectName}"
+                             ToolTip="{local:T Grabber_LeaveEmptyToUseTheSite}" />
+                    <Label Grid.Row="2" Content="{local:T Grabber_WhatToCollect}" Target="{Binding ElementName=TemplateBox}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TemplateBox" Margin="0,3" Width="320" HorizontalAlignment="Left"
+                              AutomationProperties.Name="{local:T Grabber_WhatToCollect2}" SelectionChanged="OnTemplateChanged" />
+                    <Label Grid.Row="3" Content="{local:T Common_SaveTo}" Target="{Binding ElementName=FolderBox}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="FolderBox" Margin="0,3" AutomationProperties.Name="{local:T Common_DestinationFolder}"
+                             ToolTip="{local:T Grabber_LeaveEmptyForDownloadsGrabberProject}" />
+                    <Button Grid.Row="3" Grid.Column="2" Content="{local:T Common_Browse}" Margin="6,3,0,3" Click="OnBrowse" />
+                    <Label Grid.Row="4" Content="{local:T Common_Queue}" Target="{Binding ElementName=QueueBox}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="4" Grid.Column="1" x:Name="QueueBox" Margin="0,3" Width="220" HorizontalAlignment="Left"
+                              DisplayMemberPath="DisplayName" AutomationProperties.Name="{local:T Common_Queue2}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.75"
+                               Text="{local:T Grabber_OnlyExploreSitesYouAreAllowed}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{local:T Grabber_Filters}">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Content="{local:T Grabber_FileTypes}" Target="{Binding ElementName=TypesBox}" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" x:Name="TypesBox" Margin="0,3" AutomationProperties.Name="{local:T Grabber_FileTypes2}"
+                             ToolTip="{local:T Grabber_ExtensionsSeparatedBySpacesOrCommas}" />
+                    <Label Grid.Row="1" Content="{local:T Grabber_AddressesMustContain}" Target="{Binding ElementName=IncludeBox}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="IncludeBox" Margin="0,3" Height="48" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             AutomationProperties.Name="{local:T Grabber_IncludePatterns}"
+                             ToolTip="{local:T Grabber_OnePerLineAndAreWildcards}" />
+                    <Label Grid.Row="2" Content="{local:T Grabber_SkipAddressesWith}" Target="{Binding ElementName=ExcludeBox}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExcludeBox" Margin="0,3" Height="48" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             AutomationProperties.Name="{local:T Grabber_ExcludePatterns}"
+                             ToolTip="{local:T Grabber_OnePerLineAppliesToPages}" />
+                    <Label Grid.Row="3" Content="{local:T Grabber_FileSizeKB}" Target="{Binding ElementName=MinSizeBox}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
+                        <TextBlock Text="{local:T Grabber_AtLeast}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox x:Name="MinSizeBox" Width="90" AutomationProperties.Name="{local:T Grabber_MinimumSizeInKB}" />
+                        <TextBlock Text="{local:T Grabber_AtMost}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                        <TextBox x:Name="MaxSizeBox" Width="90" AutomationProperties.Name="{local:T Grabber_MaximumSizeInKB}" />
+                        <TextBlock Text="{local:T Grabber_EmptyNoLimitCheckedWithOne}" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.7" />
+                    </StackPanel>
+                    <CheckBox Grid.Row="4" Grid.Column="1" x:Name="OtherSitesBox" Margin="0,6" Content="{local:T Grabber_AlsoCollectFilesStoredOnOther}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{local:T Grabber_Limits}">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Content="{local:T Grabber_LinkDepth}" Target="{Binding ElementName=DepthBox}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,3">
+                        <TextBox x:Name="DepthBox" Width="60" AutomationProperties.Name="{local:T Grabber_LinkDepth2}" />
+                        <TextBlock Text="{local:T Grabber_0StartPageOnly}" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.7" />
+                    </StackPanel>
+                    <Label Grid.Row="1" Content="{local:T Grabber_AtMost2}" Target="{Binding ElementName=PagesBox}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
+                        <TextBox x:Name="PagesBox" Width="80" AutomationProperties.Name="{local:T Grabber_MaximumPages}" />
+                        <TextBlock Text="{local:T Grabber_PagesAnd}" VerticalAlignment="Center" Margin="6,0" />
+                        <TextBox x:Name="FilesBox" Width="80" AutomationProperties.Name="{local:T Grabber_MaximumFiles}" />
+                        <TextBlock Text="{local:T Grabber_Files}" VerticalAlignment="Center" Margin="6,0" />
+                    </StackPanel>
+                    <Label Grid.Row="2" Content="{local:T Grabber_PauseBetweenRequests}" Target="{Binding ElementName=DelayBox}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
+                        <TextBox x:Name="DelayBox" Width="80" AutomationProperties.Name="{local:T Grabber_PauseBetweenRequestsInMilliseconds}" />
+                        <TextBlock Text="{local:T Grabber_MsRobotsTxtCrawlDelayIs}" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.7" />
+                    </StackPanel>
+                    <Label Grid.Row="3" Content="{local:T Grabber_ExplorePagesOn}" Target="{Binding ElementName=ScopeBox}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="3" Grid.Column="1" x:Name="ScopeBox" Margin="0,3" Width="320" HorizontalAlignment="Left"
+                              AutomationProperties.Name="{local:T Grabber_ExplorePagesOn2}" SelectionChanged="OnScopeChanged" />
+                    <Label Grid.Row="4" Content="{local:T Grabber_Domains}" Target="{Binding ElementName=DomainsBox}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="4" Grid.Column="1" x:Name="DomainsBox" Margin="0,3" AutomationProperties.Name="{local:T Grabber_Domains2}"
+                             ToolTip="{local:T Grabber_ExtraDomainsToExploreSeparatedBy}" />
+                    <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,6">
+                        <CheckBox x:Name="RobotsBox" Content="{local:T Grabber_ObeyTheSiteSRobotsTxt}" Checked="OnRobotsChanged" Unchecked="OnRobotsChanged" />
+                        <TextBlock x:Name="RobotsWarning" Margin="20,4,0,0" TextWrapping="Wrap" Foreground="#9D5D00" Visibility="Collapsed"
+                                   Text="{local:T Grabber_OnlyTurnThisOffForSites}" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{local:T Grabber_Saving}">
+                <StackPanel Margin="10">
+                    <CheckBox x:Name="StructureBox" Margin="0,4" Content="{local:T Grabber_KeepTheSiteSFolderStructure}" />
+                    <CheckBox x:Name="PagesBoxSave" Margin="0,4" Content="{local:T Grabber_SaveTheExploredPagesTooCopy}" />
+                    <CheckBox x:Name="RewriteBox" Margin="0,4" Content="{local:T Grabber_ChangeLinksInSavedPagesTo}" />
+                    <CheckBox x:Name="OnlyNewBox" Margin="0,4" Content="{local:T Grabber_OnLaterRunsMarkFilesThat}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Label Content="{local:T Grabber_RunAgainEvery}" Target="{Binding ElementName=RerunBox}" Padding="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBox x:Name="RerunBox" Width="60" AutomationProperties.Name="{local:T Grabber_RunAgainEveryHours}" />
+                        <TextBlock Text="{local:T Grabber_HoursAndDownloadWhatIsNew}" VerticalAlignment="Center" Margin="6,0,0,0" Opacity="0.75" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- Run bar -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,10,0,6">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="ExploreButton" Content="{local:T Grabber_ExploreSite}" MinWidth="110" Click="OnExplore" Margin="0,0,8,0" IsDefault="True" />
+                <Button x:Name="ExploreAllButton" Content="{local:T Grabber_ExploreAndDownloadAll}" MinWidth="170" Click="OnExploreAll" Margin="0,0,8,0" />
+                <Button x:Name="StopButton" Content="{local:T Common_Stop}" MinWidth="80" Click="OnStop" Margin="0,0,12,0" IsEnabled="False" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+
+        <!-- Results -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button Content="{local:T Grabber_SelectAll}" MinWidth="90" Click="OnSelectAll" Margin="0,0,8,0" />
+                <Button Content="{local:T Grabber_SelectNone}" MinWidth="90" Click="OnSelectNone" Margin="0,0,8,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button x:Name="DownloadButton" Content="{local:T Grabber_DownloadSelected}" MinWidth="150" Click="OnDownload" Margin="0,0,8,0" IsEnabled="False" />
+                <Button Content="{local:T Common_Close}" IsCancel="True" MinWidth="90" Click="OnClose" />
+            </StackPanel>
+            <TextBlock x:Name="SelectionText" VerticalAlignment="Center" Margin="8,0" Opacity="0.8" />
+        </DockPanel>
+        <DataGrid x:Name="ResultsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Extended"
+                  AutomationProperties.Name="{local:T Grabber_FilesFound}" KeyDown="OnGridKeyDown">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="" Width="34" SortMemberPath="Selected">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"
+                                      AutomationProperties.Name="{Binding File}" Click="OnCheckClick" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="{local:T Grabber_File}" Binding="{Binding File}" Width="2*" IsReadOnly="True" />
+                <DataGridTextColumn Header="{local:T Common_Type}" Binding="{Binding Type}" Width="70" IsReadOnly="True" />
+                <DataGridTextColumn Header="{local:T Common_Size}" Binding="{Binding SizeText}" Width="80" IsReadOnly="True" SortMemberPath="SizeValue" />
+                <DataGridTextColumn Header="{local:T Common_Status}" Binding="{Binding StatusText}" Width="90" IsReadOnly="True" />
+                <DataGridTextColumn Header="{local:T Common_Address}" Binding="{Binding Url}" Width="3*" IsReadOnly="True" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

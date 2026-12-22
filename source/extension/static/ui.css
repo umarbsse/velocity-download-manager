@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --muted: #6b7280;
+  --border: color-mix(in srgb, currentColor 18%, transparent);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+body { margin: 0; }
+h1 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+h1 img { width: 20px; height: 20px; }
+button {
+  font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: inherit; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button:disabled { opacity: .5; cursor: default; }
+.muted { color: var(--muted); }
+.error { color: #c42b1c; }
+.row { display: flex; gap: 8px; align-items: center; }
+code { font-family: Consolas, monospace; font-size: 12px; }

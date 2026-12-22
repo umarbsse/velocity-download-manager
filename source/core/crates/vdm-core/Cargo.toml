@@ -1,0 +1,70 @@
+[package]
+name = "vdm-core"
+description = "Velocity Download Manager background service (vdmcore.exe)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "vdmcore"
+path = "src/main.rs"
+
+# Stand-in for external programs (virus scanner, update installer) in the
+# end-to-end tests. Not shipped.
+[[bin]]
+name = "vdm-testhelper"
+path = "src/bin/vdm-testhelper.rs"
+test = false
+
+[dependencies]
+vdm-engine = { path = "../vdm-engine" }
+vdm-store = { path = "../vdm-store" }
+vdm-proto = { path = "../vdm-proto" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
+getrandom.workspace = true
+url.workspace = true
+lol_html.workspace = true
+psl.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+vdm-update = { path = "../vdm-update" }
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Threading",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Credentials",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_System_SystemInformation",
+    "Win32_System_Power",
+    "Win32_Media_Audio",
+    "Win32_NetworkManagement_Rras",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_Debug",
+] }
+
+[build-dependencies]
+embed-resource.workspace = true
+
+[dev-dependencies]
+vdm-fuzzkit = { path = "../../../tools/fuzzkit" }
+vdm-testserver = { path = "../../../tools/testserver" }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "rt-multi-thread"] }

@@ -1,0 +1,19 @@
+{
+  "name": "velocity-browser-extension",
+  "version": "0.6.3",
+  "private": true,
+  "description": "Velocity Download Manager browser integration",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}

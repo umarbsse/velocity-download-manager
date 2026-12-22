@@ -1,0 +1,35 @@
+{
+  "id": 13,
+  "project": {
+    "delay_ms": 500,
+    "dest_dir": "",
+    "domains": [],
+    "exclude": [
+      "re:thumb_\\d+"
+    ],
+    "file_types": [
+      "jpg",
+      "png"
+    ],
+    "files_from_other_sites": true,
+    "id": 0,
+    "include": [],
+    "max_depth": 2,
+    "max_files": 1000,
+    "max_pages": 200,
+    "max_size": null,
+    "min_size": 10000,
+    "name": "Gallery",
+    "only_new": true,
+    "preserve_structure": true,
+    "queue_id": "main",
+    "rerun_hours": 0,
+    "respect_robots": true,
+    "rewrite_links": false,
+    "save_pages": false,
+    "scope": "site",
+    "start_url": "https://site.example.test/",
+    "template": "images"
+  },
+  "type": "grabber_save"
+}

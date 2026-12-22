@@ -1,0 +1,30 @@
+{
+  "id": 12,
+  "ok": true,
+  "result": {
+    "files": [
+      {
+        "content_type": "image/jpeg",
+        "download_id": 77,
+        "kind": "file",
+        "local_path": "site.example.test/img/a.jpg",
+        "referer": "https://site.example.test/",
+        "size": 123456,
+        "status": "unchanged",
+        "url": "https://site.example.test/img/a.jpg"
+      }
+    ],
+    "run": {
+      "current": null,
+      "errors": 0,
+      "files": 1,
+      "finished_at": 1796966900,
+      "message": "robots.txt asked not to visit 2 addresses",
+      "pages": 3,
+      "project_id": 4,
+      "started_at": 1796966866,
+      "state": "ready"
+    }
+  },
+  "type": "response"
+}

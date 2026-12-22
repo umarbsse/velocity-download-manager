@@ -1,0 +1,19 @@
+{
+  "event": "update",
+  "status": {
+    "checked_at": 1796966000,
+    "current_version": "0.1.0",
+    "downloaded": 0,
+    "error": null,
+    "key_configured": true,
+    "latest": {
+      "notes": "Faster downloads.",
+      "notes_url": "https://example.test/notes",
+      "published_at": 1796900000,
+      "size": 98765432,
+      "version": "0.2.0"
+    },
+    "state": "available"
+  },
+  "type": "event"
+}

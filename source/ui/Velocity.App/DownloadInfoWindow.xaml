@@ -1,0 +1,59 @@
+<Window x:Class="Velocity.App.DownloadInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T Info_Title}" Width="577" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.AutomationId="DownloadInfoWindow">
+    <Grid Margin="0,5,0,9">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="95" />
+            <ColumnDefinition Width="366" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.Resources>
+            <Style x:Key="L" TargetType="Label">
+                <Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,0,8,0" /><Setter Property="Padding" Value="0" />
+            </Style>
+        </Grid.Resources>
+        <Label Style="{StaticResource L}" Content="{local:T Info_Url}" Target="{Binding ElementName=UrlBox}" />
+        <TextBox Grid.Column="1" x:Name="UrlBox" IsReadOnly="True" AutomationProperties.Name="{local:T AddUrl_DownloadAddress}" />
+
+        <Label Grid.Row="1" Style="{StaticResource L}" Content="{local:T Main_Category}" Target="{Binding ElementName=CategoryBox}" />
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+            <ComboBox x:Name="CategoryBox" Width="175" SelectionChanged="OnCategoryChanged" AutomationProperties.Name="{local:T Main_Category}" />
+            <Button Content="+" Width="21" Padding="0" Margin="6,0,0,0" Click="OnNewCategory" AutomationProperties.Name="{local:T Options_NewCategory}" ToolTip="{local:T Options_NewCategory}" />
+        </StackPanel>
+
+        <Label Grid.Row="2" Style="{StaticResource L}" Content="{local:T Info_SaveAs}" Target="{Binding ElementName=PathBox}" />
+        <DockPanel Grid.Row="2" Grid.Column="1">
+            <Button DockPanel.Dock="Right" Content="…" Width="23" Padding="0" Margin="8,0,0,0" Click="OnBrowse" AutomationProperties.Name="{local:T Common_Browse2}" />
+            <ComboBox x:Name="PathBox" IsEditable="True" AutomationProperties.Name="{local:T Info_SaveAs}" />
+        </DockPanel>
+
+        <GroupBox Grid.Row="3" Grid.Column="1" Margin="0,5,0,0" Padding="4,2,4,5">
+            <GroupBox.Header><CheckBox x:Name="RememberBox" /></GroupBox.Header>
+            <TextBox x:Name="RememberPath" IsEnabled="False" AutomationProperties.Name="{local:T Common_DestinationFolder}" />
+        </GroupBox>
+
+        <Label Grid.Row="4" Style="{StaticResource L}" Margin="0,8,8,0" Content="{local:T Main_ColDescription}" Target="{Binding ElementName=DescriptionBox}" />
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="DescriptionBox" Margin="0,8,0,0" AutomationProperties.Name="{local:T Main_ColDescription}" />
+
+        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ErrorText" Foreground="#C42B1C" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+
+        <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Margin="0,9,0,0">
+            <Button Content="{local:T Info_Later}" MinWidth="109" Click="OnLater" />
+            <Button x:Name="StartButton" Content="{local:T Common_StartDownload}" IsDefault="True" MinWidth="109" Margin="19,0,0,0" Click="OnStart" />
+            <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="109" Margin="19,0,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Grid.RowSpan="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Image x:Name="TypeIcon" Width="32" Height="32" />
+            <TextBlock x:Name="SizeText" Margin="0,12,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="100" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </Grid>
+</Window>

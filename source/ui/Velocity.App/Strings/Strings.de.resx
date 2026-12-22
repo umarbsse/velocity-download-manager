@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Machine-assisted translation; needs review by a native speaker. -->
+  <data name="AddUrl_AddDownload" xml:space="preserve"><value>Download hinzufügen</value></data>
+  <data name="AddUrl_AddressOnePerLineForSeveral" xml:space="preserve"><value>_Adresse (eine pro Zeile für mehrere Downloads)</value></data>
+  <data name="AddUrl_DownloadAddress" xml:space="preserve"><value>Download-Adresse</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>Speichern _in</value></data>
+  <data name="Common_DestinationFolder" xml:space="preserve"><value>Zielordner</value></data>
+  <data name="AddUrl_LeaveEmptyToChooseAFolder" xml:space="preserve"><value>Leer lassen, um den Ordner automatisch nach Dateityp (Kategorie) zu wählen.</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>_Durchsuchen…</value></data>
+  <data name="Common_FileName" xml:space="preserve"><value>Datei_name</value></data>
+  <data name="Common_FileName2" xml:space="preserve"><value>Dateiname</value></data>
+  <data name="AddUrl_LeaveEmptyToUseTheName" xml:space="preserve"><value>Leer lassen, um den Namen vom Server zu verwenden.</value></data>
+  <data name="Common_Connections" xml:space="preserve"><value>_Verbindungen</value></data>
+  <data name="Common_Connections2" xml:space="preserve"><value>Verbindungen</value></data>
+  <data name="AddUrl_ParallelConnectionsForThisFile" xml:space="preserve"><value>parallele Verbindungen für diese Datei</value></data>
+  <data name="Common_Queue" xml:space="preserve"><value>_Warteschlange</value></data>
+  <data name="Common_Queue2" xml:space="preserve"><value>Warteschlange</value></data>
+  <data name="AddUrl_Checksum" xml:space="preserve"><value>_Prüfsumme</value></data>
+  <data name="AddUrl_ExpectedChecksum" xml:space="preserve"><value>Erwartete Prüfsumme</value></data>
+  <data name="AddUrl_OptionalSha256Sha1OrMd5Or" xml:space="preserve"><value>Optional. sha256:…, sha1:… oder md5:… (oder nur der Hexwert). Die Datei wird geprüft, bevor sie als abgeschlossen gilt.</value></data>
+  <data name="AddUrl_Advanced" xml:space="preserve"><value>Er_weitert</value></data>
+  <data name="AddUrl_Referrer" xml:space="preserve"><value>_Referrer</value></data>
+  <data name="AddUrl_Referrer2" xml:space="preserve"><value>Referrer</value></data>
+  <data name="AddUrl_UserName" xml:space="preserve"><value>_Benutzername</value></data>
+  <data name="Common_UserName" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="AddUrl_Password" xml:space="preserve"><value>Pass_wort</value></data>
+  <data name="Common_Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="AddUrl_KeptInMemoryForThisSession" xml:space="preserve"><value>Wird nur für diese Sitzung im Speicher gehalten.</value></data>
+  <data name="Common_StartDownload" xml:space="preserve"><value>Download _starten</value></data>
+  <data name="Common_AddPaused" xml:space="preserve"><value>_Angehalten hinzufügen</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Common_SiteGrabber" xml:space="preserve"><value>Site-Grabber</value></data>
+  <data name="Grabber_Project" xml:space="preserve"><value>_Projekt</value></data>
+  <data name="Grabber_New" xml:space="preserve"><value>_Neu</value></data>
+  <data name="Grabber_Save" xml:space="preserve"><value>Spei_chern</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>_Löschen</value></data>
+  <data name="Grabber_Import" xml:space="preserve"><value>_Importieren…</value></data>
+  <data name="Grabber_Export" xml:space="preserve"><value>E_xportieren…</value></data>
+  <data name="Grabber_Project2" xml:space="preserve"><value>Projekt</value></data>
+  <data name="Grabber_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Grabber_StartAddress" xml:space="preserve"><value>Start_adresse</value></data>
+  <data name="Grabber_StartAddress2" xml:space="preserve"><value>Startadresse</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>_Name</value></data>
+  <data name="Grabber_ProjectName" xml:space="preserve"><value>Projektname</value></data>
+  <data name="Grabber_LeaveEmptyToUseTheSite" xml:space="preserve"><value>Leer lassen, um den Namen der Website zu verwenden.</value></data>
+  <data name="Grabber_WhatToCollect" xml:space="preserve"><value>_Was gesammelt wird</value></data>
+  <data name="Grabber_WhatToCollect2" xml:space="preserve"><value>Was gesammelt wird</value></data>
+  <data name="Grabber_LeaveEmptyForDownloadsGrabberProject" xml:space="preserve"><value>Leer lassen für Downloads\Grabber\Projektname.</value></data>
+  <data name="Grabber_OnlyExploreSitesYouAreAllowed" xml:space="preserve"><value>Erkunden Sie nur Websites, die Sie kopieren dürfen. Unter Optionen → Anmeldungen gespeicherte Anmeldungen werden für passende Websites verwendet. Seiten werden als HTML gelesen; Skripte werden nicht ausgeführt.</value></data>
+  <data name="Grabber_Filters" xml:space="preserve"><value>Filter</value></data>
+  <data name="Grabber_FileTypes" xml:space="preserve"><value>Datei_typen</value></data>
+  <data name="Grabber_FileTypes2" xml:space="preserve"><value>Dateitypen</value></data>
+  <data name="Grabber_ExtensionsSeparatedBySpacesOrCommas" xml:space="preserve"><value>Endungen durch Leerzeichen oder Kommas getrennt, zum Beispiel: jpg png gif. Leer = jede Datei.</value></data>
+  <data name="Grabber_AddressesMustContain" xml:space="preserve"><value>Adressen müssen _enthalten</value></data>
+  <data name="Grabber_IncludePatterns" xml:space="preserve"><value>Einschlussmuster</value></data>
+  <data name="Grabber_OnePerLineAndAreWildcards" xml:space="preserve"><value>Eins pro Zeile. * und ? sind Platzhalter; beginnen Sie eine Zeile mit re: für einen regulären Ausdruck. Leer = alle.</value></data>
+  <data name="Grabber_SkipAddressesWith" xml:space="preserve"><value>Adressen _überspringen mit</value></data>
+  <data name="Grabber_ExcludePatterns" xml:space="preserve"><value>Ausschlussmuster</value></data>
+  <data name="Grabber_OnePerLineAppliesToPages" xml:space="preserve"><value>Eins pro Zeile; gilt für Seiten und Dateien. * und ? sind Platzhalter; re: für einen regulären Ausdruck.</value></data>
+  <data name="Grabber_FileSizeKB" xml:space="preserve"><value>Datei_größe (KB)</value></data>
+  <data name="Grabber_AtLeast" xml:space="preserve"><value>mindestens</value></data>
+  <data name="Grabber_MinimumSizeInKB" xml:space="preserve"><value>Mindestgröße in KB</value></data>
+  <data name="Grabber_AtMost" xml:space="preserve"><value>höchstens</value></data>
+  <data name="Grabber_MaximumSizeInKB" xml:space="preserve"><value>Höchstgröße in KB</value></data>
+  <data name="Grabber_EmptyNoLimitCheckedWithOne" xml:space="preserve"><value>leer = keine Grenze; mit einer Anfrage pro Datei geprüft</value></data>
+  <data name="Grabber_AlsoCollectFilesStoredOnOther" xml:space="preserve"><value>Auch Dateien von _anderen Websites (CDNs) sammeln; deren Seiten werden nie erkundet</value></data>
+  <data name="Grabber_Limits" xml:space="preserve"><value>Grenzen</value></data>
+  <data name="Grabber_LinkDepth" xml:space="preserve"><value>Link_tiefe</value></data>
+  <data name="Grabber_LinkDepth2" xml:space="preserve"><value>Linktiefe</value></data>
+  <data name="Grabber_0StartPageOnly" xml:space="preserve"><value>0 = nur die Startseite</value></data>
+  <data name="Grabber_AtMost2" xml:space="preserve"><value>Höchstens</value></data>
+  <data name="Grabber_MaximumPages" xml:space="preserve"><value>Maximale Seitenzahl</value></data>
+  <data name="Grabber_PagesAnd" xml:space="preserve"><value>Seiten und</value></data>
+  <data name="Grabber_MaximumFiles" xml:space="preserve"><value>Maximale Dateizahl</value></data>
+  <data name="Grabber_Files" xml:space="preserve"><value>Dateien</value></data>
+  <data name="Grabber_PauseBetweenRequests" xml:space="preserve"><value>Pa_use zwischen Anfragen</value></data>
+  <data name="Grabber_PauseBetweenRequestsInMilliseconds" xml:space="preserve"><value>Pause zwischen Anfragen in Millisekunden</value></data>
+  <data name="Grabber_MsRobotsTxtCrawlDelayIs" xml:space="preserve"><value>ms (Crawl-delay aus robots.txt gilt, wenn länger)</value></data>
+  <data name="Grabber_ExplorePagesOn" xml:space="preserve"><value>Seiten e_rkunden auf</value></data>
+  <data name="Grabber_ExplorePagesOn2" xml:space="preserve"><value>Seiten erkunden auf</value></data>
+  <data name="Grabber_Domains" xml:space="preserve"><value>Domai_ns</value></data>
+  <data name="Grabber_Domains2" xml:space="preserve"><value>Domains</value></data>
+  <data name="Grabber_ExtraDomainsToExploreSeparatedBy" xml:space="preserve"><value>Zusätzliche Domains, durch Leerzeichen oder Kommas getrennt (einschließlich Subdomains).</value></data>
+  <data name="Grabber_ObeyTheSiteSRobotsTxt" xml:space="preserve"><value>_robots.txt der Website beachten (empfohlen)</value></data>
+  <data name="Grabber_OnlyTurnThisOffForSites" xml:space="preserve"><value>Nur für Websites ausschalten, die Ihnen gehören oder die Sie kopieren dürfen.</value></data>
+  <data name="Grabber_Saving" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Grabber_KeepTheSiteSFolderStructure" xml:space="preserve"><value>_Ordnerstruktur der Website beibehalten (Websitename\Ordner\Datei)</value></data>
+  <data name="Grabber_SaveTheExploredPagesTooCopy" xml:space="preserve"><value>Die erkundeten _Seiten ebenfalls speichern (Kopie der Website)</value></data>
+  <data name="Grabber_ChangeLinksInSavedPagesTo" xml:space="preserve"><value>_Links in gespeicherten Seiten auf die lokalen Kopien ändern (offline lesen)</value></data>
+  <data name="Grabber_OnLaterRunsMarkFilesThat" xml:space="preserve"><value>Bei späteren Läufen auf dem Server _unveränderte Dateien markieren und überspringen</value></data>
+  <data name="Grabber_RunAgainEvery" xml:space="preserve"><value>_Erneut ausführen alle</value></data>
+  <data name="Grabber_RunAgainEveryHours" xml:space="preserve"><value>Erneut ausführen alle … Stunden</value></data>
+  <data name="Grabber_HoursAndDownloadWhatIsNew" xml:space="preserve"><value>Stunden und Neues herunterladen (0 = nie; Velocity muss laufen)</value></data>
+  <data name="Grabber_ExploreSite" xml:space="preserve"><value>Website _erkunden</value></data>
+  <data name="Grabber_ExploreAndDownloadAll" xml:space="preserve"><value>Erkunden und _alles herunterladen</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>S_toppen</value></data>
+  <data name="Grabber_SelectAll" xml:space="preserve"><value>_Alle auswählen</value></data>
+  <data name="Grabber_SelectNone" xml:space="preserve"><value>_Keine auswählen</value></data>
+  <data name="Grabber_DownloadSelected" xml:space="preserve"><value>_Ausgewählte herunterladen</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Grabber_FilesFound" xml:space="preserve"><value>Gefundene Dateien</value></data>
+  <data name="Grabber_File" xml:space="preserve"><value>Datei</value></data>
+  <data name="Common_Type" xml:space="preserve"><value>Typ</value></data>
+  <data name="Common_Size" xml:space="preserve"><value>Größe</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Common_Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Main_VelocityDownloadManager" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="Main_Tasks" xml:space="preserve"><value>_Aufgaben</value></data>
+  <data name="Main_Downloads" xml:space="preserve"><value>_Downloads</value></data>
+  <data name="Main_View" xml:space="preserve"><value>_Ansicht</value></data>
+  <data name="Main_Theme" xml:space="preserve"><value>_Design</value></data>
+  <data name="Main_System" xml:space="preserve"><value>_System</value></data>
+  <data name="Main_Light" xml:space="preserve"><value>_Hell</value></data>
+  <data name="Main_Dark" xml:space="preserve"><value>_Dunkel</value></data>
+  <data name="Main_Columns" xml:space="preserve"><value>_Spalten</value></data>
+  <data name="Main_Help" xml:space="preserve"><value>_Hilfe</value></data>
+  <data name="Main_AddURL" xml:space="preserve"><value>URL hinzufügen</value></data>
+  <data name="Main_AddADownloadCtrlN" xml:space="preserve"><value>Download hinzufügen (Strg+N)</value></data>
+  <data name="Common_Resume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="Main_ResumeSelectedCtrlR" xml:space="preserve"><value>Auswahl fortsetzen (Strg+R)</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="Main_PauseSelectedCtrlP" xml:space="preserve"><value>Auswahl anhalten (Strg+P)</value></data>
+  <data name="Main_ResumeAll" xml:space="preserve"><value>Alle fortsetzen</value></data>
+  <data name="Main_ResumeAllCtrlShiftR" xml:space="preserve"><value>Alle fortsetzen (Strg+Umschalt+R)</value></data>
+  <data name="Main_PauseAll" xml:space="preserve"><value>Alle anhalten</value></data>
+  <data name="Main_PauseAllCtrlShiftP" xml:space="preserve"><value>Alle anhalten (Strg+Umschalt+P)</value></data>
+  <data name="Main_StartQueue" xml:space="preserve"><value>Warteschlange starten</value></data>
+  <data name="Main_StartTheSelectedQueueMainIf" xml:space="preserve"><value>Die ausgewählte Warteschlange starten (Haupt, wenn keine ausgewählt ist)</value></data>
+  <data name="Main_StopQueue" xml:space="preserve"><value>Warteschlange stoppen</value></data>
+  <data name="Main_StopTheSelectedQueue" xml:space="preserve"><value>Die ausgewählte Warteschlange stoppen</value></data>
+  <data name="Common_Queues" xml:space="preserve"><value>Warteschlangen</value></data>
+  <data name="Main_QueuesAndSchedulerCtrlQ" xml:space="preserve"><value>Warteschlangen und Zeitplan (Strg+Q)</value></data>
+  <data name="Main_SiteGrabberCtrlG" xml:space="preserve"><value>Site-Grabber (Strg+G)</value></data>
+  <data name="Main_Grabber" xml:space="preserve"><value>Grabber</value></data>
+  <data name="Main_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Main_DeleteSelectedDel" xml:space="preserve"><value>Auswahl löschen (Entf)</value></data>
+  <data name="Common_Options" xml:space="preserve"><value>Optionen</value></data>
+  <data name="Main_OptionsCtrl" xml:space="preserve"><value>Optionen (Strg+,)</value></data>
+  <data name="Main_SearchDownloads" xml:space="preserve"><value>Downloads durchsuchen</value></data>
+  <data name="Main_SearchByFileNameOrAddress" xml:space="preserve"><value>Nach Dateiname oder Adresse suchen (Strg+F)</value></data>
+  <data name="Main_Connecting" xml:space="preserve"><value>Verbindung wird hergestellt…</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>Kategorien</value></data>
+  <data name="Main_Downloads2" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Main_MoveToQueue" xml:space="preserve"><value>In _Warteschlange verschieben</value></data>
+  <data name="Main_Progress" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Common_Downloaded" xml:space="preserve"><value>Heruntergeladen</value></data>
+  <data name="Main_AvgSpeed" xml:space="preserve"><value>Ø Geschwindigkeit</value></data>
+  <data name="Common_TimeLeft" xml:space="preserve"><value>Restzeit</value></data>
+  <data name="Main_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Main_Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="Media_DownloadVideoOrAudioStream" xml:space="preserve"><value>Video- oder Audiostream herunterladen</value></data>
+  <data name="Media_StreamAddressHLSM3u8OrDASH" xml:space="preserve"><value>Stream-_Adresse (HLS .m3u8 oder DASH .mpd)</value></data>
+  <data name="Media_StreamAddress" xml:space="preserve"><value>Stream-Adresse</value></data>
+  <data name="Media_CheckStream" xml:space="preserve"><value>Stream _prüfen</value></data>
+  <data name="Media_OnlyStreamsYouAreAllowedTo" xml:space="preserve"><value>Nur Streams, die Sie herunterladen dürfen. DRM-geschützte und Live-Streams werden nicht unterstützt.</value></data>
+  <data name="Media_Format" xml:space="preserve"><value>_Format</value></data>
+  <data name="Media_Format2" xml:space="preserve"><value>Format</value></data>
+  <data name="Media_Quality" xml:space="preserve"><value>_Qualität</value></data>
+  <data name="Media_VideoQuality" xml:space="preserve"><value>Videoqualität</value></data>
+  <data name="Media_Audio" xml:space="preserve"><value>Au_dio</value></data>
+  <data name="Media_AudioTrack" xml:space="preserve"><value>Audiospur</value></data>
+  <data name="Media_Subtitles" xml:space="preserve"><value>_Untertitel</value></data>
+  <data name="Media_Subtitles2" xml:space="preserve"><value>Untertitel</value></data>
+  <data name="Media_LeaveEmptyToUseTheVideo" xml:space="preserve"><value>Leer lassen, um den Kategorieordner Video oder Musik zu verwenden.</value></data>
+  <data name="Media_WithoutExtensionTheFormatDecidesIt" xml:space="preserve"><value>Ohne Endung; das Format bestimmt sie.</value></data>
+  <data name="Media_SegmentsDownloadedAtTheSameTime" xml:space="preserve"><value>gleichzeitig heruntergeladene Segmente</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Options_General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Options_DownloadsAtTheSameTime" xml:space="preserve"><value>Gleichzeitige _Downloads</value></data>
+  <data name="Options_DownloadsAtTheSameTime2" xml:space="preserve"><value>Gleichzeitige Downloads</value></data>
+  <data name="Options_DefaultConnectionsPerDownload2" xml:space="preserve"><value>Standardverbindungen pro Download</value></data>
+  <data name="Options_Theme" xml:space="preserve"><value>_Design</value></data>
+  <data name="Options_Theme2" xml:space="preserve"><value>Design</value></data>
+  <data name="Options_System" xml:space="preserve"><value>System</value></data>
+  <data name="Options_Light" xml:space="preserve"><value>Hell</value></data>
+  <data name="Options_Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Options_ShowANotificationWhenADownload" xml:space="preserve"><value>_Benachrichtigen, wenn ein Download abgeschlossen ist</value></data>
+  <data name="Options_MarkDownloadedFilesAsComingFrom" xml:space="preserve"><value>Heruntergeladene Dateien als aus dem _Internet stammend markieren (empfohlen)</value></data>
+  <data name="Options_AddsWindowsMarkOfTheWeb" xml:space="preserve"><value>Fügt das Windows-„Mark of the Web“ hinzu, damit SmartScreen und Office heruntergeladene Dateien mit Vorsicht behandeln.</value></data>
+  <data name="Options_OfferToDownloadLinksICopy" xml:space="preserve"><value>Herunterladen von _Links anbieten, die ich kopiere (Zwischenablage überwachen)</value></data>
+  <data name="Options_WhenYouCopyALinkTo" xml:space="preserve"><value>Wenn Sie einen Link auf einen Dateityp aus der Liste im Register „Browser“ kopieren, fragt Velocity, ob er heruntergeladen werden soll.</value></data>
+  <data name="Options_KeepTheComputerAwakeWhileDownloading" xml:space="preserve"><value>Computer beim Herunterladen _wach halten</value></data>
+  <data name="Options_StartVelocityWhenISignIn" xml:space="preserve"><value>Velocity beim _Anmelden bei Windows starten</value></data>
+  <data name="Options_RunsTheBackgroundServiceAtSign" xml:space="preserve"><value>Startet den Hintergrunddienst bei der Anmeldung, damit geplante und unterbrochene Downloads weiterlaufen.</value></data>
+  <data name="Options_SaveTo" xml:space="preserve"><value>Speichern in</value></data>
+  <data name="Common_Browse2" xml:space="preserve"><value>Durchsuchen…</value></data>
+  <data name="Options_TemporaryFolder2" xml:space="preserve"><value>Temporärer Ordner</value></data>
+  <data name="Options_WhereUnfinishedDownloadsAreStoredEmpty" xml:space="preserve"><value>Speicherort unfertiger Downloads. Leer = neben der fertigen Datei (am schnellsten: kein Kopieren am Ende).</value></data>
+  <data name="Options_AddCategory" xml:space="preserve"><value>Kategorie _hinzufügen</value></data>
+  <data name="Options_RemoveCategory" xml:space="preserve"><value>Kategorie _entfernen</value></data>
+  <data name="Options_CatchDownloadsStartedInTheBrowser" xml:space="preserve"><value>Im Browser gestartete _Downloads übernehmen</value></data>
+  <data name="Options_AskBeforeStartingACaughtDownload" xml:space="preserve"><value>Vor dem _Starten eines übernommenen Downloads fragen</value></data>
+  <data name="Options_SendTheBrowserSCookiesFor" xml:space="preserve"><value>Die Cookies des Browsers für die Website des Downloads senden (nötig für Dateien hinter einer Anmeldung; Cookies werden nur an diese Website gesendet)</value></data>
+  <data name="Options_FileTypesToCatch" xml:space="preserve"><value>Zu übernehmende Dateitypen</value></data>
+  <data name="Options_ExcludedSites" xml:space="preserve"><value>Ausgeschlossene Websites</value></data>
+  <data name="Options_SkipFilesSmallerThanKB" xml:space="preserve"><value>Dateien überspringen, die kleiner sind als (_KB)</value></data>
+  <data name="Options_MinimumFileSizeInKB" xml:space="preserve"><value>Mindestdateigröße in KB</value></data>
+  <data name="Options_Connection" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="Options_ConnectionTimeoutSeconds" xml:space="preserve"><value>Verbindungs-_Zeitlimit (Sekunden)</value></data>
+  <data name="Options_ConnectionTimeoutInSeconds" xml:space="preserve"><value>Verbindungszeitlimit in Sekunden</value></data>
+  <data name="Options_RetriesAfterErrors" xml:space="preserve"><value>_Wiederholungen nach Fehlern</value></data>
+  <data name="Options_RetriesAfterErrors2" xml:space="preserve"><value>Wiederholungen nach Fehlern</value></data>
+  <data name="Options_TotalSpeedLimitKBS0" xml:space="preserve"><value>Gesamtes _Geschwindigkeitslimit (KB/s, 0 = unbegrenzt)</value></data>
+  <data name="Options_TotalSpeedLimitInKBPer" xml:space="preserve"><value>Gesamtes Geschwindigkeitslimit in KB pro Sekunde</value></data>
+  <data name="Options_ConnectionsPerServer0Unlimited" xml:space="preserve"><value>Verbindungen pro _Server (0 = unbegrenzt)</value></data>
+  <data name="Options_ConnectionsPerServer" xml:space="preserve"><value>Verbindungen pro Server</value></data>
+  <data name="Options_DownloadQuota" xml:space="preserve"><value>Download-Kontingent</value></data>
+  <data name="Options_DownloadAtMost" xml:space="preserve"><value>Höchstens herunterladen</value></data>
+  <data name="Options_QuotaInMegabytes" xml:space="preserve"><value>Kontingent in Megabyte</value></data>
+  <data name="Options_MBEvery" xml:space="preserve"><value>MB alle</value></data>
+  <data name="Options_QuotaPeriodInHours" xml:space="preserve"><value>Kontingentzeitraum in Stunden</value></data>
+  <data name="Options_Proxy" xml:space="preserve"><value>Proxy</value></data>
+  <data name="Options_NoProxy" xml:space="preserve"><value>_Kein Proxy</value></data>
+  <data name="Options_UseWindowsProxySettingsRecommended" xml:space="preserve"><value>_Windows-Proxyeinstellungen verwenden (empfohlen)</value></data>
+  <data name="Options_ManualProxy" xml:space="preserve"><value>_Manueller Proxy</value></data>
+  <data name="Options_ProxyAddress" xml:space="preserve"><value>Proxyadresse</value></data>
+  <data name="Options_ForExampleHttpProxy8080Socks5h" xml:space="preserve"><value>Zum Beispiel http://proxy:8080, socks5h://proxy:1080 (socks5h löst Namen über den Proxy auf)</value></data>
+  <data name="Options_ProxyUserName" xml:space="preserve"><value>Proxy-Benutzername</value></data>
+  <data name="Options_ProxyPassword" xml:space="preserve"><value>Proxy-Passwort</value></data>
+  <data name="Options_SavedInWindowsCredentialManagerLeave" xml:space="preserve"><value>In der Windows-Anmeldeinformationsverwaltung gespeichert. Leer lassen, um das gespeicherte Passwort zu behalten.</value></data>
+  <data name="Options_BypassFor" xml:space="preserve"><value>Umgehen für</value></data>
+  <data name="Options_HostsThatBypassTheProxy" xml:space="preserve"><value>Hosts, die den Proxy umgehen</value></data>
+  <data name="Options_SeparatedBySemicolonsEGLocal" xml:space="preserve"><value>Durch Semikolons getrennt, z. B. &lt;local&gt;; *.corp.example; 10.*</value></data>
+  <data name="Options_Logins" xml:space="preserve"><value>Anmeldungen</value></data>
+  <data name="Options_SavedLoginsAreUsedForDownloads" xml:space="preserve"><value>Gespeicherte Anmeldungen werden für Downloads von diesen Websites (und ihren Subdomains) verwendet. Passwörter liegen in der Windows-Anmeldeinformationsverwaltung, nie in Velocitys Dateien.</value></data>
+  <data name="Options_SavedLogins" xml:space="preserve"><value>Gespeicherte Anmeldungen</value></data>
+  <data name="Options_SiteEGExampleCom" xml:space="preserve"><value>Website (z. B. example.com)</value></data>
+  <data name="Options_Media" xml:space="preserve"><value>_Medien</value></data>
+  <data name="Options_VelocityDownloadsHLSAndDASHStreams" xml:space="preserve"><value>Velocity lädt HLS- und DASH-Streams herunter, die Sie herunterladen dürfen. DRM-geschützte und Live-Streams werden nicht unterstützt. FFmpeg (ein separates kostenloses Programm) wird verwendet, um Video und Audio zusammenzuführen und Formate umzuwandeln; für einen einzelnen Stream im eigenen Format ist es nicht nötig.</value></data>
+  <data name="Options_FFmpegProgramFfmpegExe" xml:space="preserve"><value>_FFmpeg-Programm (ffmpeg.exe)</value></data>
+  <data name="Options_FFmpegPath" xml:space="preserve"><value>FFmpeg-Pfad</value></data>
+  <data name="Options_LeaveEmptyToUseFfmpegExe" xml:space="preserve"><value>Leer lassen, um ffmpeg.exe neben Velocity oder im PATH zu verwenden.</value></data>
+  <data name="Options_Browse" xml:space="preserve"><value>Du_rchsuchen…</value></data>
+  <data name="Options_DefaultVideoFormat" xml:space="preserve"><value>Standard-Video_format</value></data>
+  <data name="Options_DefaultVideoFormat2" xml:space="preserve"><value>Standard-Videoformat</value></data>
+  <data name="Options_MP4" xml:space="preserve"><value>MP4</value></data>
+  <data name="Options_MKV" xml:space="preserve"><value>MKV</value></data>
+  <data name="Options_WebM" xml:space="preserve"><value>WebM</value></data>
+  <data name="Options_MPEGTS" xml:space="preserve"><value>MPEG-TS</value></data>
+  <data name="Options_ShowDownloadPanelOnPagesWith" xml:space="preserve"><value>Download-Leiste auf Seiten mit Video anzeigen</value></data>
+  <data name="Options_ShowADownloadVideoPanelOn" xml:space="preserve"><value>Auf Webseiten, die einen Stream abspielen, eine Leiste „Video herunterladen“ _anzeigen (Browser-Erweiterung)</value></data>
+  <data name="Options_Security" xml:space="preserve"><value>_Sicherheit</value></data>
+  <data name="Options_ScanFinishedDownloadsForViruses" xml:space="preserve"><value>Fertige Downloads auf Viren prüfen</value></data>
+  <data name="Options_ScanFinishedDownloadsWithAVirus" xml:space="preserve"><value>Fertige Downloads mit einem _Virenscanner prüfen</value></data>
+  <data name="Options_ScannerProgramEmptyMicrosoftDefender" xml:space="preserve"><value>Scanner-_Programm (leer = Microsoft Defender)</value></data>
+  <data name="Options_ScannerProgram" xml:space="preserve"><value>Scannerprogramm</value></data>
+  <data name="Options_Browse2" xml:space="preserve"><value>Durch_suchen…</value></data>
+  <data name="Options_ScannerArgumentsFileTheDownloadedFile" xml:space="preserve"><value>Scanner-_Argumente ({file} = die heruntergeladene Datei)</value></data>
+  <data name="Options_ScannerArguments" xml:space="preserve"><value>Scannerargumente</value></data>
+  <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>Der Scanner läuft nach jedem abgeschlossenen Download. Meldet er ein Problem (jeder Exitcode außer 0), zeigt der Download eine Warnung und Windows eine Benachrichtigung. Argumente werden durch Leerzeichen getrennt; setzen Sie ein Argument mit Leerzeichen in doppelte Anführungszeichen.</value></data>
+  <data name="Options_Updates" xml:space="preserve"><value>_Updates</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity kontaktiert keinen Update-Server, solange Sie hier keine Adresse eingeben. Ein Update wird nur installiert, wenn es mit dem in dieses Programm eingebauten Schlüssel des Herausgebers signiert ist und das heruntergeladene Installationsprogramm der signierten Größe und SHA-256 entspricht.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>Update-_Adresse</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Update-Adresse</value></data>
+  <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>https://-Adresse der signierten Update-Informationen, die mit jeder Version veröffentlicht werden.</value></data>
+  <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>Einmal pro Woche nach Updates suchen</value></data>
+  <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>Automatisch einmal pro _Woche nach Updates suchen</value></data>
+  <data name="Options_CheckNow" xml:space="preserve"><value>_Jetzt prüfen</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>Update _herunterladen</value></data>
+  <data name="Options_InstallUpdate" xml:space="preserve"><value>Update _installieren</value></data>
+  <data name="Options_ReleaseNotes" xml:space="preserve"><value>Versionshinweise</value></data>
+  <data name="Progress_OverallProgress" xml:space="preserve"><value>Gesamtfortschritt</value></data>
+  <data name="Progress_FileSize" xml:space="preserve"><value>Dateigröße</value></data>
+  <data name="Progress_PartsOfTheFile" xml:space="preserve"><value>Teile der Datei</value></data>
+  <data name="Progress_SpeedLimitInKBPerSecond" xml:space="preserve"><value>Geschwindigkeitslimit in KB pro Sekunde</value></data>
+  <data name="Progress_Apply" xml:space="preserve"><value>Über_nehmen</value></data>
+  <data name="Progress_Details" xml:space="preserve"><value>_Details</value></data>
+  <data name="Progress_DownloadDetails" xml:space="preserve"><value>Download-Details</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>Ö_ffnen</value></data>
+  <data name="Progress_OpenFolder" xml:space="preserve"><value>_Ordner öffnen</value></data>
+  <data name="Progress_Pause" xml:space="preserve"><value>_Anhalten</value></data>
+  <data name="Queues_NewQueue" xml:space="preserve"><value>_Neue Warteschlange</value></data>
+  <data name="Queues_QueueName" xml:space="preserve"><value>Name der Warteschlange</value></data>
+  <data name="Queues_DownloadsAtTheSameTime" xml:space="preserve"><value>_Gleichzeitige Downloads</value></data>
+  <data name="Queues_DownloadsAtTheSameTimeIn" xml:space="preserve"><value>Gleichzeitige Downloads in dieser Warteschlange</value></data>
+  <data name="Queues_0NoLimitBesidesTheGlobal" xml:space="preserve"><value>0 = keine Grenze außer der globalen</value></data>
+  <data name="Queues_StartNow" xml:space="preserve"><value>_Jetzt starten</value></data>
+  <data name="Queues_Schedule" xml:space="preserve"><value>Zeitplan</value></data>
+  <data name="Queues_StartTime" xml:space="preserve"><value>Startzeit</value></data>
+  <data name="Queues_StopTime" xml:space="preserve"><value>Stoppzeit</value></data>
+  <data name="Queues_OneTimeDate" xml:space="preserve"><value>Einmaliges Datum</value></data>
+  <data name="Queues_ActionWhenFinished" xml:space="preserve"><value>Aktion nach Abschluss</value></data>
+  <data name="Queues_ProgramToRun" xml:space="preserve"><value>Auszuführendes Programm</value></data>
+  <data name="Queues_ArgumentsOnePerLine" xml:space="preserve"><value>Argumente (eins pro Zeile)</value></data>
+  <data name="Queues_ProgramArgumentsOnePerLine" xml:space="preserve"><value>Programmargumente, eins pro Zeile</value></data>
+  <data name="Queues_CheckFinishedFilesForChangesEvery" xml:space="preserve"><value>Fertige Dateien auf Änderungen prüfen alle</value></data>
+  <data name="Queues_SynchronizationIntervalInMinutes" xml:space="preserve"><value>Synchronisierungsintervall in Minuten</value></data>
+  <data name="Cmd_AddUrl" xml:space="preserve"><value>URL _hinzufügen…</value></data>
+  <data name="Cmd_AddMedia" xml:space="preserve"><value>_Video- oder Audiostream hinzufügen…</value></data>
+  <data name="Cmd_Grabber" xml:space="preserve"><value>Site-_Grabber…</value></data>
+  <data name="Cmd_Resume" xml:space="preserve"><value>_Fortsetzen</value></data>
+  <data name="Cmd_Pause" xml:space="preserve"><value>_Anhalten</value></data>
+  <data name="Cmd_ResumeAll" xml:space="preserve"><value>Alle f_ortsetzen</value></data>
+  <data name="Cmd_PauseAll" xml:space="preserve"><value>Alle an_halten</value></data>
+  <data name="Cmd_Delete" xml:space="preserve"><value>_Löschen</value></data>
+  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Mit _Datei löschen</value></data>
+  <data name="Cmd_Restart" xml:space="preserve"><value>_Neu starten</value></data>
+  <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Download-_Adresse aktualisieren…</value></data>
+  <data name="Cmd_OpenFile" xml:space="preserve"><value>Ö_ffnen</value></data>
+  <data name="Cmd_OpenFolder" xml:space="preserve"><value>_Ordner öffnen</value></data>
+  <data name="Cmd_CopyUrl" xml:space="preserve"><value>Adresse _kopieren</value></data>
+  <data name="Cmd_Properties" xml:space="preserve"><value>_Fortschritt und Details…</value></data>
+  <data name="Cmd_Options" xml:space="preserve"><value>_Optionen…</value></data>
+  <data name="Cmd_Find" xml:space="preserve"><value>_Suchen</value></data>
+  <data name="Cmd_CloseWindow" xml:space="preserve"><value>Fenster _schließen</value></data>
+  <data name="Cmd_ExitAll" xml:space="preserve"><value>Velocity _beenden (Downloads stoppen)</value></data>
+  <data name="Cmd_CheckUpdates" xml:space="preserve"><value>Nach _Updates suchen…</value></data>
+  <data name="Cmd_About" xml:space="preserve"><value>_Info</value></data>
+  <data name="Cmd_StartQueue" xml:space="preserve"><value>Warteschlange _starten</value></data>
+  <data name="Cmd_StopQueue" xml:space="preserve"><value>Warteschlange s_toppen</value></data>
+  <data name="Cmd_ManageQueues" xml:space="preserve"><value>_Warteschlangen und Zeitplan…</value></data>
+  <data name="Cmd_MoveUp" xml:space="preserve"><value>Nach _oben</value></data>
+  <data name="Cmd_MoveDown" xml:space="preserve"><value>Nach _unten</value></data>
+  <data name="Fmt_DaysHours" xml:space="preserve"><value>{0} T. {1} Std.</value></data>
+  <data name="Fmt_HoursMinutes" xml:space="preserve"><value>{0} Std. {1:00} Min.</value></data>
+  <data name="Fmt_MinutesSeconds" xml:space="preserve"><value>{0} Min. {1:00} s</value></data>
+  <data name="Fmt_Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Fmt_PerSecond" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="Status_Queued" xml:space="preserve"><value>Wartet</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>Lädt herunter</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="Status_Complete" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Status_ErrorWith" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Main_GeneralCategory" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Main_MainQueue" xml:space="preserve"><value>Haupt</value></data>
+  <data name="Progress_SegmentsSummary" xml:space="preserve"><value>{0} % in {1} Teilen heruntergeladen, {2} aktive Verbindungen</value></data>
+  <data name="Progress_SizeUnknown" xml:space="preserve"><value>Größe unbekannt</value></data>
+  <data name="Progress_SpeedGraphName" xml:space="preserve"><value>Geschwindigkeitsdiagramm, aktuell {0}, Spitze {1}</value></data>
+  <data name="Progress_Peak" xml:space="preserve"><value>Spitze {0}</value></data>
+  <data name="App_CannotConnect" xml:space="preserve"><value>Keine Verbindung zum Velocity-Dienst.
+
+{0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="AddUrl_FromBrowserOne" xml:space="preserve"><value>Download aus dem Browser</value></data>
+  <data name="AddUrl_FromBrowserMany" xml:space="preserve"><value>{0} Downloads aus dem Browser</value></data>
+  <data name="AddUrl_FromPage" xml:space="preserve"><value>Von: {0}</value></data>
+  <data name="AddUrl_QueueHint" xml:space="preserve"><value>startet, wenn diese Warteschlange läuft („Warteschlange starten“ oder ihr Zeitplan)</value></data>
+  <data name="AddUrl_OneAddress" xml:space="preserve"><value>1 Adresse</value></data>
+  <data name="AddUrl_ManyAddresses" xml:space="preserve"><value>{0} Adressen: jede wird ein eigener Download</value></data>
+  <data name="AddUrl_StartMany" xml:space="preserve"><value>{0} Downloads _starten</value></data>
+  <data name="AddUrl_StartOne" xml:space="preserve"><value>Download _starten</value></data>
+  <data name="AddUrl_PickFolder" xml:space="preserve"><value>Downloads speichern in</value></data>
+  <data name="AddUrl_NeedAddress" xml:space="preserve"><value>Geben Sie mindestens eine http-, https- oder ftp-Adresse ein.</value></data>
+  <data name="AddUrl_FolderNotFull" xml:space="preserve"><value>Der Ordner muss ein vollständiger Pfad sein, z. B. C:\Downloads.</value></data>
+  <data name="AddUrl_DuplicateQuestion" xml:space="preserve"><value>Diese Adresse ist bereits in der Download-Liste:
+{0}
+
+Erneut herunterladen? Die neue Datei erhält einen nummerierten Namen, z. B. „datei (2).zip“.</value></data>
+  <data name="AddUrl_DuplicateTitle" xml:space="preserve"><value>Bereits in der Liste</value></data>
+  <data name="Progress_FinalAddress" xml:space="preserve"><value>Endgültige Adresse: {0}</value></data>
+  <data name="Progress_ContentType" xml:space="preserve"><value>Inhaltstyp: {0}</value></data>
+  <data name="Progress_ETag" xml:space="preserve"><value>ETag: {0}</value></data>
+  <data name="Progress_LastModified" xml:space="preserve"><value>Zuletzt geändert: {0}</value></data>
+  <data name="Progress_Checksum" xml:space="preserve"><value>Erwartete Prüfsumme: {0}</value></data>
+  <data name="Progress_Parts" xml:space="preserve"><value>Teile: {0}</value></data>
+  <data name="Progress_ResumeYes" xml:space="preserve"><value>Unterstützt</value></data>
+  <data name="Progress_ResumeNo" xml:space="preserve"><value>Vom Server nicht unterstützt</value></data>
+  <data name="Progress_LimitInvalid" xml:space="preserve"><value>Geben Sie das Limit als ganze Zahl in KB/s ein.</value></data>
+  <data name="Main_ConnectionLost" xml:space="preserve"><value>Die Verbindung zum Velocity-Dienst wurde getrennt. Downloads sind gespeichert; öffnen Sie Velocity erneut, um fortzufahren.</value></data>
+  <data name="Main_StatusCounts" xml:space="preserve"><value>{0} Downloads · {1} aktiv</value></data>
+  <data name="Main_StatusQueued" xml:space="preserve"><value> · {0} wartend</value></data>
+  <data name="Main_StatusQuota" xml:space="preserve"><value> · Download-Kontingent erreicht</value></data>
+  <data name="Main_TotalSpeed" xml:space="preserve"><value>Gesamt {0}</value></data>
+  <data name="Main_AllDownloads" xml:space="preserve"><value>Alle Downloads</value></data>
+  <data name="Main_QueuesNode" xml:space="preserve"><value>Warteschlangen</value></data>
+  <data name="Main_Unfinished" xml:space="preserve"><value>Unfertig</value></data>
+  <data name="Main_Finished" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Main_NDownloads" xml:space="preserve"><value>{0} Downloads</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} aus der Liste entfernen und die heruntergeladenen Dateien in den Papierkorb verschieben?</value></data>
+  <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>{0} aus der Liste entfernen? Heruntergeladene Dateien bleiben erhalten; unfertige Teildateien werden gelöscht.</value></data>
+  <data name="Main_DeleteTitle" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Main_RestartQuestion" xml:space="preserve"><value>„{0}“ erneut von vorn herunterladen?</value></data>
+  <data name="Main_RestartTitle" xml:space="preserve"><value>Neu starten</value></data>
+  <data name="Main_RefreshTitle" xml:space="preserve"><value>Download-Adresse aktualisieren</value></data>
+  <data name="Main_RefreshPrompt" xml:space="preserve"><value>Geben Sie die neue Adresse dieser Datei ein (zum Beispiel einen frisch von der Website kopierten Link). Velocity prüft vor dem Fortsetzen, dass sie auf dieselbe Datei zeigt.</value></data>
+  <data name="Main_FileGone" xml:space="preserve"><value>Die Datei existiert nicht mehr:
+{0}</value></data>
+  <data name="Main_FolderMissing" xml:space="preserve"><value>Der Ordner existiert noch nicht:
+{0}</value></data>
+  <data name="Main_ExitWithActive" xml:space="preserve"><value>Velocity vollständig beenden? {0} aktive oder wartende Downloads werden angehalten und beim nächsten Start von Velocity fortgesetzt.</value></data>
+  <data name="Main_ExitQuestion" xml:space="preserve"><value>Velocity vollständig beenden (einschließlich des Infobereichssymbols)?</value></data>
+  <data name="Main_ExitTitle" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Main_AboutText" xml:space="preserve"><value>Velocity Download Manager
+
+App-Version {0}
+Dienstversion {1}
+
+Quelloffener Download-Manager. Keine Werbung, keine Telemetrie.</value></data>
+  <data name="Main_AboutTitle" xml:space="preserve"><value>Über Velocity</value></data>
+  <data name="Media_DefaultAudio" xml:space="preserve"><value>Standard (enthalten oder beste)</value></data>
+  <data name="Media_NeedAddress" xml:space="preserve"><value>Geben Sie eine http- oder https-Adresse eines .m3u8- oder .mpd-Streams ein.</value></data>
+  <data name="Media_Reading" xml:space="preserve"><value>Stream wird gelesen…</value></data>
+  <data name="Media_Drm" xml:space="preserve"><value>Dieser Stream ist durch DRM geschützt. Velocity lädt keine geschützten Inhalte herunter.</value></data>
+  <data name="Media_Live" xml:space="preserve"><value>Dies ist ein Live-Stream. Nur Streams mit einem Ende (Video on Demand) können heruntergeladen werden.</value></data>
+  <data name="Media_Summary" xml:space="preserve"><value>{0}-Stream{1}: {2}, {3}, {4}.</value></data>
+  <data name="Media_QualitiesOne" xml:space="preserve"><value>1 Videoqualität</value></data>
+  <data name="Media_QualitiesMany" xml:space="preserve"><value>{0} Videoqualitäten</value></data>
+  <data name="Media_AudioTracksOne" xml:space="preserve"><value>1 Audiospur</value></data>
+  <data name="Media_AudioTracksMany" xml:space="preserve"><value>{0} Audiospuren</value></data>
+  <data name="Media_SubtitleTracksOne" xml:space="preserve"><value>1 Untertitelspur</value></data>
+  <data name="Media_SubtitleTracksMany" xml:space="preserve"><value>{0} Untertitelspuren</value></data>
+  <data name="Media_NoFfmpegNeeded" xml:space="preserve"><value>kein FFmpeg nötig</value></data>
+  <data name="Media_NeedsFfmpeg" xml:space="preserve"><value>benötigt FFmpeg (Optionen → Medien), außer der Stream liegt bereits in diesem Format vor</value></data>
+  <data name="Media_FolderNotFull" xml:space="preserve"><value>Der Ordner muss ein vollständiger Pfad sein, z. B. C:\Videos.</value></data>
+  <data name="Queues_ActExit" xml:space="preserve"><value>Velocity beenden</value></data>
+  <data name="Queues_ActHangup" xml:space="preserve"><value>DFÜ-/VPN-Verbindung trennen</value></data>
+  <data name="Queues_ActSleep" xml:space="preserve"><value>Computer in den Energiesparmodus versetzen</value></data>
+  <data name="Queues_ActHibernate" xml:space="preserve"><value>Computer in den Ruhezustand versetzen</value></data>
+  <data name="Queues_ActShutdown" xml:space="preserve"><value>Computer herunterfahren</value></data>
+  <data name="Queues_NotSaved" xml:space="preserve"><value>Noch nicht gespeichert</value></data>
+  <data name="Queues_Running" xml:space="preserve"><value>Läuft · {0} aktiv, {1} wartend</value></data>
+  <data name="Queues_Stopped" xml:space="preserve"><value>Gestoppt · {0} wartend</value></data>
+  <data name="Queues_ErrParallel" xml:space="preserve"><value>Gleichzeitige Downloads müssen 0–32 sein.</value></data>
+  <data name="Queues_ErrTime" xml:space="preserve"><value>Zeiten müssen wie 07:30 aussehen (24-Stunden-Format).</value></data>
+  <data name="Queues_ErrSync" xml:space="preserve"><value>Das Synchronisierungsintervall muss 0–10080 Minuten betragen.</value></data>
+  <data name="Queues_ErrProgram" xml:space="preserve"><value>Wählen Sie ein vorhandenes Programm zum Ausführen.</value></data>
+  <data name="Queues_ProgramFilter" xml:space="preserve"><value>Programme|*.exe;*.bat;*.cmd|Alle Dateien|*.*</value></data>
+  <data name="Queues_NewName" xml:space="preserve"><value>Warteschlange {0}</value></data>
+  <data name="Queues_DeleteQuestion" xml:space="preserve"><value>Warteschlange „{0}“ löschen? Ihre Downloads werden in die Hauptwarteschlange verschoben.</value></data>
+  <data name="Common_SaveToDialog" xml:space="preserve"><value>Speichern in</value></data>
+  <data name="Grabber_StUnchanged" xml:space="preserve"><value>Unverändert</value></data>
+  <data name="Grabber_StChanged" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Grabber_StAdded" xml:space="preserve"><value>Hinzugefügt</value></data>
+  <data name="Grabber_StNew" xml:space="preserve"><value>Neu</value></data>
+  <data name="Grabber_KindPage" xml:space="preserve"><value>Seite</value></data>
+  <data name="Grabber_TplImages" xml:space="preserve"><value>Bilder</value></data>
+  <data name="Grabber_TplAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="Grabber_TplVideo" xml:space="preserve"><value>Videodateien</value></data>
+  <data name="Grabber_TplDocuments" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Grabber_TplSite" xml:space="preserve"><value>Ganze Website (Seiten und alles, was sie verwenden)</value></data>
+  <data name="Grabber_TplCustom" xml:space="preserve"><value>Benutzerdefiniert (Dateitypen wählen)</value></data>
+  <data name="Grabber_ScopeSite" xml:space="preserve"><value>Dieselbe Website (einschließlich Subdomains)</value></data>
+  <data name="Grabber_ScopeHost" xml:space="preserve"><value>Nur derselbe Hostname</value></data>
+  <data name="Grabber_ScopeList" xml:space="preserve"><value>Derselbe Host und diese Domains</value></data>
+  <data name="Grabber_ErrWhole" xml:space="preserve"><value>{0} muss eine ganze Zahl sein.</value></data>
+  <data name="Grabber_ErrKb" xml:space="preserve"><value>{0} muss eine Anzahl Kilobyte sein oder leer bleiben.</value></data>
+  <data name="Grabber_FieldMinSize" xml:space="preserve"><value>Die Mindestgröße</value></data>
+  <data name="Grabber_FieldMaxSize" xml:space="preserve"><value>Die Höchstgröße</value></data>
+  <data name="Grabber_FieldDepth" xml:space="preserve"><value>Die Linktiefe</value></data>
+  <data name="Grabber_FieldPages" xml:space="preserve"><value>Die Seitengrenze</value></data>
+  <data name="Grabber_FieldFiles" xml:space="preserve"><value>Die Dateigrenze</value></data>
+  <data name="Grabber_FieldDelay" xml:space="preserve"><value>Die Pause zwischen Anfragen</value></data>
+  <data name="Grabber_FieldRerun" xml:space="preserve"><value>Das Wiederholungsintervall</value></data>
+  <data name="Grabber_Saved" xml:space="preserve"><value>Projekt gespeichert.</value></data>
+  <data name="Grabber_DeleteQuestion" xml:space="preserve"><value>Projekt „{0}“ löschen? Bereits heruntergeladene Dateien bleiben, wo sie sind.</value></data>
+  <data name="Grabber_ExportTitle" xml:space="preserve"><value>Grabber-Projekt exportieren</value></data>
+  <data name="Grabber_FileFilter" xml:space="preserve"><value>Grabber-Projekt (*.vdmgrab.json)|*.vdmgrab.json</value></data>
+  <data name="Grabber_ImportTitle" xml:space="preserve"><value>Grabber-Projekt importieren</value></data>
+  <data name="Grabber_FileFilterAll" xml:space="preserve"><value>Grabber-Projekt (*.vdmgrab.json)|*.vdmgrab.json|Alle Dateien|*.*</value></data>
+  <data name="Grabber_ImportFailed" xml:space="preserve"><value>Diese Datei konnte nicht als Grabber-Projekt gelesen werden: {0}</value></data>
+  <data name="Grabber_Imported" xml:space="preserve"><value>Importiert. Prüfen Sie die Einstellungen, dann Speichern oder Erkunden.</value></data>
+  <data name="Grabber_FileCountOne" xml:space="preserve"><value>1 Datei</value></data>
+  <data name="Grabber_FileCountMany" xml:space="preserve"><value>{0} Dateien</value></data>
+  <data name="Grabber_PagesOne" xml:space="preserve"><value>1 Seite</value></data>
+  <data name="Grabber_PagesMany" xml:space="preserve"><value>{0} Seiten</value></data>
+  <data name="Grabber_AddressesOne" xml:space="preserve"><value>1 Adresse</value></data>
+  <data name="Grabber_AddressesMany" xml:space="preserve"><value>{0} Adressen</value></data>
+  <data name="Grabber_Counts" xml:space="preserve"><value>{0} gefunden auf {1}</value></data>
+  <data name="Grabber_CountsErrors" xml:space="preserve"><value>, {0} nicht lesbar</value></data>
+  <data name="Grabber_RunExploring" xml:space="preserve"><value>Wird erkundet… {0}</value></data>
+  <data name="Grabber_RunReady" xml:space="preserve"><value>Fertig: {0}{1}. Wählen Sie Dateien und klicken Sie auf „Ausgewählte herunterladen“.</value></data>
+  <data name="Grabber_RunDownloading" xml:space="preserve"><value>Downloads hinzugefügt ({0}){1}.</value></data>
+  <data name="Grabber_RunStopped" xml:space="preserve"><value>Gestoppt: {0}{1}.</value></data>
+  <data name="Grabber_RunFailed" xml:space="preserve"><value>Fehlgeschlagen: {0}</value></data>
+  <data name="Grabber_RunNew" xml:space="preserve"><value>Geben Sie eine Startadresse ein, wählen Sie, was gesammelt wird, und klicken Sie dann auf „Website erkunden“.</value></data>
+  <data name="Grabber_RunIdle" xml:space="preserve"><value>Noch nicht erkundet.</value></data>
+  <data name="Grabber_Selected" xml:space="preserve"><value>{0} von {1} ausgewählt</value></data>
+  <data name="Grabber_SelectedBytes" xml:space="preserve"><value> ({0} bekannt)</value></data>
+  <data name="Grabber_AddedOne" xml:space="preserve"><value>1 Download hinzugefügt.</value></data>
+  <data name="Grabber_AddedMany" xml:space="preserve"><value>{0} Downloads hinzugefügt.</value></data>
+  <data name="Options_PwSaved" xml:space="preserve"><value>gespeichert</value></data>
+  <data name="Options_PwNotSet" xml:space="preserve"><value>nicht festgelegt</value></data>
+  <data name="Options_ProxyPwSaved" xml:space="preserve"><value>Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.</value></data>
+  <data name="Options_NmHostMissing" xml:space="preserve"><value>vdm-nmhost.exe wurde neben Velocity.exe nicht gefunden.</value></data>
+  <data name="Options_ExtHelp" xml:space="preserve"><value>1. Haken Sie Ihren Browser unter „Downloads aus folgenden Browsern übernehmen“ an und klicken Sie auf OK.
+2. Installieren Sie die Velocity-Erweiterung in Ihrem Browser:
+   • Chrome, Edge, Brave, Opera, Vivaldi: Öffnen Sie die Erweiterungsseite, aktivieren Sie den Entwicklermodus, wählen Sie „Entpackte Erweiterung laden“ und dann den Ordner „browser-extension\chromium“ im Installationsordner von Velocity.
+   • Firefox: Installieren Sie die signierte Add-on-Datei aus dem Installationsordner von Velocity.
+3. Klicken Sie in der Browser-Symbolleiste auf die Velocity-Schaltfläche: Sie sollte „Verbunden“ anzeigen.</value></data>
+  <data name="Options_ExtHelpTitle" xml:space="preserve"><value>Browser-Erweiterung installieren</value></data>
+  <data name="Options_NewCategory" xml:space="preserve"><value>Neue Kategorie</value></data>
+  <data name="Options_ErrDefaultDir" xml:space="preserve"><value>Der Standardordner muss ein vollständiger Pfad sein.</value></data>
+  <data name="Options_ErrTempDir" xml:space="preserve"><value>Der temporäre Ordner muss ein vollständiger Pfad oder leer sein.</value></data>
+  <data name="Options_ErrTimeout" xml:space="preserve"><value>Das Zeitlimit muss 5–300 Sekunden betragen.</value></data>
+  <data name="Options_ErrRetries" xml:space="preserve"><value>Wiederholungen müssen 0–1000 sein.</value></data>
+  <data name="Options_ErrCategory" xml:space="preserve"><value>Kategorie „{0}“ braucht einen Namen und einen vollständigen Ordnerpfad.</value></data>
+  <data name="Options_ErrFfmpeg" xml:space="preserve"><value>FFmpeg wurde unter dem angegebenen Pfad nicht gefunden.</value></data>
+  <data name="Options_ErrScanner" xml:space="preserve"><value>Der Virenscanner muss der vollständige Pfad eines vorhandenen Programms sein.</value></data>
+  <data name="Options_ErrNoDefender" xml:space="preserve"><value>Microsoft Defender wurde nicht gefunden. Wählen Sie ein Virenscanner-Programm oder schalten Sie die Prüfung aus.</value></data>
+  <data name="Options_ErrUpdateUrl" xml:space="preserve"><value>Die Update-Adresse muss mit https:// beginnen.</value></data>
+  <data name="Options_ErrQuota" xml:space="preserve"><value>Das Kontingent braucht eine positive Anzahl MB und Stunden.</value></data>
+  <data name="Options_ErrMinSize" xml:space="preserve"><value>Die Mindestgröße muss eine ganze Zahl in KB sein.</value></data>
+  <data name="Options_ErrSpeed" xml:space="preserve"><value>Das Geschwindigkeitslimit muss eine ganze Zahl in KB/s sein (0 = unbegrenzt).</value></data>
+  <data name="Options_ErrPerHost" xml:space="preserve"><value>Verbindungen pro Server müssen 0–64 sein.</value></data>
+  <data name="Options_ErrProxy" xml:space="preserve"><value>Geben Sie eine Proxyadresse wie http://proxy:8080 ein.</value></data>
+  <data name="Options_FfmpegAuto" xml:space="preserve"><value>Automatisch: ffmpeg.exe neben Velocity oder im PATH (falls vorhanden).</value></data>
+  <data name="Options_FfmpegFound" xml:space="preserve"><value>Gefunden.</value></data>
+  <data name="Options_FfmpegNotFound" xml:space="preserve"><value>Unter diesem Pfad nicht gefunden.</value></data>
+  <data name="Options_PickFfmpeg" xml:space="preserve"><value>ffmpeg.exe auswählen</value></data>
+  <data name="Options_FfmpegFilter" xml:space="preserve"><value>ffmpeg.exe|ffmpeg.exe|Programme (*.exe)|*.exe</value></data>
+  <data name="Options_DefenderMissing" xml:space="preserve"><value>Microsoft Defender wurde auf diesem Computer nicht gefunden. Wählen Sie ein Scannerprogramm.</value></data>
+  <data name="Options_DefenderUsed" xml:space="preserve"><value>Microsoft Defender wird verwendet ({0}).</value></data>
+  <data name="Options_ProgramMissing" xml:space="preserve"><value>Das Programm wurde nicht gefunden.</value></data>
+  <data name="Options_ExeFilter" xml:space="preserve"><value>Programme (*.exe)|*.exe</value></data>
+  <data name="Options_PickScanner" xml:space="preserve"><value>Virenscanner auswählen</value></data>
+  <data name="Updates_LastChecked" xml:space="preserve"><value> Zuletzt geprüft {0}.</value></data>
+  <data name="Updates_NoKey" xml:space="preserve"><value>Diese Velocity-Version ({0}) hat keinen Update-Schlüssel und kann daher keine Updates prüfen oder installieren. Neue Versionen erhalten Sie vom Herausgeber.</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>Suche nach Updates…</value></data>
+  <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} ist verfügbar ({1}). Sie haben {2}.</value></data>
+  <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} ist aktuell.</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Velocity {0} wird heruntergeladen…</value></data>
+  <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} ist heruntergeladen und geprüft. Installieren Sie es, um zu aktualisieren.</value></data>
+  <data name="Updates_Failed" xml:space="preserve"><value>Die Update-Prüfung ist fehlgeschlagen.</value></data>
+  <data name="Updates_Current" xml:space="preserve"><value>Sie haben Velocity {0}.</value></data>
+  <data name="Updates_More" xml:space="preserve"><value>Mehr: {0}</value></data>
+  <data name="Updates_NeedAddress" xml:space="preserve"><value>Geben Sie zuerst die Update-Adresse ein.</value></data>
+  <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity wird geschlossen und das Installationsprogramm gestartet. Laufende Downloads werden angehalten und nach dem Update fortgesetzt.
+
+Jetzt installieren?</value></data>
+  <data name="Updates_InstallTitle" xml:space="preserve"><value>Update installieren</value></data>
+  <data name="Options_Language" xml:space="preserve"><value>_Sprache</value></data>
+  <data name="Options_LanguageName" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Options_LanguageWindows" xml:space="preserve"><value>Wie Windows</value></data>
+  <data name="Options_LanguageRestart" xml:space="preserve"><value>Gilt beim nächsten Öffnen von Velocity.</value></data>
+  <data name="Main_QueueLabel" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Main_QueueRunning" xml:space="preserve"><value>läuft</value></data>
+  <data name="Main_QueueStopped" xml:space="preserve"><value>gestoppt</value></data>
+  <data name="Main_QueueDetails" xml:space="preserve"><value>{0}: {1}, {2} laden herunter, {3} warten</value></data>
+  <data name="Data_Synchronization" xml:space="preserve"><value>Synchronisierung</value></data>
+  <data name="Data_Compressed" xml:space="preserve"><value>Archive</value></data>
+  <data name="Data_Documents" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Data_Music" xml:space="preserve"><value>Musik</value></data>
+  <data name="Data_Programs" xml:space="preserve"><value>Programme</value></data>
+  <data name="Data_Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Data_Images" xml:space="preserve"><value>Bilder</value></data>
+  <data name="Queues_ShowCalendar" xml:space="preserve"><value>Kalender anzeigen</value></data>
+  <data name="Queues_SelectDate" xml:space="preserve"><value>Datum auswählen</value></data>
+  <data name="Options_YtdlpAbout" xml:space="preserve"><value>Videoseiten (YouTube und viele andere Websites) werden mit yt-dlp gelesen, einem kostenlosen Programm, das mit Velocity installiert wird; das Video lädt Velocity dann selbst herunter. DRM-geschützte Dienste werden nicht unterstützt. Laden Sie nur Videos herunter, die Sie herunterladen dürfen.</value></data>
+  <data name="Options_YtdlpUse" xml:space="preserve"><value>_Videos auf Webseiten mit yt-dlp finden</value></data>
+  <data name="Options_YtdlpProgram" xml:space="preserve"><value>yt-dlp-Progra_mm (leer = die mit Velocity installierte Kopie)</value></data>
+  <data name="Options_YtdlpPath" xml:space="preserve"><value>yt-dlp-Pfad</value></data>
+  <data name="Options_YtdlpUpdate" xml:space="preserve"><value>yt-dlp _aktualisieren</value></data>
+  <data name="Options_YtdlpState" xml:space="preserve"><value>yt-dlp {0} ist bereit. {1}</value></data>
+  <data name="Options_YtdlpMissing" xml:space="preserve"><value>yt-dlp wurde nicht gefunden: Videoseiten können nicht gelesen werden.</value></data>
+  <data name="Options_YtdlpJs" xml:space="preserve"><value>JavaScript-Laufzeit: {0}.</value></data>
+  <data name="Options_YtdlpNoJs" xml:space="preserve"><value>Keine JavaScript-Laufzeit gefunden: YouTube bietet eventuell weniger Qualitäten an. Node.js oder Deno zu installieren hilft.</value></data>
+  <data name="Options_YtdlpUpdating" xml:space="preserve"><value>yt-dlp wird aktualisiert…</value></data>
+  <data name="Options_YtdlpUpdateTip" xml:space="preserve"><value>Websites ändern sich oft: Wenn Videos einer Website nicht mehr funktionieren, aktualisieren Sie yt-dlp (verbindet sich mit GitHub).</value></data>
+  <data name="Media_ReadingPage" xml:space="preserve"><value>Videoseite wird gelesen…</value></data>
+  <data name="AddUrl_TooMany" xml:space="preserve"><value>Ein Muster kann für höchstens {0} Adressen stehen.</value></data>
+  <data name="AddUrl_PatternTip" xml:space="preserve"><value>Stapeldownload: [1-20], [001-120] oder [a-z] in einer Adresse fügt die ganze Reihe hinzu.</value></data>
+  <data name="Main_DropTarget" xml:space="preserve"><value>_Ablagefenster</value></data>
+  <data name="DropTarget_Name" xml:space="preserve"><value>Links hier ablegen, um sie mit Velocity herunterzuladen</value></data>
+  <data name="DropTarget_Open" xml:space="preserve"><value>Velocity ö_ffnen</value></data>
+  <data name="DropTarget_Hide" xml:space="preserve"><value>Ablagefenster _ausblenden</value></data>
+  <data name="Main_ImportList" xml:space="preserve"><value>Liste _importieren…</value></data>
+  <data name="Main_ExportList" xml:space="preserve"><value>Liste e_xportieren…</value></data>
+  <data name="Main_BackupSettings" xml:space="preserve"><value>Einstellungen _sichern…</value></data>
+  <data name="Main_RestoreSettings" xml:space="preserve"><value>Einstellungen _wiederherstellen…</value></data>
+  <data name="Main_ListFilter" xml:space="preserve"><value>Downloadlisten (*.txt;*.ef2)|*.txt;*.ef2|Alle Dateien (*.*)|*.*</value></data>
+  <data name="Main_ExportFilter" xml:space="preserve"><value>Textdatei, eine Adresse pro Zeile (*.txt)|*.txt|IDM-Export (*.ef2)|*.ef2</value></data>
+  <data name="Main_SettingsFilter" xml:space="preserve"><value>Velocity-Einstellungen (*.json)|*.json</value></data>
+  <data name="Main_ImportEmpty" xml:space="preserve"><value>In dieser Datei wurden keine Downloadadressen gefunden.</value></data>
+  <data name="Main_ImportTitle" xml:space="preserve"><value>{0} Downloads importieren</value></data>
+  <data name="Main_ExportDone" xml:space="preserve"><value>{0} Adressen wurden in {1} gespeichert.</value></data>
+  <data name="Main_RestoreQuestion" xml:space="preserve"><value>Alle aktuellen Einstellungen durch die dieser Sicherung ersetzen? Kennwörter sind nicht Teil einer Sicherung und bleiben unverändert.</value></data>
+  <data name="Main_RestoreDone" xml:space="preserve"><value>Einstellungen wiederhergestellt.</value></data>
+  <data name="Main_NotABackup" xml:space="preserve"><value>Diese Datei ist keine Velocity-Einstellungssicherung.</value></data>
+  <data name="Main_ColPage" xml:space="preserve"><value>Webseite</value></data>
+  <data name="Main_TextSize" xml:space="preserve"><value>_Textgröße</value></data>
+  <data name="Main_TextNormal" xml:space="preserve"><value>_Normal</value></data>
+  <data name="Main_TextLarge" xml:space="preserve"><value>_Groß</value></data>
+  <data name="Main_TextLarger" xml:space="preserve"><value>Seh_r groß</value></data>
+  <data name="Options_DoubleClick" xml:space="preserve"><value>_Doppelklick auf einen Download</value></data>
+  <data name="Options_DoubleClickOpen" xml:space="preserve"><value>Öffnet die Datei (fertig) oder ihr Fenster</value></data>
+  <data name="Options_DoubleClickProperties" xml:space="preserve"><value>Öffnet das Fenster des Downloads</value></data>
+  <data name="Options_DoubleClickFolder" xml:space="preserve"><value>Öffnet den Ordner</value></data>
+  <data name="Options_PanelMinKb" xml:space="preserve"><value>Mediendateien anbieten ab (_KB)</value></data>
+  <data name="Options_PanelAudio" xml:space="preserve"><value>„_Nur Audio“ im Bereich anbieten</value></data>
+  <data name="Options_ErrPanelMinKb" xml:space="preserve"><value>Die Mindestgröße für Mediendateien muss eine ganze Zahl in KB sein.</value></data>
+  <data name="Cmd_MoveRename" xml:space="preserve"><value>_Verschieben oder umbenennen…</value></data>
+  <data name="Main_MoveTitle" xml:space="preserve"><value>Verschieben oder umbenennen</value></data>
+  <data name="Main_MovePrompt" xml:space="preserve"><value>Neuer Ordner und Dateiname (vollständiger Pfad):</value></data>
+  <data name="Options_HistoryDays" xml:space="preserve"><value>Fertige Downloads aus der _Liste entfernen nach (Tage, 0 = nie)</value></data>
+  <data name="Options_HistoryHint" xml:space="preserve"><value>Nur der Listeneintrag wird entfernt; heruntergeladene Dateien werden nie gelöscht.</value></data>
+  <data name="Options_ErrHistoryDays" xml:space="preserve"><value>Die Anzahl der Tage muss eine ganze Zahl sein (0 = nie).</value></data>
+  <data name="Options_HistoryDaysName" xml:space="preserve"><value>Tage, bis fertige Downloads die Liste verlassen</value></data>
+  <data name="Options_PanelMinKbName" xml:space="preserve"><value>Kleinste angebotene Mediendatei in KB</value></data>
+  <data name="Main_Toolbar" xml:space="preserve"><value>Sym_bolleiste</value></data>
+  <data name="Main_ToolbarButtons" xml:space="preserve"><value>_Schaltflächen</value></data>
+  <data name="Main_ToolbarIconsText" xml:space="preserve"><value>Symbole _und Text</value></data>
+  <data name="Main_ToolbarIcons" xml:space="preserve"><value>Nur _Symbole</value></data>
+  <data name="Main_ToolbarText" xml:space="preserve"><value>Nur _Text</value></data>
+  <data name="Main_ToolbarLarge" xml:space="preserve"><value>_Große Schaltflächen</value></data>
+  <data name="Options_ConnType" xml:space="preserve"><value>_Verbindungstyp</value></data>
+  <data name="Options_ConnCustom" xml:space="preserve"><value>Benutzerdefiniert</value></data>
+  <data name="Options_ConnSlow" xml:space="preserve"><value>Langsam (Mobilfunk, Satellit; unter 10 Mbit/s)</value></data>
+  <data name="Options_ConnMedium" xml:space="preserve"><value>Mittel (DSL; 10–50 Mbit/s)</value></data>
+  <data name="Options_ConnHigh" xml:space="preserve"><value>Hoch (Kabel, Glasfaser; 50–500 Mbit/s)</value></data>
+  <data name="Options_ConnVeryHigh" xml:space="preserve"><value>Sehr hoch (Glasfaser; über 500 Mbit/s)</value></data>
+  <data name="Options_ConnTypeHint" xml:space="preserve"><value>Legt Verbindungen pro Download, pro Server und gleichzeitige Downloads fest.</value></data>
+  <data name="Main_Skin" xml:space="preserve"><value>_Skin</value></data>
+  <data name="Main_InstallSkin" xml:space="preserve"><value>Skin _installieren…</value></data>
+  <data name="Main_RemoveSkin" xml:space="preserve"><value>Diesen Skin _entfernen</value></data>
+  <data name="Main_SkinFilter" xml:space="preserve"><value>Velocity-Skins (*.vdmskin)|*.vdmskin|ZIP-Dateien (*.zip)|*.zip</value></data>
+  <data name="Main_SkinInvalid" xml:space="preserve"><value>Diese Datei ist kein verwendbarer Velocity-Skin: {0}</value></data>
+  <data name="Main_SkinBuiltIn" xml:space="preserve"><value>„{0}“ ist der Name eines eingebauten Skins; ändern Sie die ID des Skins.</value></data>
+  <data name="Main_SkinRemoveQuestion" xml:space="preserve"><value>Skin „{0}“ entfernen?</value></data>
+  <data name="Addr_Title" xml:space="preserve"><value>Neue Download-Adresse eingeben</value></data>
+  <data name="Addr_UseAuthorization" xml:space="preserve"><value>Anmeldung verwenden</value></data>
+  <data name="Cat_Exists" xml:space="preserve"><value>Es gibt schon eine Kategorie mit diesem Namen.</value></data>
+  <data name="Cat_Folder" xml:space="preserve"><value>Dateien dieser Kategorie in diesem Ordner speichern:</value></data>
+  <data name="Cat_Properties" xml:space="preserve"><value>Eigenschaften der Kategorie</value></data>
+  <data name="Cat_Sites" xml:space="preserve"><value>Dateien von diesen Websites automatisch einordnen:</value></data>
+  <data name="Cat_Types" xml:space="preserve"><value>Diese Dateitypen automatisch einordnen:</value></data>
+  <data name="Cmd_AddBatch" xml:space="preserve"><value>_Stapel-Download hinzufügen...</value></data>
+  <data name="Cmd_OpenWith" xml:space="preserve"><value>Öffnen _mit...</value></data>
+  <data name="Cmd_ShowDownload" xml:space="preserve"><value>Download-Fenster _anzeigen</value></data>
+  <data name="Done_DontShow" xml:space="preserve"><value>Dieses Fenster nicht mehr anzeigen</value></data>
+  <data name="Done_Downloaded" xml:space="preserve"><value>{0} heruntergeladen</value></data>
+  <data name="Done_Drag" xml:space="preserve"><value>Dieses Symbol ziehen, um die Datei in einen Ordner oder ein Programm zu kopieren</value></data>
+  <data name="Done_OpenWith" xml:space="preserve"><value>Öffnen mit...</value></data>
+  <data name="Done_SavedAs" xml:space="preserve"><value>Datei gespeichert als</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>Download abgeschlossen</value></data>
+  <data name="Fmt_Bytes" xml:space="preserve"><value>{0}  Bytes</value></data>
+  <data name="Info_AskingServer" xml:space="preserve"><value>Server wird abgefragt...</value></data>
+  <data name="Info_Later" xml:space="preserve"><value>_Später herunterladen</value></data>
+  <data name="Info_Remember" xml:space="preserve"><value>Diesen Pfad für die Kategorie „{0}“ merken</value></data>
+  <data name="Info_SaveAs" xml:space="preserve"><value>Speichern unter</value></data>
+  <data name="Info_Title" xml:space="preserve"><value>Informationen zur Download-Datei</value></data>
+  <data name="Info_Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Keys_Force" xml:space="preserve"><value>Taste, um das Herunterladen mit Velocity zu erzwingen (beim Klicken auf einen Link gedrückt halten):</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Keys_Prevent" xml:space="preserve"><value>Taste, um das Herunterladen mit Velocity zu verhindern (beim Klicken auf einen Link gedrückt halten):</value></data>
+  <data name="Keys_Title" xml:space="preserve"><value>Sondertasten verwenden</value></data>
+  <data name="Main_Arrange" xml:space="preserve"><value>Dateien _anordnen</value></data>
+  <data name="Main_ArrangeNewest" xml:space="preserve"><value>Nach Hinzufügen (neueste zuerst)</value></data>
+  <data name="Main_ColDescription" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="Main_ColLastTry" xml:space="preserve"><value>Letzter Versuch</value></data>
+  <data name="Main_ColQ" xml:space="preserve"><value>W</value></data>
+  <data name="Main_ColTransferRate" xml:space="preserve"><value>Übertragungsrate</value></data>
+  <data name="Main_DeleteCategoryQuestion" xml:space="preserve"><value>Kategorie „{0}“ löschen? Ihre Downloads und Dateien bleiben erhalten.</value></data>
+  <data name="Main_DeleteCompletedQuestion" xml:space="preserve"><value>Alle abgeschlossenen Downloads aus der Liste entfernen? Die heruntergeladenen Dateien bleiben erhalten.</value></data>
+  <data name="Main_EditCategory" xml:space="preserve"><value>_Eigenschaften...</value></data>
+  <data name="Main_File" xml:space="preserve"><value>_Datei</value></data>
+  <data name="Main_GrabberProjects" xml:space="preserve"><value>Grabber-Projekte</value></data>
+  <data name="Main_HideCategories" xml:space="preserve"><value>Kategorien ausblenden</value></data>
+  <data name="Main_ShowCategories" xml:space="preserve"><value>_Kategorien</value></data>
+  <data name="Main_ShowStatusBar" xml:space="preserve"><value>_Statusleiste</value></data>
+  <data name="Main_TellBody" xml:space="preserve"><value>Ich lade Dateien mit Velocity Download Manager herunter. Er ist schnell, setzt unterbrochene Downloads fort und arbeitet mit dem Browser zusammen.</value></data>
+  <data name="Menus_All" xml:space="preserve"><value>Alle Links herunterladen</value></data>
+  <data name="Menus_Link" xml:space="preserve"><value>Mit Velocity herunterladen (Links)</value></data>
+  <data name="Menus_Media" xml:space="preserve"><value>Bilder, Video und Audio herunterladen</value></data>
+  <data name="Menus_Selection" xml:space="preserve"><value>Ausgewählte Links herunterladen</value></data>
+  <data name="Menus_Text" xml:space="preserve"><value>Diese Einträge im Kontextmenü der Browser anzeigen:</value></data>
+  <data name="Menus_Title" xml:space="preserve"><value>Kontextmenü der Browser</value></data>
+  <data name="Opt_AddBrowser" xml:space="preserve"><value>Browser hinzufügen...</value></data>
+  <data name="Opt_AddressList" xml:space="preserve"><value>Von diesen Adressen nicht automatisch herunterladen (eine pro Zeile, z. B. example.com/files/):</value></data>
+  <data name="Opt_AllOther" xml:space="preserve"><value>Alle anderen Dateitypen</value></data>
+  <data name="Opt_AutoTypes" xml:space="preserve"><value>Folgende Dateitypen automatisch herunterladen:</value></data>
+  <data name="Opt_CaptureFrom" xml:space="preserve"><value>Downloads aus folgenden Browsern übernehmen:</value></data>
+  <data name="Opt_CategoryFolder" xml:space="preserve"><value>Standardordner für die Kategorie „{0}“</value></data>
+  <data name="Opt_CategoryTypes" xml:space="preserve"><value>Folgende Dateitypen automatisch in die Kategorie „{0}“ einordnen:</value></data>
+  <data name="Opt_CustomizeProgress" xml:space="preserve"><value>Fenster „Download-Fortschritt“ anpassen</value></data>
+  <data name="Opt_Default" xml:space="preserve"><value>Standard</value></data>
+  <data name="Opt_DefaultMax" xml:space="preserve"><value>Max. Verbindungen (Standard)</value></data>
+  <data name="Opt_DeleteItem" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Opt_DialConnection" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="Opt_DialNote" xml:space="preserve"><value>Warteschlangen, die nach Zeitplan starten, warten, bis diese Verbindung steht.</value></data>
+  <data name="Opt_DialupTab" xml:space="preserve"><value>DFÜ / VPN</value></data>
+  <data name="Opt_DupAdd" xml:space="preserve"><value>Duplikat mit nummeriertem Dateinamen hinzufügen</value></data>
+  <data name="Opt_DupAsk" xml:space="preserve"><value>Nachfragen, was geschehen soll</value></data>
+  <data name="Opt_Duplicate" xml:space="preserve"><value>Wenn ein bereits vorhandener Link hinzugefügt wird:</value></data>
+  <data name="Opt_Edit" xml:space="preserve"><value>Bearbeiten...</value></data>
+  <data name="Opt_EditList" xml:space="preserve"><value>Liste bearbeiten ...</value></data>
+  <data name="Opt_ErrDialEntry" xml:space="preserve"><value>Wählen Sie zuerst eine DFÜ- oder VPN-Verbindung.</value></data>
+  <data name="Opt_ErrLogin" xml:space="preserve"><value>Geben Sie die Adresse der Website ein.</value></data>
+  <data name="Opt_ErrRedial" xml:space="preserve"><value>Wahlversuche: 0–1000, Zeit dazwischen: 1–3600 Sekunden.</value></data>
+  <data name="Opt_Event" xml:space="preserve"><value>Ereignis</value></data>
+  <data name="Opt_Exceptions" xml:space="preserve"><value>Ausnahmen</value></data>
+  <data name="Opt_FileTypes" xml:space="preserve"><value>Dateitypen</value></data>
+  <data name="Opt_HeadConnection" xml:space="preserve"><value>Verbindungstyp</value></data>
+  <data name="Opt_HeadDialup" xml:space="preserve"><value>DFÜ-/VPN-Einstellungen</value></data>
+  <data name="Opt_HeadDownloads" xml:space="preserve"><value>Standardeinstellungen für Downloads</value></data>
+  <data name="Opt_HeadFileTypes" xml:space="preserve"><value>Heruntergeladene Dateitypen</value></data>
+  <data name="Opt_HeadGeneral" xml:space="preserve"><value>Browser-/Systemintegration</value></data>
+  <data name="Opt_HeadLogins" xml:space="preserve"><value>Benutzernamen und Kennwörter für Server/Websites</value></data>
+  <data name="Opt_HeadMore" xml:space="preserve"><value>Weitere Velocity-Optionen</value></data>
+  <data name="Opt_HeadProxy" xml:space="preserve"><value>Proxy-/SOCKS-Konfiguration</value></data>
+  <data name="Opt_HeadSaveTo" xml:space="preserve"><value>Kategorien, Dateitypen, Ordner</value></data>
+  <data name="Opt_HeadSounds" xml:space="preserve"><value>Klangeinstellungen</value></data>
+  <data name="Opt_Help" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="Opt_HostTitle" xml:space="preserve"><value>Verbindungen für einen Server</value></data>
+  <data name="Opt_Hours" xml:space="preserve"><value>Stunden</value></data>
+  <data name="Opt_IntegrationOn" xml:space="preserve"><value>Erweiterte Browserintegration</value></data>
+  <data name="Opt_Keys" xml:space="preserve"><value>Tasten...</value></data>
+  <data name="Opt_KeysText" xml:space="preserve"><value>Tasten anpassen, die das Herunterladen mit Velocity verhindern oder erzwingen</value></data>
+  <data name="Opt_LoginTitle" xml:space="preserve"><value>Anmeldung für eine Website</value></data>
+  <data name="Opt_MaxConn" xml:space="preserve"><value>Maximale Anzahl Verbindungen</value></data>
+  <data name="Opt_MenusText" xml:space="preserve"><value>Velocity-Einträge im Kontextmenü der Browser anpassen</value></data>
+  <data name="Opt_MoreText" xml:space="preserve"><value>Design, Sprache, Benachrichtigungen, Updates und weitere Velocity-Optionen</value></data>
+  <data name="Opt_New" xml:space="preserve"><value>Neu</value></data>
+  <data name="Opt_NoAddresses" xml:space="preserve"><value>Von folgenden Adressen nicht automatisch herunterladen:</value></data>
+  <data name="Opt_NoSites" xml:space="preserve"><value>Von folgenden Websites nicht automatisch herunterladen:</value></data>
+  <data name="Opt_Number" xml:space="preserve"><value>Anzahl</value></data>
+  <data name="Opt_PanelText" xml:space="preserve"><value>Velocity-Download-Leisten in Browsern anpassen</value></data>
+  <data name="Opt_Play" xml:space="preserve"><value>Abspielen</value></data>
+  <data name="Opt_ProxyNote" xml:space="preserve"><value>HTTP-, HTTPS- und SOCKS-Proxys werden unterstützt.</value></data>
+  <data name="Opt_Redial" xml:space="preserve"><value>Wahlversuche (0 = unbegrenzt)</value></data>
+  <data name="Opt_RedialPause" xml:space="preserve"><value>Zeit zwischen Wahlversuchen, Sekunden</value></data>
+  <data name="Opt_Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Opt_Restart" xml:space="preserve"><value>Neu starten</value></data>
+  <data name="Opt_SaveToGroup" xml:space="preserve"><value>Speichern unter...</value></data>
+  <data name="Opt_SeparateBySpaces" xml:space="preserve"><value>(Namen durch Leerzeichen trennen)</value></data>
+  <data name="Opt_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Opt_ShowComplete" xml:space="preserve"><value>Fenster „Download abgeschlossen“ anzeigen</value></data>
+  <data name="Opt_SoundFile" xml:space="preserve"><value>Klangdatei</value></data>
+  <data name="Opt_SoundFilter" xml:space="preserve"><value>Klangdateien (*.wav)|*.wav</value></data>
+  <data name="Opt_SoundsGroup" xml:space="preserve"><value>Klänge bei diesen Ereignissen abspielen</value></data>
+  <data name="Opt_SoundsTab" xml:space="preserve"><value>Klänge</value></data>
+  <data name="Opt_TempGroup" xml:space="preserve"><value>Temporärer Ordner</value></data>
+  <data name="Opt_UseDialup" xml:space="preserve"><value>DFÜ-/VPN-Verbindung von Windows verwenden</value></data>
+  <data name="Opt_UserAgent" xml:space="preserve"><value>User-Agent für manuell hinzugefügte Downloads:</value></data>
+  <data name="Opt_VelocityTab" xml:space="preserve"><value>Velocity</value></data>
+  <data name="Opt_Virus" xml:space="preserve"><value>Einstellungen zur Virenprüfung</value></data>
+  <data name="Pd_Minimized" xml:space="preserve"><value>Minimiert</value></data>
+  <data name="Pd_None" xml:space="preserve"><value>Nicht anzeigen</value></data>
+  <data name="Pd_Normal" xml:space="preserve"><value>Normale Größe</value></data>
+  <data name="Pd_ShowCompletion" xml:space="preserve"><value>Registerkarte „Nach Abschluss“ anzeigen</value></data>
+  <data name="Pd_ShowLimiter" xml:space="preserve"><value>Registerkarte „Geschwindigkeitsbegrenzer“ anzeigen</value></data>
+  <data name="Pd_StartView" xml:space="preserve"><value>Startansicht des Fortschrittsfensters:</value></data>
+  <data name="Pd_Title" xml:space="preserve"><value>Fortschrittsfenster</value></data>
+  <data name="Prog_AfterHint" xml:space="preserve"><value>Diese Einstellungen sind nicht verfügbar, solange „Fenster ‚Download abgeschlossen‘ anzeigen“ aktiv ist</value></data>
+  <data name="Prog_ColInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="Prog_ColN" xml:space="preserve"><value>Nr.</value></data>
+  <data name="Prog_CompletionTab" xml:space="preserve"><value>Nach Abschluss</value></data>
+  <data name="Prog_Connections" xml:space="preserve"><value>Startpositionen und Fortschritt der einzelnen Verbindungen</value></data>
+  <data name="Prog_Force" xml:space="preserve"><value>Beenden von Programmen erzwingen</value></data>
+  <data name="Prog_HideDetails" xml:space="preserve"><value>&lt;&lt; Details _ausblenden</value></data>
+  <data name="Prog_HideTab" xml:space="preserve"><value>Registerkarte ausblenden</value></data>
+  <data name="Prog_KBytesSec" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Prog_LimiterTab" xml:space="preserve"><value>Geschwindigkeitsbegrenzer</value></data>
+  <data name="Prog_MaxSpeed" xml:space="preserve"><value>Maximale Download-Geschwindigkeit</value></data>
+  <data name="Prog_NoResumeQuestion" xml:space="preserve"><value>Der Server unterstützt kein Fortsetzen dieser Datei: Wenn Sie jetzt anhalten, beginnt der Download von vorn. Trotzdem anhalten?</value></data>
+  <data name="Prog_PartDisconnected" xml:space="preserve"><value>Getrennt.</value></data>
+  <data name="Prog_PartDone" xml:space="preserve"><value>Fertig.</value></data>
+  <data name="Prog_PartReceiving" xml:space="preserve"><value>Daten werden empfangen...</value></data>
+  <data name="Prog_Receiving" xml:space="preserve"><value>Daten werden empfangen...</value></data>
+  <data name="Prog_RememberLimit" xml:space="preserve"><value>Begrenzung für diese Datei beim Anhalten/Fortsetzen merken</value></data>
+  <data name="Prog_ResumeCapability" xml:space="preserve"><value>Fortsetzbar</value></data>
+  <data name="Prog_ShowComplete" xml:space="preserve"><value>Fenster „Download abgeschlossen“ anzeigen</value></data>
+  <data name="Prog_ShowDetails" xml:space="preserve"><value>Details _anzeigen &gt;&gt;</value></data>
+  <data name="Prog_Start" xml:space="preserve"><value>_Starten</value></data>
+  <data name="Prog_StatusTab" xml:space="preserve"><value>Download-Status</value></data>
+  <data name="Prog_TurnOff" xml:space="preserve"><value>Computer danach ausschalten</value></data>
+  <data name="Prog_UseLimiter" xml:space="preserve"><value>Geschwindigkeitsbegrenzer verwenden</value></data>
+  <data name="Prop_PercentComplete" xml:space="preserve"><value>{0} % abgeschlossen</value></data>
+  <data name="Prop_Title" xml:space="preserve"><value>Dateieigenschaften</value></data>
+  <data name="Sch_ApplyQuestion" xml:space="preserve"><value>Änderungen an den Warteschlangen übernehmen?</value></data>
+  <data name="Sch_Daily" xml:space="preserve"><value>Täglich</value></data>
+  <data name="Sch_FilesTab" xml:space="preserve"><value>Dateien in der Warteschlange</value></data>
+  <data name="Sch_Minutes" xml:space="preserve"><value>Minuten</value></data>
+  <data name="Sch_OnceAt" xml:space="preserve"><value>Einmal am</value></data>
+  <data name="Sch_OneTime" xml:space="preserve"><value>Einmaliges Herunterladen</value></data>
+  <data name="Sch_OpenFile" xml:space="preserve"><value>Danach folgende Datei öffnen:</value></data>
+  <data name="Sch_Periodic" xml:space="preserve"><value>Regelmäßige Synchronisierung</value></data>
+  <data name="Sch_RemoveFromQueue" xml:space="preserve"><value>Aus der Warteschlange entfernen</value></data>
+  <data name="Sch_StartAt" xml:space="preserve"><value>Download starten um</value></data>
+  <data name="Sch_StartOnLaunch" xml:space="preserve"><value>Download beim Start von Velocity beginnen</value></data>
+  <data name="Sch_StopAt" xml:space="preserve"><value>Download anhalten um</value></data>
+  <data name="Snd_Failed" xml:space="preserve"><value>Download fehlgeschlagen</value></data>
+  <data name="Snd_QueueFinished" xml:space="preserve"><value>Warteschlange angehalten/beendet</value></data>
+  <data name="Snd_QueueStarted" xml:space="preserve"><value>Warteschlange gestartet</value></data>
+  <data name="Tool_ChooseQueue" xml:space="preserve"><value>Warteschlange auswählen</value></data>
+  <data name="Tool_DeleteCompleted" xml:space="preserve"><value>Fertige löschen</value></data>
+  <data name="Tool_Scheduler" xml:space="preserve"><value>Zeitplaner</value></data>
+  <data name="Tool_TellFriend" xml:space="preserve"><value>Weitersagen</value></data>
+</root>

@@ -1,0 +1,9 @@
+[package]
+name = "vdm-fuzzkit"
+description = "Small mutation fuzzer for Velocity's parser robustness tests (stable Rust, no dependencies)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]

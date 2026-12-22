@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Velocity.App/Velocity.App.csproj" />
+  <Project Path="Velocity.Core.Tests/Velocity.Core.Tests.csproj" />
+  <Project Path="Velocity.Core/Velocity.Core.csproj" />
+</Solution>

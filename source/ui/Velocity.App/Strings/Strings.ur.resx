@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Machine-assisted translation; needs review by a native speaker. -->
+  <data name="AddUrl_AddDownload" xml:space="preserve"><value>ڈاؤن لوڈ شامل کریں</value></data>
+  <data name="AddUrl_AddressOnePerLineForSeveral" xml:space="preserve"><value>_پتہ (کئی ڈاؤن لوڈز کے لیے ہر سطر میں ایک)</value></data>
+  <data name="AddUrl_DownloadAddress" xml:space="preserve"><value>ڈاؤن لوڈ کا پتہ</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>_محفوظ کریں در</value></data>
+  <data name="Common_DestinationFolder" xml:space="preserve"><value>منزل کا فولڈر</value></data>
+  <data name="AddUrl_LeaveEmptyToChooseAFolder" xml:space="preserve"><value>فائل کی قسم (زمرے) کے مطابق فولڈر خودکار طور پر چننے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>_براؤز…</value></data>
+  <data name="Common_FileName" xml:space="preserve"><value>فائل کا _نام</value></data>
+  <data name="Common_FileName2" xml:space="preserve"><value>فائل کا نام</value></data>
+  <data name="AddUrl_LeaveEmptyToUseTheName" xml:space="preserve"><value>سرور والا نام استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Common_Connections" xml:space="preserve"><value>_کنکشن</value></data>
+  <data name="Common_Connections2" xml:space="preserve"><value>کنکشن</value></data>
+  <data name="AddUrl_ParallelConnectionsForThisFile" xml:space="preserve"><value>اس فائل کے لیے متوازی کنکشن</value></data>
+  <data name="Common_Queue" xml:space="preserve"><value>_قطار</value></data>
+  <data name="Common_Queue2" xml:space="preserve"><value>قطار</value></data>
+  <data name="AddUrl_Checksum" xml:space="preserve"><value>_چیک سم</value></data>
+  <data name="AddUrl_ExpectedChecksum" xml:space="preserve"><value>متوقع چیک سم</value></data>
+  <data name="AddUrl_OptionalSha256Sha1OrMd5Or" xml:space="preserve"><value>اختیاری۔ sha256:…، sha1:… یا md5:… (یا صرف ہیکس قدر)۔ مکمل قرار دینے سے پہلے فائل کی جانچ کی جاتی ہے۔</value></data>
+  <data name="AddUrl_Advanced" xml:space="preserve"><value>_اعلیٰ</value></data>
+  <data name="AddUrl_Referrer" xml:space="preserve"><value>_ریفرر</value></data>
+  <data name="AddUrl_Referrer2" xml:space="preserve"><value>ریفرر</value></data>
+  <data name="AddUrl_UserName" xml:space="preserve"><value>_صارف نام</value></data>
+  <data name="Common_UserName" xml:space="preserve"><value>صارف نام</value></data>
+  <data name="AddUrl_Password" xml:space="preserve"><value>پاس _ورڈ</value></data>
+  <data name="Common_Password" xml:space="preserve"><value>پاس ورڈ</value></data>
+  <data name="AddUrl_KeptInMemoryForThisSession" xml:space="preserve"><value>صرف اس سیشن کے لیے میموری میں رکھا جاتا ہے۔</value></data>
+  <data name="Common_StartDownload" xml:space="preserve"><value>ڈاؤن لوڈ _شروع کریں</value></data>
+  <data name="Common_AddPaused" xml:space="preserve"><value>_رکا ہوا شامل کریں</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>منسوخ</value></data>
+  <data name="Common_SiteGrabber" xml:space="preserve"><value>سائٹ گریبر</value></data>
+  <data name="Grabber_Project" xml:space="preserve"><value>_پروجیکٹ</value></data>
+  <data name="Grabber_New" xml:space="preserve"><value>_نیا</value></data>
+  <data name="Grabber_Save" xml:space="preserve"><value>_محفوظ کریں</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>_حذف کریں</value></data>
+  <data name="Grabber_Import" xml:space="preserve"><value>_درآمد…</value></data>
+  <data name="Grabber_Export" xml:space="preserve"><value>_برآمد…</value></data>
+  <data name="Grabber_Project2" xml:space="preserve"><value>پروجیکٹ</value></data>
+  <data name="Grabber_Start" xml:space="preserve"><value>آغاز</value></data>
+  <data name="Grabber_StartAddress" xml:space="preserve"><value>آغاز کا _پتہ</value></data>
+  <data name="Grabber_StartAddress2" xml:space="preserve"><value>آغاز کا پتہ</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>_نام</value></data>
+  <data name="Grabber_ProjectName" xml:space="preserve"><value>پروجیکٹ کا نام</value></data>
+  <data name="Grabber_LeaveEmptyToUseTheSite" xml:space="preserve"><value>سائٹ کا نام استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Grabber_WhatToCollect" xml:space="preserve"><value>_کیا جمع کرنا ہے</value></data>
+  <data name="Grabber_WhatToCollect2" xml:space="preserve"><value>کیا جمع کرنا ہے</value></data>
+  <data name="Grabber_LeaveEmptyForDownloadsGrabberProject" xml:space="preserve"><value>Downloads\Grabber\پروجیکٹ کا نام کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Grabber_OnlyExploreSitesYouAreAllowed" xml:space="preserve"><value>صرف وہ سائٹیں دیکھیں جنہیں نقل کرنے کی آپ کو اجازت ہو۔ اختیارات ← لاگ اِن میں محفوظ لاگ اِن متعلقہ سائٹوں کے لیے استعمال ہوتے ہیں۔ صفحات HTML کے طور پر پڑھے جاتے ہیں؛ اسکرپٹ نہیں چلائے جاتے۔</value></data>
+  <data name="Grabber_Filters" xml:space="preserve"><value>فلٹر</value></data>
+  <data name="Grabber_FileTypes" xml:space="preserve"><value>فائل کی _اقسام</value></data>
+  <data name="Grabber_FileTypes2" xml:space="preserve"><value>فائل کی اقسام</value></data>
+  <data name="Grabber_ExtensionsSeparatedBySpacesOrCommas" xml:space="preserve"><value>ایکسٹینشن خالی جگہ یا کوما سے الگ، مثلاً: jpg png gif۔ خالی = کوئی بھی فائل۔</value></data>
+  <data name="Grabber_AddressesMustContain" xml:space="preserve"><value>پتوں میں _شامل ہو</value></data>
+  <data name="Grabber_IncludePatterns" xml:space="preserve"><value>شامل کرنے کے پیٹرن</value></data>
+  <data name="Grabber_OnePerLineAndAreWildcards" xml:space="preserve"><value>ہر سطر میں ایک۔ * اور ? وائلڈ کارڈ ہیں؛ ریگولر ایکسپریشن کے لیے سطر re: سے شروع کریں۔ خالی = سب۔</value></data>
+  <data name="Grabber_SkipAddressesWith" xml:space="preserve"><value>یہ پتے _چھوڑیں</value></data>
+  <data name="Grabber_ExcludePatterns" xml:space="preserve"><value>خارج کرنے کے پیٹرن</value></data>
+  <data name="Grabber_OnePerLineAppliesToPages" xml:space="preserve"><value>ہر سطر میں ایک؛ صفحات اور فائلوں پر لاگو۔ * اور ? وائلڈ کارڈ ہیں؛ ریگولر ایکسپریشن کے لیے re:۔</value></data>
+  <data name="Grabber_FileSizeKB" xml:space="preserve"><value>فائل کا _سائز (KB)</value></data>
+  <data name="Grabber_AtLeast" xml:space="preserve"><value>کم از کم</value></data>
+  <data name="Grabber_MinimumSizeInKB" xml:space="preserve"><value>کم از کم سائز KB میں</value></data>
+  <data name="Grabber_AtMost" xml:space="preserve"><value>زیادہ سے زیادہ</value></data>
+  <data name="Grabber_MaximumSizeInKB" xml:space="preserve"><value>زیادہ سے زیادہ سائز KB میں</value></data>
+  <data name="Grabber_EmptyNoLimitCheckedWithOne" xml:space="preserve"><value>خالی = کوئی حد نہیں؛ ہر فائل کے لیے ایک درخواست سے جانچا جاتا ہے</value></data>
+  <data name="Grabber_AlsoCollectFilesStoredOnOther" xml:space="preserve"><value>_دوسری سائٹوں (CDN) پر رکھی فائلیں بھی جمع کریں؛ ان کے صفحات کبھی نہیں دیکھے جاتے</value></data>
+  <data name="Grabber_Limits" xml:space="preserve"><value>حدود</value></data>
+  <data name="Grabber_LinkDepth" xml:space="preserve"><value>لنک کی _گہرائی</value></data>
+  <data name="Grabber_LinkDepth2" xml:space="preserve"><value>لنک کی گہرائی</value></data>
+  <data name="Grabber_0StartPageOnly" xml:space="preserve"><value>0 = صرف آغاز کا صفحہ</value></data>
+  <data name="Grabber_AtMost2" xml:space="preserve"><value>زیادہ سے زیادہ</value></data>
+  <data name="Grabber_MaximumPages" xml:space="preserve"><value>زیادہ سے زیادہ صفحات</value></data>
+  <data name="Grabber_PagesAnd" xml:space="preserve"><value>صفحات اور</value></data>
+  <data name="Grabber_MaximumFiles" xml:space="preserve"><value>زیادہ سے زیادہ فائلیں</value></data>
+  <data name="Grabber_Files" xml:space="preserve"><value>فائلیں</value></data>
+  <data name="Grabber_PauseBetweenRequests" xml:space="preserve"><value>درخواستوں کے درمیان _وقفہ</value></data>
+  <data name="Grabber_PauseBetweenRequestsInMilliseconds" xml:space="preserve"><value>درخواستوں کے درمیان وقفہ ملی سیکنڈ میں</value></data>
+  <data name="Grabber_MsRobotsTxtCrawlDelayIs" xml:space="preserve"><value>ms (اگر robots.txt کا Crawl-delay زیادہ ہو تو وہ استعمال ہوتا ہے)</value></data>
+  <data name="Grabber_ExplorePagesOn" xml:space="preserve"><value>ان پر صفحات _دیکھیں</value></data>
+  <data name="Grabber_ExplorePagesOn2" xml:space="preserve"><value>ان پر صفحات دیکھیں</value></data>
+  <data name="Grabber_Domains" xml:space="preserve"><value>_ڈومین</value></data>
+  <data name="Grabber_Domains2" xml:space="preserve"><value>ڈومین</value></data>
+  <data name="Grabber_ExtraDomainsToExploreSeparatedBy" xml:space="preserve"><value>دیکھنے کے لیے اضافی ڈومین، خالی جگہ یا کوما سے الگ (سب ڈومین شامل)۔</value></data>
+  <data name="Grabber_ObeyTheSiteSRobotsTxt" xml:space="preserve"><value>سائٹ کی robots.txt کی _پابندی کریں (تجویز کردہ)</value></data>
+  <data name="Grabber_OnlyTurnThisOffForSites" xml:space="preserve"><value>اسے صرف اپنی یا اجازت والی سائٹوں کے لیے بند کریں۔</value></data>
+  <data name="Grabber_Saving" xml:space="preserve"><value>محفوظ کرنا</value></data>
+  <data name="Grabber_KeepTheSiteSFolderStructure" xml:space="preserve"><value>سائٹ کا فولڈر _ڈھانچہ برقرار رکھیں (سائٹ کا نام\فولڈر\فائل)</value></data>
+  <data name="Grabber_SaveTheExploredPagesTooCopy" xml:space="preserve"><value>دیکھے گئے _صفحات بھی محفوظ کریں (سائٹ کی نقل)</value></data>
+  <data name="Grabber_ChangeLinksInSavedPagesTo" xml:space="preserve"><value>محفوظ صفحات میں لنکس کو مقامی نقول کی طرف _بدلیں (آف لائن براؤزنگ)</value></data>
+  <data name="Grabber_OnLaterRunsMarkFilesThat" xml:space="preserve"><value>بعد کے رن میں سرور پر _غیر تبدیل شدہ فائلوں کو نشان زد کر کے چھوڑ دیں</value></data>
+  <data name="Grabber_RunAgainEvery" xml:space="preserve"><value>ہر _بار دوبارہ چلائیں</value></data>
+  <data name="Grabber_RunAgainEveryHours" xml:space="preserve"><value>اتنے گھنٹوں بعد دوبارہ چلائیں</value></data>
+  <data name="Grabber_HoursAndDownloadWhatIsNew" xml:space="preserve"><value>گھنٹے اور نیا مواد ڈاؤن لوڈ کریں (0 = کبھی نہیں؛ Velocity چلتا ہونا چاہیے)</value></data>
+  <data name="Grabber_ExploreSite" xml:space="preserve"><value>سائٹ _دیکھیں</value></data>
+  <data name="Grabber_ExploreAndDownloadAll" xml:space="preserve"><value>دیکھیں اور _سب ڈاؤن لوڈ کریں</value></data>
+  <data name="Common_Stop" xml:space="preserve"><value>_روکیں</value></data>
+  <data name="Grabber_SelectAll" xml:space="preserve"><value>_سب منتخب کریں</value></data>
+  <data name="Grabber_SelectNone" xml:space="preserve"><value>_کوئی منتخب نہیں</value></data>
+  <data name="Grabber_DownloadSelected" xml:space="preserve"><value>منتخب _ڈاؤن لوڈ کریں</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>بند کریں</value></data>
+  <data name="Grabber_FilesFound" xml:space="preserve"><value>ملی فائلیں</value></data>
+  <data name="Grabber_File" xml:space="preserve"><value>فائل</value></data>
+  <data name="Common_Type" xml:space="preserve"><value>قسم</value></data>
+  <data name="Common_Size" xml:space="preserve"><value>سائز</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>حالت</value></data>
+  <data name="Common_Address" xml:space="preserve"><value>پتہ</value></data>
+  <data name="Main_VelocityDownloadManager" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="Main_Tasks" xml:space="preserve"><value>_کام</value></data>
+  <data name="Main_Downloads" xml:space="preserve"><value>_ڈاؤن لوڈز</value></data>
+  <data name="Main_View" xml:space="preserve"><value>_منظر</value></data>
+  <data name="Main_Theme" xml:space="preserve"><value>_تھیم</value></data>
+  <data name="Main_System" xml:space="preserve"><value>_سسٹم</value></data>
+  <data name="Main_Light" xml:space="preserve"><value>_ہلکا</value></data>
+  <data name="Main_Dark" xml:space="preserve"><value>_گہرا</value></data>
+  <data name="Main_Columns" xml:space="preserve"><value>_کالم</value></data>
+  <data name="Main_Help" xml:space="preserve"><value>_مدد</value></data>
+  <data name="Main_AddURL" xml:space="preserve"><value>URL شامل کریں</value></data>
+  <data name="Main_AddADownloadCtrlN" xml:space="preserve"><value>ڈاؤن لوڈ شامل کریں (Ctrl+N)</value></data>
+  <data name="Common_Resume" xml:space="preserve"><value>جاری رکھیں</value></data>
+  <data name="Main_ResumeSelectedCtrlR" xml:space="preserve"><value>منتخب جاری رکھیں (Ctrl+R)</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>روکیں</value></data>
+  <data name="Main_PauseSelectedCtrlP" xml:space="preserve"><value>منتخب روکیں (Ctrl+P)</value></data>
+  <data name="Main_ResumeAll" xml:space="preserve"><value>سب جاری رکھیں</value></data>
+  <data name="Main_ResumeAllCtrlShiftR" xml:space="preserve"><value>سب جاری رکھیں (Ctrl+Shift+R)</value></data>
+  <data name="Main_PauseAll" xml:space="preserve"><value>سب روکیں</value></data>
+  <data name="Main_PauseAllCtrlShiftP" xml:space="preserve"><value>سب روکیں (Ctrl+Shift+P)</value></data>
+  <data name="Main_StartQueue" xml:space="preserve"><value>قطار شروع کریں</value></data>
+  <data name="Main_StartTheSelectedQueueMainIf" xml:space="preserve"><value>منتخب قطار شروع کریں (کچھ منتخب نہ ہو تو مرکزی)</value></data>
+  <data name="Main_StopQueue" xml:space="preserve"><value>قطار روکیں</value></data>
+  <data name="Main_StopTheSelectedQueue" xml:space="preserve"><value>منتخب قطار روکیں</value></data>
+  <data name="Common_Queues" xml:space="preserve"><value>قطاریں</value></data>
+  <data name="Main_QueuesAndSchedulerCtrlQ" xml:space="preserve"><value>قطاریں اور شیڈول (Ctrl+Q)</value></data>
+  <data name="Main_SiteGrabberCtrlG" xml:space="preserve"><value>سائٹ گریبر (Ctrl+G)</value></data>
+  <data name="Main_Grabber" xml:space="preserve"><value>گریبر</value></data>
+  <data name="Main_Delete" xml:space="preserve"><value>حذف کریں</value></data>
+  <data name="Main_DeleteSelectedDel" xml:space="preserve"><value>منتخب حذف کریں (Del)</value></data>
+  <data name="Common_Options" xml:space="preserve"><value>اختیارات</value></data>
+  <data name="Main_OptionsCtrl" xml:space="preserve"><value>اختیارات (Ctrl+,)</value></data>
+  <data name="Main_SearchDownloads" xml:space="preserve"><value>ڈاؤن لوڈز تلاش کریں</value></data>
+  <data name="Main_SearchByFileNameOrAddress" xml:space="preserve"><value>فائل کے نام یا پتے سے تلاش کریں (Ctrl+F)</value></data>
+  <data name="Main_Connecting" xml:space="preserve"><value>جڑ رہا ہے…</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>زمرے</value></data>
+  <data name="Main_Downloads2" xml:space="preserve"><value>ڈاؤن لوڈز</value></data>
+  <data name="Main_MoveToQueue" xml:space="preserve"><value>_قطار میں منتقل کریں</value></data>
+  <data name="Main_Progress" xml:space="preserve"><value>پیش رفت</value></data>
+  <data name="Common_Downloaded" xml:space="preserve"><value>ڈاؤن لوڈ شدہ</value></data>
+  <data name="Main_AvgSpeed" xml:space="preserve"><value>اوسط رفتار</value></data>
+  <data name="Common_TimeLeft" xml:space="preserve"><value>باقی وقت</value></data>
+  <data name="Main_Category" xml:space="preserve"><value>زمرہ</value></data>
+  <data name="Main_Date" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="Media_DownloadVideoOrAudioStream" xml:space="preserve"><value>ویڈیو یا آڈیو اسٹریم ڈاؤن لوڈ کریں</value></data>
+  <data name="Media_StreamAddressHLSM3u8OrDASH" xml:space="preserve"><value>اسٹریم کا _پتہ (HLS .m3u8 یا DASH .mpd)</value></data>
+  <data name="Media_StreamAddress" xml:space="preserve"><value>اسٹریم کا پتہ</value></data>
+  <data name="Media_CheckStream" xml:space="preserve"><value>اسٹریم _جانچیں</value></data>
+  <data name="Media_OnlyStreamsYouAreAllowedTo" xml:space="preserve"><value>صرف وہ اسٹریم جنہیں ڈاؤن لوڈ کرنے کی آپ کو اجازت ہو۔ DRM سے محفوظ اور براہ راست اسٹریم معاون نہیں۔</value></data>
+  <data name="Media_Format" xml:space="preserve"><value>_فارمیٹ</value></data>
+  <data name="Media_Format2" xml:space="preserve"><value>فارمیٹ</value></data>
+  <data name="Media_Quality" xml:space="preserve"><value>_معیار</value></data>
+  <data name="Media_VideoQuality" xml:space="preserve"><value>ویڈیو کا معیار</value></data>
+  <data name="Media_Audio" xml:space="preserve"><value>_آڈیو</value></data>
+  <data name="Media_AudioTrack" xml:space="preserve"><value>آڈیو ٹریک</value></data>
+  <data name="Media_Subtitles" xml:space="preserve"><value>_سب ٹائٹل</value></data>
+  <data name="Media_Subtitles2" xml:space="preserve"><value>سب ٹائٹل</value></data>
+  <data name="Media_LeaveEmptyToUseTheVideo" xml:space="preserve"><value>ویڈیو یا موسیقی زمرے کا فولڈر استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Media_WithoutExtensionTheFormatDecidesIt" xml:space="preserve"><value>ایکسٹینشن کے بغیر؛ فارمیٹ اسے طے کرتا ہے۔</value></data>
+  <data name="Media_SegmentsDownloadedAtTheSameTime" xml:space="preserve"><value>حصے ایک ساتھ ڈاؤن لوڈ ہوتے ہیں</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>ٹھیک ہے</value></data>
+  <data name="Options_General" xml:space="preserve"><value>عمومی</value></data>
+  <data name="Options_DownloadsAtTheSameTime" xml:space="preserve"><value>ایک _ساتھ ڈاؤن لوڈز</value></data>
+  <data name="Options_DownloadsAtTheSameTime2" xml:space="preserve"><value>ایک ساتھ ڈاؤن لوڈز</value></data>
+  <data name="Options_DefaultConnectionsPerDownload2" xml:space="preserve"><value>فی ڈاؤن لوڈ طے شدہ کنکشن</value></data>
+  <data name="Options_Theme" xml:space="preserve"><value>_تھیم</value></data>
+  <data name="Options_Theme2" xml:space="preserve"><value>تھیم</value></data>
+  <data name="Options_System" xml:space="preserve"><value>سسٹم</value></data>
+  <data name="Options_Light" xml:space="preserve"><value>ہلکا</value></data>
+  <data name="Options_Dark" xml:space="preserve"><value>گہرا</value></data>
+  <data name="Options_ShowANotificationWhenADownload" xml:space="preserve"><value>ڈاؤن لوڈ مکمل ہونے پر _اطلاع دکھائیں</value></data>
+  <data name="Options_MarkDownloadedFilesAsComingFrom" xml:space="preserve"><value>ڈاؤن لوڈ شدہ فائلوں کو _انٹرنیٹ سے آئی ہوئی نشان زد کریں (تجویز کردہ)</value></data>
+  <data name="Options_AddsWindowsMarkOfTheWeb" xml:space="preserve"><value>Windows کا «Mark of the Web» شامل کرتا ہے تاکہ SmartScreen اور Office ڈاؤن لوڈ شدہ فائلوں سے احتیاط برتیں۔</value></data>
+  <data name="Options_OfferToDownloadLinksICopy" xml:space="preserve"><value>میرے کاپی کیے گئے _لنکس ڈاؤن لوڈ کرنے کی پیشکش کریں (کلپ بورڈ نگرانی)</value></data>
+  <data name="Options_WhenYouCopyALinkTo" xml:space="preserve"><value>جب آپ براؤزر ٹیب کی فہرست والی فائل کی قسم کا لنک کاپی کرتے ہیں تو Velocity پوچھتا ہے کہ اسے ڈاؤن لوڈ کیا جائے یا نہیں۔</value></data>
+  <data name="Options_KeepTheComputerAwakeWhileDownloading" xml:space="preserve"><value>ڈاؤن لوڈ کے دوران کمپیوٹر کو _جاگتا رکھیں</value></data>
+  <data name="Options_StartVelocityWhenISignIn" xml:space="preserve"><value>Windows میں سائن اِن پر Velocity _شروع کریں</value></data>
+  <data name="Options_RunsTheBackgroundServiceAtSign" xml:space="preserve"><value>سائن اِن پر پس منظر سروس چلاتا ہے تاکہ شیڈول اور رکے ہوئے ڈاؤن لوڈ جاری رہیں۔</value></data>
+  <data name="Options_SaveTo" xml:space="preserve"><value>محفوظ کرنا</value></data>
+  <data name="Common_Browse2" xml:space="preserve"><value>براؤز…</value></data>
+  <data name="Options_TemporaryFolder2" xml:space="preserve"><value>عارضی فولڈر</value></data>
+  <data name="Options_WhereUnfinishedDownloadsAreStoredEmpty" xml:space="preserve"><value>نامکمل ڈاؤن لوڈ کہاں رکھے جائیں۔ خالی = آخری فائل کے ساتھ (سب سے تیز: آخر میں کاپی نہیں)۔</value></data>
+  <data name="Options_AddCategory" xml:space="preserve"><value>زمرہ _شامل کریں</value></data>
+  <data name="Options_RemoveCategory" xml:space="preserve"><value>زمرہ _ہٹائیں</value></data>
+  <data name="Options_CatchDownloadsStartedInTheBrowser" xml:space="preserve"><value>براؤزر میں شروع ہونے والے _ڈاؤن لوڈ پکڑیں</value></data>
+  <data name="Options_AskBeforeStartingACaughtDownload" xml:space="preserve"><value>پکڑا گیا ڈاؤن لوڈ _شروع کرنے سے پہلے پوچھیں</value></data>
+  <data name="Options_SendTheBrowserSCookiesFor" xml:space="preserve"><value>ڈاؤن لوڈ کی سائٹ کے لیے براؤزر کی کوکیز بھیجیں (سائن اِن کے پیچھے فائلوں کے لیے ضروری؛ کوکیز صرف اسی سائٹ کو بھیجی جاتی ہیں)</value></data>
+  <data name="Options_FileTypesToCatch" xml:space="preserve"><value>پکڑنے والی فائل کی اقسام</value></data>
+  <data name="Options_ExcludedSites" xml:space="preserve"><value>خارج سائٹیں</value></data>
+  <data name="Options_SkipFilesSmallerThanKB" xml:space="preserve"><value>اس سے چھوٹی فائلیں چھوڑیں (_KB)</value></data>
+  <data name="Options_MinimumFileSizeInKB" xml:space="preserve"><value>کم از کم فائل سائز KB میں</value></data>
+  <data name="Options_Connection" xml:space="preserve"><value>کنکشن</value></data>
+  <data name="Options_ConnectionTimeoutSeconds" xml:space="preserve"><value>کنکشن کا _ٹائم آؤٹ (سیکنڈ)</value></data>
+  <data name="Options_ConnectionTimeoutInSeconds" xml:space="preserve"><value>کنکشن کا ٹائم آؤٹ سیکنڈ میں</value></data>
+  <data name="Options_RetriesAfterErrors" xml:space="preserve"><value>غلطیوں کے بعد _دوبارہ کوششیں</value></data>
+  <data name="Options_RetriesAfterErrors2" xml:space="preserve"><value>غلطیوں کے بعد دوبارہ کوششیں</value></data>
+  <data name="Options_TotalSpeedLimitKBS0" xml:space="preserve"><value>کل رفتار کی _حد (KB/s، 0 = لامحدود)</value></data>
+  <data name="Options_TotalSpeedLimitInKBPer" xml:space="preserve"><value>کل رفتار کی حد KB فی سیکنڈ میں</value></data>
+  <data name="Options_ConnectionsPerServer0Unlimited" xml:space="preserve"><value>فی _سرور کنکشن (0 = لامحدود)</value></data>
+  <data name="Options_ConnectionsPerServer" xml:space="preserve"><value>فی سرور کنکشن</value></data>
+  <data name="Options_DownloadQuota" xml:space="preserve"><value>ڈاؤن لوڈ کوٹا</value></data>
+  <data name="Options_DownloadAtMost" xml:space="preserve"><value>زیادہ سے زیادہ ڈاؤن لوڈ</value></data>
+  <data name="Options_QuotaInMegabytes" xml:space="preserve"><value>کوٹا میگا بائٹ میں</value></data>
+  <data name="Options_MBEvery" xml:space="preserve"><value>MB ہر</value></data>
+  <data name="Options_QuotaPeriodInHours" xml:space="preserve"><value>کوٹا کی مدت گھنٹوں میں</value></data>
+  <data name="Options_Proxy" xml:space="preserve"><value>پراکسی</value></data>
+  <data name="Options_NoProxy" xml:space="preserve"><value>_کوئی پراکسی نہیں</value></data>
+  <data name="Options_UseWindowsProxySettingsRecommended" xml:space="preserve"><value>_Windows کی پراکسی ترتیبات استعمال کریں (تجویز کردہ)</value></data>
+  <data name="Options_ManualProxy" xml:space="preserve"><value>_دستی پراکسی</value></data>
+  <data name="Options_ProxyAddress" xml:space="preserve"><value>پراکسی کا پتہ</value></data>
+  <data name="Options_ForExampleHttpProxy8080Socks5h" xml:space="preserve"><value>مثلاً http://proxy:8080، socks5h://proxy:1080 (socks5h نام پراکسی کے ذریعے حل کرتا ہے)</value></data>
+  <data name="Options_ProxyUserName" xml:space="preserve"><value>پراکسی صارف نام</value></data>
+  <data name="Options_ProxyPassword" xml:space="preserve"><value>پراکسی پاس ورڈ</value></data>
+  <data name="Options_SavedInWindowsCredentialManagerLeave" xml:space="preserve"><value>Windows Credential Manager میں محفوظ۔ محفوظ پاس ورڈ رکھنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Options_BypassFor" xml:space="preserve"><value>ان کے لیے نظرانداز</value></data>
+  <data name="Options_HostsThatBypassTheProxy" xml:space="preserve"><value>پراکسی کو نظرانداز کرنے والے ہوسٹ</value></data>
+  <data name="Options_SeparatedBySemicolonsEGLocal" xml:space="preserve"><value>سیمی کولن سے الگ، مثلاً &lt;local&gt;; *.corp.example; 10.*</value></data>
+  <data name="Options_Logins" xml:space="preserve"><value>لاگ اِن</value></data>
+  <data name="Options_SavedLoginsAreUsedForDownloads" xml:space="preserve"><value>محفوظ لاگ اِن ان سائٹوں (اور ان کے سب ڈومینز) سے ڈاؤن لوڈ کے لیے استعمال ہوتے ہیں۔ پاس ورڈ Windows Credential Manager میں رکھے جاتے ہیں، Velocity کی فائلوں میں کبھی نہیں۔</value></data>
+  <data name="Options_SavedLogins" xml:space="preserve"><value>محفوظ لاگ اِن</value></data>
+  <data name="Options_SiteEGExampleCom" xml:space="preserve"><value>سائٹ (مثلاً example.com)</value></data>
+  <data name="Options_Media" xml:space="preserve"><value>_میڈیا</value></data>
+  <data name="Options_VelocityDownloadsHLSAndDASHStreams" xml:space="preserve"><value>Velocity وہ HLS اور DASH اسٹریم ڈاؤن لوڈ کرتا ہے جنہیں ڈاؤن لوڈ کرنے کی آپ کو اجازت ہو۔ DRM سے محفوظ اور براہ راست اسٹریم معاون نہیں۔ FFmpeg (ایک الگ مفت پروگرام) ویڈیو کو آڈیو سے ملانے اور فارمیٹ بدلنے کے لیے استعمال ہوتا ہے؛ اپنے ہی فارمیٹ میں رکھے ایک اسٹریم کے لیے اس کی ضرورت نہیں۔</value></data>
+  <data name="Options_FFmpegProgramFfmpegExe" xml:space="preserve"><value>_FFmpeg پروگرام (ffmpeg.exe)</value></data>
+  <data name="Options_FFmpegPath" xml:space="preserve"><value>FFmpeg کا راستہ</value></data>
+  <data name="Options_LeaveEmptyToUseFfmpegExe" xml:space="preserve"><value>Velocity کے ساتھ یا PATH پر موجود ffmpeg.exe استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Options_Browse" xml:space="preserve"><value>_براؤز…</value></data>
+  <data name="Options_DefaultVideoFormat" xml:space="preserve"><value>طے شدہ ویڈیو _فارمیٹ</value></data>
+  <data name="Options_DefaultVideoFormat2" xml:space="preserve"><value>طے شدہ ویڈیو فارمیٹ</value></data>
+  <data name="Options_MP4" xml:space="preserve"><value>MP4</value></data>
+  <data name="Options_MKV" xml:space="preserve"><value>MKV</value></data>
+  <data name="Options_WebM" xml:space="preserve"><value>WebM</value></data>
+  <data name="Options_MPEGTS" xml:space="preserve"><value>MPEG-TS</value></data>
+  <data name="Options_ShowDownloadPanelOnPagesWith" xml:space="preserve"><value>ویڈیو والے صفحات پر ڈاؤن لوڈ پینل دکھائیں</value></data>
+  <data name="Options_ShowADownloadVideoPanelOn" xml:space="preserve"><value>اسٹریم چلانے والے ویب صفحات پر «ویڈیو ڈاؤن لوڈ کریں» _پینل دکھائیں (براؤزر ایکسٹینشن)</value></data>
+  <data name="Options_Security" xml:space="preserve"><value>_حفاظت</value></data>
+  <data name="Options_ScanFinishedDownloadsForViruses" xml:space="preserve"><value>مکمل ڈاؤن لوڈز کو وائرس کے لیے اسکین کریں</value></data>
+  <data name="Options_ScanFinishedDownloadsWithAVirus" xml:space="preserve"><value>مکمل ڈاؤن لوڈز کو _وائرس اسکینر سے اسکین کریں</value></data>
+  <data name="Options_ScannerProgramEmptyMicrosoftDefender" xml:space="preserve"><value>اسکینر _پروگرام (خالی = Microsoft Defender)</value></data>
+  <data name="Options_ScannerProgram" xml:space="preserve"><value>اسکینر پروگرام</value></data>
+  <data name="Options_Browse2" xml:space="preserve"><value>براؤ_ز…</value></data>
+  <data name="Options_ScannerArgumentsFileTheDownloadedFile" xml:space="preserve"><value>اسکینر کے _آرگیومنٹ ({file} = ڈاؤن لوڈ شدہ فائل)</value></data>
+  <data name="Options_ScannerArguments" xml:space="preserve"><value>اسکینر کے آرگیومنٹ</value></data>
+  <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>ہر ڈاؤن لوڈ مکمل ہونے کے بعد اسکینر چلتا ہے۔ اگر یہ کوئی مسئلہ بتائے (0 کے علاوہ کوئی ایگزٹ کوڈ) تو ڈاؤن لوڈ پر انتباہ اور Windows میں اطلاع دکھائی جاتی ہے۔ آرگیومنٹ خالی جگہ سے الگ ہوتے ہیں؛ خالی جگہ والے آرگیومنٹ کو ڈبل کوٹس میں رکھیں۔</value></data>
+  <data name="Options_Updates" xml:space="preserve"><value>_اپ ڈیٹس</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>جب تک آپ یہاں پتہ درج نہ کریں، Velocity کسی اپ ڈیٹ سرور سے رابطہ نہیں کرتا۔ اپ ڈیٹ صرف تب انسٹال ہوتی ہے جب وہ اس پروگرام میں موجود ناشر کی کلید سے دستخط شدہ ہو اور ڈاؤن لوڈ شدہ انسٹالر دستخط شدہ سائز اور SHA-256 سے ملتا ہو۔</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>اپ ڈیٹ کا _پتہ</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>اپ ڈیٹ کا پتہ</value></data>
+  <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>ہر ریلیز کے ساتھ شائع ہونے والی دستخط شدہ اپ ڈیٹ معلومات کا https:// پتہ۔</value></data>
+  <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>ہفتے میں ایک بار اپ ڈیٹس دیکھیں</value></data>
+  <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>ہفتے میں ایک بار خودکار طور پر اپ ڈیٹس _دیکھیں</value></data>
+  <data name="Options_CheckNow" xml:space="preserve"><value>_ابھی دیکھیں</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>اپ ڈیٹ _ڈاؤن لوڈ کریں</value></data>
+  <data name="Options_InstallUpdate" xml:space="preserve"><value>اپ ڈیٹ _انسٹال کریں</value></data>
+  <data name="Options_ReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس</value></data>
+  <data name="Progress_OverallProgress" xml:space="preserve"><value>مجموعی پیش رفت</value></data>
+  <data name="Progress_FileSize" xml:space="preserve"><value>فائل کا سائز</value></data>
+  <data name="Progress_PartsOfTheFile" xml:space="preserve"><value>فائل کے حصے</value></data>
+  <data name="Progress_SpeedLimitInKBPerSecond" xml:space="preserve"><value>رفتار کی حد KB فی سیکنڈ میں</value></data>
+  <data name="Progress_Apply" xml:space="preserve"><value>_لاگو کریں</value></data>
+  <data name="Progress_Details" xml:space="preserve"><value>_تفصیلات</value></data>
+  <data name="Progress_DownloadDetails" xml:space="preserve"><value>ڈاؤن لوڈ کی تفصیلات</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>_کھولیں</value></data>
+  <data name="Progress_OpenFolder" xml:space="preserve"><value>_فولڈر کھولیں</value></data>
+  <data name="Progress_Pause" xml:space="preserve"><value>_روکیں</value></data>
+  <data name="Queues_NewQueue" xml:space="preserve"><value>_نئی قطار</value></data>
+  <data name="Queues_QueueName" xml:space="preserve"><value>قطار کا نام</value></data>
+  <data name="Queues_DownloadsAtTheSameTime" xml:space="preserve"><value>ایک _ساتھ ڈاؤن لوڈز</value></data>
+  <data name="Queues_DownloadsAtTheSameTimeIn" xml:space="preserve"><value>اس قطار میں ایک ساتھ ڈاؤن لوڈز</value></data>
+  <data name="Queues_0NoLimitBesidesTheGlobal" xml:space="preserve"><value>0 = عمومی حد کے علاوہ کوئی حد نہیں</value></data>
+  <data name="Queues_StartNow" xml:space="preserve"><value>_ابھی شروع کریں</value></data>
+  <data name="Queues_Schedule" xml:space="preserve"><value>شیڈول</value></data>
+  <data name="Queues_StartTime" xml:space="preserve"><value>آغاز کا وقت</value></data>
+  <data name="Queues_StopTime" xml:space="preserve"><value>اختتام کا وقت</value></data>
+  <data name="Queues_OneTimeDate" xml:space="preserve"><value>ایک بار کی تاریخ</value></data>
+  <data name="Queues_ActionWhenFinished" xml:space="preserve"><value>مکمل ہونے پر کارروائی</value></data>
+  <data name="Queues_ProgramToRun" xml:space="preserve"><value>چلانے والا پروگرام</value></data>
+  <data name="Queues_ArgumentsOnePerLine" xml:space="preserve"><value>آرگیومنٹ (ہر سطر میں ایک)</value></data>
+  <data name="Queues_ProgramArgumentsOnePerLine" xml:space="preserve"><value>پروگرام کے آرگیومنٹ، ہر سطر میں ایک</value></data>
+  <data name="Queues_CheckFinishedFilesForChangesEvery" xml:space="preserve"><value>مکمل فائلوں میں تبدیلی ہر اتنی دیر بعد جانچیں</value></data>
+  <data name="Queues_SynchronizationIntervalInMinutes" xml:space="preserve"><value>ہم آہنگی کا وقفہ منٹوں میں</value></data>
+  <data name="Cmd_AddUrl" xml:space="preserve"><value>URL _شامل کریں…</value></data>
+  <data name="Cmd_AddMedia" xml:space="preserve"><value>_ویڈیو یا آڈیو اسٹریم شامل کریں…</value></data>
+  <data name="Cmd_Grabber" xml:space="preserve"><value>سائٹ _گریبر…</value></data>
+  <data name="Cmd_Resume" xml:space="preserve"><value>_جاری رکھیں</value></data>
+  <data name="Cmd_Pause" xml:space="preserve"><value>_روکیں</value></data>
+  <data name="Cmd_ResumeAll" xml:space="preserve"><value>_سب جاری رکھیں</value></data>
+  <data name="Cmd_PauseAll" xml:space="preserve"><value>سب _روکیں</value></data>
+  <data name="Cmd_Delete" xml:space="preserve"><value>_حذف کریں</value></data>
+  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>_فائل سمیت حذف کریں</value></data>
+  <data name="Cmd_Restart" xml:space="preserve"><value>_دوبارہ شروع کریں</value></data>
+  <data name="Cmd_RefreshAddress" xml:space="preserve"><value>ڈاؤن لوڈ کا _پتہ تازہ کریں…</value></data>
+  <data name="Cmd_OpenFile" xml:space="preserve"><value>_کھولیں</value></data>
+  <data name="Cmd_OpenFolder" xml:space="preserve"><value>_فولڈر کھولیں</value></data>
+  <data name="Cmd_CopyUrl" xml:space="preserve"><value>پتہ _کاپی کریں</value></data>
+  <data name="Cmd_Properties" xml:space="preserve"><value>_پیش رفت اور تفصیلات…</value></data>
+  <data name="Cmd_Options" xml:space="preserve"><value>_اختیارات…</value></data>
+  <data name="Cmd_Find" xml:space="preserve"><value>_تلاش</value></data>
+  <data name="Cmd_CloseWindow" xml:space="preserve"><value>ونڈو _بند کریں</value></data>
+  <data name="Cmd_ExitAll" xml:space="preserve"><value>Velocity سے _باہر نکلیں (ڈاؤن لوڈ روکیں)</value></data>
+  <data name="Cmd_CheckUpdates" xml:space="preserve"><value>_اپ ڈیٹس دیکھیں…</value></data>
+  <data name="Cmd_About" xml:space="preserve"><value>_بارے میں</value></data>
+  <data name="Cmd_StartQueue" xml:space="preserve"><value>قطار _شروع کریں</value></data>
+  <data name="Cmd_StopQueue" xml:space="preserve"><value>قطار _روکیں</value></data>
+  <data name="Cmd_ManageQueues" xml:space="preserve"><value>_قطاریں اور شیڈول…</value></data>
+  <data name="Cmd_MoveUp" xml:space="preserve"><value>_اوپر</value></data>
+  <data name="Cmd_MoveDown" xml:space="preserve"><value>_نیچے</value></data>
+  <data name="Fmt_DaysHours" xml:space="preserve"><value>{0} دن {1} گھنٹے</value></data>
+  <data name="Fmt_HoursMinutes" xml:space="preserve"><value>{0} گھنٹے {1:00} منٹ</value></data>
+  <data name="Fmt_MinutesSeconds" xml:space="preserve"><value>{0} منٹ {1:00} سیکنڈ</value></data>
+  <data name="Fmt_Seconds" xml:space="preserve"><value>{0} سیکنڈ</value></data>
+  <data name="Fmt_PerSecond" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="Status_Queued" xml:space="preserve"><value>قطار میں</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>ڈاؤن لوڈ ہو رہا ہے</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>رکا ہوا</value></data>
+  <data name="Status_Complete" xml:space="preserve"><value>مکمل</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>غلطی</value></data>
+  <data name="Status_ErrorWith" xml:space="preserve"><value>غلطی: {0}</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>نامعلوم</value></data>
+  <data name="Main_GeneralCategory" xml:space="preserve"><value>عمومی</value></data>
+  <data name="Main_MainQueue" xml:space="preserve"><value>مرکزی</value></data>
+  <data name="Progress_SegmentsSummary" xml:space="preserve"><value>{0}% ڈاؤن لوڈ، {1} حصوں میں، {2} فعال کنکشن</value></data>
+  <data name="Progress_SizeUnknown" xml:space="preserve"><value>سائز نامعلوم</value></data>
+  <data name="Progress_SpeedGraphName" xml:space="preserve"><value>رفتار کا گراف، موجودہ {0}، زیادہ سے زیادہ {1}</value></data>
+  <data name="Progress_Peak" xml:space="preserve"><value>زیادہ سے زیادہ {0}</value></data>
+  <data name="App_CannotConnect" xml:space="preserve"><value>Velocity سروس سے رابطہ نہیں ہو سکا۔
+
+{0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Velocity Download Manager</value></data>
+  <data name="AddUrl_FromBrowserOne" xml:space="preserve"><value>براؤزر سے ڈاؤن لوڈ</value></data>
+  <data name="AddUrl_FromBrowserMany" xml:space="preserve"><value>براؤزر سے {0} ڈاؤن لوڈ</value></data>
+  <data name="AddUrl_FromPage" xml:space="preserve"><value>از: {0}</value></data>
+  <data name="AddUrl_QueueHint" xml:space="preserve"><value>یہ قطار چلنے پر شروع ہوگا (قطار شروع کریں یا اس کا شیڈول)</value></data>
+  <data name="AddUrl_OneAddress" xml:space="preserve"><value>1 پتہ</value></data>
+  <data name="AddUrl_ManyAddresses" xml:space="preserve"><value>{0} پتے: ہر ایک الگ ڈاؤن لوڈ بنے گا</value></data>
+  <data name="AddUrl_StartMany" xml:space="preserve"><value>{0} ڈاؤن لوڈ _شروع کریں</value></data>
+  <data name="AddUrl_StartOne" xml:space="preserve"><value>ڈاؤن لوڈ _شروع کریں</value></data>
+  <data name="AddUrl_PickFolder" xml:space="preserve"><value>ڈاؤن لوڈ یہاں محفوظ کریں</value></data>
+  <data name="AddUrl_NeedAddress" xml:space="preserve"><value>کم از کم ایک http، https یا ftp پتہ درج کریں۔</value></data>
+  <data name="AddUrl_FolderNotFull" xml:space="preserve"><value>فولڈر مکمل راستہ ہونا چاہیے، جیسے C:\Downloads۔</value></data>
+  <data name="AddUrl_DuplicateQuestion" xml:space="preserve"><value>یہ پتہ پہلے سے ڈاؤن لوڈ فہرست میں ہے:
+{0}
+
+دوبارہ ڈاؤن لوڈ کریں؟ نئی فائل کو نمبر والا نام ملے گا، مثلاً «file (2).zip»۔</value></data>
+  <data name="AddUrl_DuplicateTitle" xml:space="preserve"><value>پہلے سے فہرست میں</value></data>
+  <data name="Progress_FinalAddress" xml:space="preserve"><value>آخری پتہ: {0}</value></data>
+  <data name="Progress_ContentType" xml:space="preserve"><value>مواد کی قسم: {0}</value></data>
+  <data name="Progress_ETag" xml:space="preserve"><value>ETag: {0}</value></data>
+  <data name="Progress_LastModified" xml:space="preserve"><value>آخری ترمیم: {0}</value></data>
+  <data name="Progress_Checksum" xml:space="preserve"><value>متوقع چیک سم: {0}</value></data>
+  <data name="Progress_Parts" xml:space="preserve"><value>حصے: {0}</value></data>
+  <data name="Progress_ResumeYes" xml:space="preserve"><value>معاون</value></data>
+  <data name="Progress_ResumeNo" xml:space="preserve"><value>سرور معاون نہیں</value></data>
+  <data name="Progress_LimitInvalid" xml:space="preserve"><value>حد KB/s کے پورے عدد میں درج کریں۔</value></data>
+  <data name="Main_ConnectionLost" xml:space="preserve"><value>Velocity سروس سے رابطہ ٹوٹ گیا۔ ڈاؤن لوڈ محفوظ ہیں؛ جاری رکھنے کے لیے Velocity دوبارہ کھولیں۔</value></data>
+  <data name="Main_StatusCounts" xml:space="preserve"><value>{0} ڈاؤن لوڈ · {1} فعال</value></data>
+  <data name="Main_StatusQueued" xml:space="preserve"><value> · {0} قطار میں</value></data>
+  <data name="Main_StatusQuota" xml:space="preserve"><value> · ڈاؤن لوڈ کوٹا پورا ہو گیا</value></data>
+  <data name="Main_TotalSpeed" xml:space="preserve"><value>کل {0}</value></data>
+  <data name="Main_AllDownloads" xml:space="preserve"><value>تمام ڈاؤن لوڈز</value></data>
+  <data name="Main_QueuesNode" xml:space="preserve"><value>قطاریں</value></data>
+  <data name="Main_Unfinished" xml:space="preserve"><value>نامکمل</value></data>
+  <data name="Main_Finished" xml:space="preserve"><value>مکمل</value></data>
+  <data name="Main_NDownloads" xml:space="preserve"><value>{0} ڈاؤن لوڈ</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} کو فہرست سے ہٹا کر ڈاؤن لوڈ شدہ فائلیں ری سائیکل بن میں بھیجیں؟</value></data>
+  <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>{0} کو فہرست سے ہٹائیں؟ ڈاؤن لوڈ شدہ فائلیں رکھی جاتی ہیں؛ نامکمل حصے حذف ہوتے ہیں۔</value></data>
+  <data name="Main_DeleteTitle" xml:space="preserve"><value>حذف کریں</value></data>
+  <data name="Main_RestartQuestion" xml:space="preserve"><value>«{0}» کو شروع سے دوبارہ ڈاؤن لوڈ کریں؟</value></data>
+  <data name="Main_RestartTitle" xml:space="preserve"><value>دوبارہ شروع کریں</value></data>
+  <data name="Main_RefreshTitle" xml:space="preserve"><value>ڈاؤن لوڈ کا پتہ تازہ کریں</value></data>
+  <data name="Main_RefreshPrompt" xml:space="preserve"><value>اس فائل کا نیا پتہ درج کریں (مثلاً ویب سائٹ سے کاپی کیا گیا تازہ لنک)۔ جاری رکھنے سے پہلے Velocity جانچتا ہے کہ یہ اسی فائل کی طرف اشارہ کرتا ہے۔</value></data>
+  <data name="Main_FileGone" xml:space="preserve"><value>فائل اب موجود نہیں:
+{0}</value></data>
+  <data name="Main_FolderMissing" xml:space="preserve"><value>فولڈر ابھی موجود نہیں:
+{0}</value></data>
+  <data name="Main_ExitWithActive" xml:space="preserve"><value>Velocity سے مکمل طور پر باہر نکلیں؟ {0} فعال یا قطار والے ڈاؤن لوڈ روک دیے جائیں گے اور Velocity کے اگلی بار شروع ہونے پر جاری رہیں گے۔</value></data>
+  <data name="Main_ExitQuestion" xml:space="preserve"><value>Velocity سے مکمل طور پر باہر نکلیں (ٹرے آئیکن سمیت)؟</value></data>
+  <data name="Main_ExitTitle" xml:space="preserve"><value>باہر نکلیں</value></data>
+  <data name="Main_AboutText" xml:space="preserve"><value>Velocity Download Manager
+
+ایپ ورژن {0}
+سروس ورژن {1}
+
+اوپن سورس ڈاؤن لوڈ منیجر۔ کوئی اشتہار نہیں، کوئی ٹیلی میٹری نہیں۔</value></data>
+  <data name="Main_AboutTitle" xml:space="preserve"><value>Velocity کے بارے میں</value></data>
+  <data name="Media_DefaultAudio" xml:space="preserve"><value>طے شدہ (شامل یا بہترین)</value></data>
+  <data name="Media_NeedAddress" xml:space="preserve"><value>.m3u8 یا .mpd اسٹریم کا http یا https پتہ درج کریں۔</value></data>
+  <data name="Media_Reading" xml:space="preserve"><value>اسٹریم پڑھا جا رہا ہے…</value></data>
+  <data name="Media_Drm" xml:space="preserve"><value>یہ اسٹریم DRM سے محفوظ ہے۔ Velocity محفوظ مواد ڈاؤن لوڈ نہیں کرتا۔</value></data>
+  <data name="Media_Live" xml:space="preserve"><value>یہ براہ راست اسٹریم ہے۔ صرف اختتام والے اسٹریم (ویڈیو آن ڈیمانڈ) ڈاؤن لوڈ ہو سکتے ہیں۔</value></data>
+  <data name="Media_Summary" xml:space="preserve"><value>{0} اسٹریم{1}: {2}، {3}، {4}۔</value></data>
+  <data name="Media_QualitiesOne" xml:space="preserve"><value>1 ویڈیو معیار</value></data>
+  <data name="Media_QualitiesMany" xml:space="preserve"><value>{0} ویڈیو معیار</value></data>
+  <data name="Media_AudioTracksOne" xml:space="preserve"><value>1 آڈیو ٹریک</value></data>
+  <data name="Media_AudioTracksMany" xml:space="preserve"><value>{0} آڈیو ٹریک</value></data>
+  <data name="Media_SubtitleTracksOne" xml:space="preserve"><value>1 سب ٹائٹل ٹریک</value></data>
+  <data name="Media_SubtitleTracksMany" xml:space="preserve"><value>{0} سب ٹائٹل ٹریک</value></data>
+  <data name="Media_NoFfmpegNeeded" xml:space="preserve"><value>FFmpeg کی ضرورت نہیں</value></data>
+  <data name="Media_NeedsFfmpeg" xml:space="preserve"><value>FFmpeg درکار (اختیارات ← میڈیا) جب تک اسٹریم پہلے سے اس فارمیٹ میں نہ ہو</value></data>
+  <data name="Media_FolderNotFull" xml:space="preserve"><value>فولڈر مکمل راستہ ہونا چاہیے، جیسے C:\Videos۔</value></data>
+  <data name="Queues_ActExit" xml:space="preserve"><value>Velocity سے باہر نکلیں</value></data>
+  <data name="Queues_ActHangup" xml:space="preserve"><value>ڈائل اپ / VPN کنکشن منقطع کریں</value></data>
+  <data name="Queues_ActSleep" xml:space="preserve"><value>کمپیوٹر کو سلیپ میں ڈالیں</value></data>
+  <data name="Queues_ActHibernate" xml:space="preserve"><value>کمپیوٹر کو ہائبرنیٹ کریں</value></data>
+  <data name="Queues_ActShutdown" xml:space="preserve"><value>کمپیوٹر بند کریں</value></data>
+  <data name="Queues_NotSaved" xml:space="preserve"><value>ابھی محفوظ نہیں</value></data>
+  <data name="Queues_Running" xml:space="preserve"><value>چل رہی ہے · {0} فعال، {1} منتظر</value></data>
+  <data name="Queues_Stopped" xml:space="preserve"><value>رکی ہوئی · {0} منتظر</value></data>
+  <data name="Queues_ErrParallel" xml:space="preserve"><value>ایک ساتھ ڈاؤن لوڈز 0–32 ہونے چاہییں۔</value></data>
+  <data name="Queues_ErrTime" xml:space="preserve"><value>وقت 07:30 جیسا ہونا چاہیے (24 گھنٹے کی گھڑی)۔</value></data>
+  <data name="Queues_ErrSync" xml:space="preserve"><value>ہم آہنگی کا وقفہ 0–10080 منٹ ہونا چاہیے۔</value></data>
+  <data name="Queues_ErrProgram" xml:space="preserve"><value>چلانے کے لیے موجود پروگرام منتخب کریں۔</value></data>
+  <data name="Queues_ProgramFilter" xml:space="preserve"><value>پروگرام|*.exe;*.bat;*.cmd|تمام فائلیں|*.*</value></data>
+  <data name="Queues_NewName" xml:space="preserve"><value>قطار {0}</value></data>
+  <data name="Queues_DeleteQuestion" xml:space="preserve"><value>قطار «{0}» حذف کریں؟ اس کے ڈاؤن لوڈ مرکزی قطار میں چلے جائیں گے۔</value></data>
+  <data name="Common_SaveToDialog" xml:space="preserve"><value>یہاں محفوظ کریں</value></data>
+  <data name="Grabber_StUnchanged" xml:space="preserve"><value>غیر تبدیل شدہ</value></data>
+  <data name="Grabber_StChanged" xml:space="preserve"><value>تبدیل شدہ</value></data>
+  <data name="Grabber_StAdded" xml:space="preserve"><value>شامل شدہ</value></data>
+  <data name="Grabber_StNew" xml:space="preserve"><value>نیا</value></data>
+  <data name="Grabber_KindPage" xml:space="preserve"><value>صفحہ</value></data>
+  <data name="Grabber_TplImages" xml:space="preserve"><value>تصاویر</value></data>
+  <data name="Grabber_TplAudio" xml:space="preserve"><value>آڈیو</value></data>
+  <data name="Grabber_TplVideo" xml:space="preserve"><value>ویڈیو فائلیں</value></data>
+  <data name="Grabber_TplDocuments" xml:space="preserve"><value>دستاویزات</value></data>
+  <data name="Grabber_TplSite" xml:space="preserve"><value>پوری سائٹ (صفحات اور ان میں استعمال ہونے والی ہر چیز)</value></data>
+  <data name="Grabber_TplCustom" xml:space="preserve"><value>اپنی مرضی (فائل کی اقسام چنیں)</value></data>
+  <data name="Grabber_ScopeSite" xml:space="preserve"><value>وہی سائٹ (سب ڈومینز سمیت)</value></data>
+  <data name="Grabber_ScopeHost" xml:space="preserve"><value>صرف وہی ہوسٹ نام</value></data>
+  <data name="Grabber_ScopeList" xml:space="preserve"><value>وہی ہوسٹ اور یہ ڈومین</value></data>
+  <data name="Grabber_ErrWhole" xml:space="preserve"><value>{0} پورا عدد ہونا چاہیے۔</value></data>
+  <data name="Grabber_ErrKb" xml:space="preserve"><value>{0} کلو بائٹس کا عدد یا خالی ہونا چاہیے۔</value></data>
+  <data name="Grabber_FieldMinSize" xml:space="preserve"><value>کم از کم سائز</value></data>
+  <data name="Grabber_FieldMaxSize" xml:space="preserve"><value>زیادہ سے زیادہ سائز</value></data>
+  <data name="Grabber_FieldDepth" xml:space="preserve"><value>لنک کی گہرائی</value></data>
+  <data name="Grabber_FieldPages" xml:space="preserve"><value>صفحات کی حد</value></data>
+  <data name="Grabber_FieldFiles" xml:space="preserve"><value>فائلوں کی حد</value></data>
+  <data name="Grabber_FieldDelay" xml:space="preserve"><value>درخواستوں کے درمیان وقفہ</value></data>
+  <data name="Grabber_FieldRerun" xml:space="preserve"><value>دوبارہ چلانے کا وقفہ</value></data>
+  <data name="Grabber_Saved" xml:space="preserve"><value>پروجیکٹ محفوظ ہو گیا۔</value></data>
+  <data name="Grabber_DeleteQuestion" xml:space="preserve"><value>پروجیکٹ «{0}» حذف کریں؟ پہلے سے ڈاؤن لوڈ شدہ فائلیں اپنی جگہ رہیں گی۔</value></data>
+  <data name="Grabber_ExportTitle" xml:space="preserve"><value>گریبر پروجیکٹ برآمد کریں</value></data>
+  <data name="Grabber_FileFilter" xml:space="preserve"><value>گریبر پروجیکٹ (*.vdmgrab.json)|*.vdmgrab.json</value></data>
+  <data name="Grabber_ImportTitle" xml:space="preserve"><value>گریبر پروجیکٹ درآمد کریں</value></data>
+  <data name="Grabber_FileFilterAll" xml:space="preserve"><value>گریبر پروجیکٹ (*.vdmgrab.json)|*.vdmgrab.json|تمام فائلیں|*.*</value></data>
+  <data name="Grabber_ImportFailed" xml:space="preserve"><value>یہ فائل گریبر پروجیکٹ کے طور پر نہیں پڑھی جا سکی: {0}</value></data>
+  <data name="Grabber_Imported" xml:space="preserve"><value>درآمد ہو گیا۔ ترتیبات دیکھیں، پھر محفوظ کریں یا سائٹ دیکھیں۔</value></data>
+  <data name="Grabber_FileCountOne" xml:space="preserve"><value>1 فائل</value></data>
+  <data name="Grabber_FileCountMany" xml:space="preserve"><value>{0} فائلیں</value></data>
+  <data name="Grabber_PagesOne" xml:space="preserve"><value>1 صفحہ</value></data>
+  <data name="Grabber_PagesMany" xml:space="preserve"><value>{0} صفحات</value></data>
+  <data name="Grabber_AddressesOne" xml:space="preserve"><value>1 پتہ</value></data>
+  <data name="Grabber_AddressesMany" xml:space="preserve"><value>{0} پتے</value></data>
+  <data name="Grabber_Counts" xml:space="preserve"><value>{1} پر {0} ملے</value></data>
+  <data name="Grabber_CountsErrors" xml:space="preserve"><value>، {0} پڑھے نہ جا سکے</value></data>
+  <data name="Grabber_RunExploring" xml:space="preserve"><value>دیکھا جا رہا ہے… {0}</value></data>
+  <data name="Grabber_RunReady" xml:space="preserve"><value>مکمل: {0}{1}۔ فائلیں چنیں اور «منتخب ڈاؤن لوڈ کریں» پر کلک کریں۔</value></data>
+  <data name="Grabber_RunDownloading" xml:space="preserve"><value>ڈاؤن لوڈ شامل ہو گئے ({0}){1}۔</value></data>
+  <data name="Grabber_RunStopped" xml:space="preserve"><value>روک دیا گیا: {0}{1}۔</value></data>
+  <data name="Grabber_RunFailed" xml:space="preserve"><value>ناکام: {0}</value></data>
+  <data name="Grabber_RunNew" xml:space="preserve"><value>آغاز کا پتہ درج کریں، کیا جمع کرنا ہے چنیں، پھر «سائٹ دیکھیں» پر کلک کریں۔</value></data>
+  <data name="Grabber_RunIdle" xml:space="preserve"><value>ابھی نہیں دیکھا گیا۔</value></data>
+  <data name="Grabber_Selected" xml:space="preserve"><value>{1} میں سے {0} منتخب</value></data>
+  <data name="Grabber_SelectedBytes" xml:space="preserve"><value> ({0} معلوم)</value></data>
+  <data name="Grabber_AddedOne" xml:space="preserve"><value>1 ڈاؤن لوڈ شامل ہوا۔</value></data>
+  <data name="Grabber_AddedMany" xml:space="preserve"><value>{0} ڈاؤن لوڈ شامل ہوئے۔</value></data>
+  <data name="Options_PwSaved" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="Options_PwNotSet" xml:space="preserve"><value>مقرر نہیں</value></data>
+  <data name="Options_ProxyPwSaved" xml:space="preserve"><value>پاس ورڈ محفوظ ہے۔ اسے رکھنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="Options_NmHostMissing" xml:space="preserve"><value>vdm-nmhost.exe، Velocity.exe کے ساتھ نہیں ملا۔</value></data>
+  <data name="Options_ExtHelp" xml:space="preserve"><value>1. "ان براؤزرز کے ڈاؤن لوڈ پکڑیں" میں اپنا براؤزر منتخب کریں اور "ٹھیک ہے" پر کلک کریں۔
+2. اپنے براؤزر میں Velocity ایکسٹینشن انسٹال کریں:
+   • Chrome، Edge، Brave، Opera، Vivaldi: ایکسٹینشنز کا صفحہ کھولیں، Developer mode آن کریں، «Load unpacked» چنیں اور Velocity کے انسٹال فولڈر میں «browser-extension\chromium» فولڈر منتخب کریں۔
+   • Firefox: Velocity کے انسٹال فولڈر سے دستخط شدہ ایڈ آن فائل انسٹال کریں۔
+3. براؤزر ٹول بار میں Velocity بٹن پر کلک کریں: اس پر «Connected» لکھا ہونا چاہیے۔</value></data>
+  <data name="Options_ExtHelpTitle" xml:space="preserve"><value>براؤزر ایکسٹینشن انسٹال کریں</value></data>
+  <data name="Options_NewCategory" xml:space="preserve"><value>نیا زمرہ</value></data>
+  <data name="Options_ErrDefaultDir" xml:space="preserve"><value>طے شدہ فولڈر مکمل راستہ ہونا چاہیے۔</value></data>
+  <data name="Options_ErrTempDir" xml:space="preserve"><value>عارضی فولڈر مکمل راستہ یا خالی ہونا چاہیے۔</value></data>
+  <data name="Options_ErrTimeout" xml:space="preserve"><value>ٹائم آؤٹ 5–300 سیکنڈ ہونا چاہیے۔</value></data>
+  <data name="Options_ErrRetries" xml:space="preserve"><value>دوبارہ کوششیں 0–1000 ہونی چاہییں۔</value></data>
+  <data name="Options_ErrCategory" xml:space="preserve"><value>زمرہ «{0}» کو نام اور مکمل فولڈر راستہ چاہیے۔</value></data>
+  <data name="Options_ErrFfmpeg" xml:space="preserve"><value>دیے گئے راستے پر FFmpeg نہیں ملا۔</value></data>
+  <data name="Options_ErrScanner" xml:space="preserve"><value>وائرس اسکینر موجود پروگرام کا مکمل راستہ ہونا چاہیے۔</value></data>
+  <data name="Options_ErrNoDefender" xml:space="preserve"><value>Microsoft Defender نہیں ملا۔ وائرس اسکینر پروگرام چنیں یا اسکیننگ بند کریں۔</value></data>
+  <data name="Options_ErrUpdateUrl" xml:space="preserve"><value>اپ ڈیٹ کا پتہ https:// سے شروع ہونا چاہیے۔</value></data>
+  <data name="Options_ErrQuota" xml:space="preserve"><value>کوٹا کو MB اور گھنٹوں کا مثبت عدد چاہیے۔</value></data>
+  <data name="Options_ErrMinSize" xml:space="preserve"><value>کم از کم سائز KB کا پورا عدد ہونا چاہیے۔</value></data>
+  <data name="Options_ErrSpeed" xml:space="preserve"><value>رفتار کی حد KB/s کا پورا عدد ہونی چاہیے (0 = لامحدود)۔</value></data>
+  <data name="Options_ErrPerHost" xml:space="preserve"><value>فی سرور کنکشن 0–64 ہونے چاہییں۔</value></data>
+  <data name="Options_ErrProxy" xml:space="preserve"><value>پراکسی کا پتہ درج کریں، جیسے http://proxy:8080۔</value></data>
+  <data name="Options_FfmpegAuto" xml:space="preserve"><value>خودکار: Velocity کے ساتھ یا PATH پر موجود ffmpeg.exe (اگر ہو)۔</value></data>
+  <data name="Options_FfmpegFound" xml:space="preserve"><value>مل گیا۔</value></data>
+  <data name="Options_FfmpegNotFound" xml:space="preserve"><value>اس راستے پر نہیں ملا۔</value></data>
+  <data name="Options_PickFfmpeg" xml:space="preserve"><value>ffmpeg.exe منتخب کریں</value></data>
+  <data name="Options_FfmpegFilter" xml:space="preserve"><value>ffmpeg.exe|ffmpeg.exe|پروگرام (*.exe)|*.exe</value></data>
+  <data name="Options_DefenderMissing" xml:space="preserve"><value>اس کمپیوٹر پر Microsoft Defender نہیں ملا۔ اسکینر پروگرام چنیں۔</value></data>
+  <data name="Options_DefenderUsed" xml:space="preserve"><value>Microsoft Defender استعمال ہوگا ({0})۔</value></data>
+  <data name="Options_ProgramMissing" xml:space="preserve"><value>پروگرام نہیں ملا۔</value></data>
+  <data name="Options_ExeFilter" xml:space="preserve"><value>پروگرام (*.exe)|*.exe</value></data>
+  <data name="Options_PickScanner" xml:space="preserve"><value>وائرس اسکینر منتخب کریں</value></data>
+  <data name="Updates_LastChecked" xml:space="preserve"><value> آخری بار دیکھا: {0}۔</value></data>
+  <data name="Updates_NoKey" xml:space="preserve"><value>Velocity کے اس بلڈ ({0}) میں اپ ڈیٹ کلید نہیں، اس لیے یہ اپ ڈیٹس کی تصدیق یا انسٹال نہیں کر سکتا۔ نئے ورژن ناشر سے حاصل کریں۔</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>اپ ڈیٹس دیکھی جا رہی ہیں…</value></data>
+  <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} دستیاب ہے ({1})۔ آپ کے پاس {2} ہے۔</value></data>
+  <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} تازہ ترین ہے۔</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Velocity {0} ڈاؤن لوڈ ہو رہا ہے…</value></data>
+  <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} ڈاؤن لوڈ اور تصدیق شدہ ہے۔ اپ ڈیٹ کے لیے اسے انسٹال کریں۔</value></data>
+  <data name="Updates_Failed" xml:space="preserve"><value>اپ ڈیٹ کی جانچ ناکام ہوئی۔</value></data>
+  <data name="Updates_Current" xml:space="preserve"><value>آپ کے پاس Velocity {0} ہے۔</value></data>
+  <data name="Updates_More" xml:space="preserve"><value>مزید: {0}</value></data>
+  <data name="Updates_NeedAddress" xml:space="preserve"><value>پہلے اپ ڈیٹ کا پتہ درج کریں۔</value></data>
+  <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity بند ہو جائے گا اور انسٹالر شروع ہوگا۔ جاری ڈاؤن لوڈ رک جائیں گے اور اپ ڈیٹ کے بعد جاری رہیں گے۔
+
+ابھی انسٹال کریں؟</value></data>
+  <data name="Updates_InstallTitle" xml:space="preserve"><value>اپ ڈیٹ انسٹال کریں</value></data>
+  <data name="Options_Language" xml:space="preserve"><value>_زبان</value></data>
+  <data name="Options_LanguageName" xml:space="preserve"><value>زبان</value></data>
+  <data name="Options_LanguageWindows" xml:space="preserve"><value>Windows جیسی</value></data>
+  <data name="Options_LanguageRestart" xml:space="preserve"><value>Velocity دوبارہ کھولنے پر لاگو ہوگی۔</value></data>
+  <data name="Main_QueueLabel" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Main_QueueRunning" xml:space="preserve"><value>چل رہی ہے</value></data>
+  <data name="Main_QueueStopped" xml:space="preserve"><value>رکی ہوئی</value></data>
+  <data name="Main_QueueDetails" xml:space="preserve"><value>{0}: {1}، {2} ڈاؤن لوڈ ہو رہے ہیں، {3} منتظر</value></data>
+  <data name="Data_Synchronization" xml:space="preserve"><value>ہم آہنگی</value></data>
+  <data name="Data_Compressed" xml:space="preserve"><value>کمپریسڈ</value></data>
+  <data name="Data_Documents" xml:space="preserve"><value>دستاویزات</value></data>
+  <data name="Data_Music" xml:space="preserve"><value>موسیقی</value></data>
+  <data name="Data_Programs" xml:space="preserve"><value>پروگرام</value></data>
+  <data name="Data_Video" xml:space="preserve"><value>ویڈیو</value></data>
+  <data name="Data_Images" xml:space="preserve"><value>تصاویر</value></data>
+  <data name="Queues_ShowCalendar" xml:space="preserve"><value>کیلنڈر دکھائیں</value></data>
+  <data name="Queues_SelectDate" xml:space="preserve"><value>تاریخ منتخب کریں</value></data>
+  <data name="Options_YtdlpAbout" xml:space="preserve"><value>ویڈیو صفحات (YouTube اور بہت سی دوسری سائٹیں) yt-dlp سے پڑھے جاتے ہیں، جو Velocity کے ساتھ انسٹال ہونے والا مفت پروگرام ہے؛ پھر Velocity خود ویڈیو ڈاؤن لوڈ کرتا ہے۔ DRM سے محفوظ سروسز معاون نہیں۔ صرف وہی ویڈیوز ڈاؤن لوڈ کریں جن کی آپ کو اجازت ہو۔</value></data>
+  <data name="Options_YtdlpUse" xml:space="preserve"><value>yt-dlp سے ویب صفحات پر _ویڈیوز تلاش کریں</value></data>
+  <data name="Options_YtdlpProgram" xml:space="preserve"><value>yt-dlp _پروگرام (خالی = Velocity کے ساتھ انسٹال شدہ نقل)</value></data>
+  <data name="Options_YtdlpPath" xml:space="preserve"><value>yt-dlp کا راستہ</value></data>
+  <data name="Options_YtdlpUpdate" xml:space="preserve"><value>yt-dlp _اپ ڈیٹ کریں</value></data>
+  <data name="Options_YtdlpState" xml:space="preserve"><value>yt-dlp {0} تیار ہے۔ {1}</value></data>
+  <data name="Options_YtdlpMissing" xml:space="preserve"><value>yt-dlp نہیں ملا: ویڈیو صفحات نہیں پڑھے جا سکتے۔</value></data>
+  <data name="Options_YtdlpJs" xml:space="preserve"><value>JavaScript رن ٹائم: {0}۔</value></data>
+  <data name="Options_YtdlpNoJs" xml:space="preserve"><value>کوئی JavaScript رن ٹائم نہیں ملا: YouTube کم معیار پیش کر سکتا ہے۔ Node.js یا Deno انسٹال کرنا مددگار ہے۔</value></data>
+  <data name="Options_YtdlpUpdating" xml:space="preserve"><value>yt-dlp اپ ڈیٹ ہو رہا ہے…</value></data>
+  <data name="Options_YtdlpUpdateTip" xml:space="preserve"><value>سائٹیں اکثر بدلتی ہیں: جب کسی سائٹ کی ویڈیوز کام کرنا چھوڑ دیں تو yt-dlp اپ ڈیٹ کریں (GitHub سے رابطہ کرتا ہے)۔</value></data>
+  <data name="Media_ReadingPage" xml:space="preserve"><value>ویڈیو صفحہ پڑھا جا رہا ہے…</value></data>
+  <data name="AddUrl_TooMany" xml:space="preserve"><value>ایک پیٹرن زیادہ سے زیادہ {0} پتوں کی نمائندگی کر سکتا ہے۔</value></data>
+  <data name="AddUrl_PatternTip" xml:space="preserve"><value>بیچ ڈاؤن لوڈ: پتے میں [1-20]، [001-120] یا [a-z] پوری سیریز شامل کرتا ہے۔</value></data>
+  <data name="Main_DropTarget" xml:space="preserve"><value>_ڈراپ ٹارگٹ</value></data>
+  <data name="DropTarget_Name" xml:space="preserve"><value>Velocity سے ڈاؤن لوڈ کرنے کے لیے لنکس یہاں چھوڑیں</value></data>
+  <data name="DropTarget_Open" xml:space="preserve"><value>Velocity _کھولیں</value></data>
+  <data name="DropTarget_Hide" xml:space="preserve"><value>ڈراپ ٹارگٹ _چھپائیں</value></data>
+  <data name="Main_ImportList" xml:space="preserve"><value>فہرست _درآمد کریں…</value></data>
+  <data name="Main_ExportList" xml:space="preserve"><value>فہرست _برآمد کریں…</value></data>
+  <data name="Main_BackupSettings" xml:space="preserve"><value>ترتیبات کا _بیک اپ…</value></data>
+  <data name="Main_RestoreSettings" xml:space="preserve"><value>ترتیبات _بحال کریں…</value></data>
+  <data name="Main_ListFilter" xml:space="preserve"><value>ڈاؤن لوڈ فہرستیں (*.txt;*.ef2)|*.txt;*.ef2|تمام فائلیں (*.*)|*.*</value></data>
+  <data name="Main_ExportFilter" xml:space="preserve"><value>ٹیکسٹ فائل، ہر سطر میں ایک پتہ (*.txt)|*.txt|IDM برآمد (*.ef2)|*.ef2</value></data>
+  <data name="Main_SettingsFilter" xml:space="preserve"><value>Velocity ترتیبات (*.json)|*.json</value></data>
+  <data name="Main_ImportEmpty" xml:space="preserve"><value>اس فائل میں کوئی ڈاؤن لوڈ پتہ نہیں ملا۔</value></data>
+  <data name="Main_ImportTitle" xml:space="preserve"><value>{0} ڈاؤن لوڈ درآمد کریں</value></data>
+  <data name="Main_ExportDone" xml:space="preserve"><value>{0} پتے {1} میں محفوظ ہو گئے۔</value></data>
+  <data name="Main_RestoreQuestion" xml:space="preserve"><value>تمام موجودہ ترتیبات کو اس بیک اپ والی ترتیبات سے بدلیں؟ پاس ورڈ بیک اپ کا حصہ نہیں اور جوں کے توں رہتے ہیں۔</value></data>
+  <data name="Main_RestoreDone" xml:space="preserve"><value>ترتیبات بحال ہو گئیں۔</value></data>
+  <data name="Main_NotABackup" xml:space="preserve"><value>یہ فائل Velocity ترتیبات کا بیک اپ نہیں ہے۔</value></data>
+  <data name="Main_ColPage" xml:space="preserve"><value>ویب صفحہ</value></data>
+  <data name="Main_TextSize" xml:space="preserve"><value>متن کا _سائز</value></data>
+  <data name="Main_TextNormal" xml:space="preserve"><value>_عام</value></data>
+  <data name="Main_TextLarge" xml:space="preserve"><value>_بڑا</value></data>
+  <data name="Main_TextLarger" xml:space="preserve"><value>_بہت بڑا</value></data>
+  <data name="Options_DoubleClick" xml:space="preserve"><value>ڈاؤن لوڈ پر _ڈبل کلک</value></data>
+  <data name="Options_DoubleClickOpen" xml:space="preserve"><value>فائل (مکمل ہو تو) یا اس کی ونڈو کھولتا ہے</value></data>
+  <data name="Options_DoubleClickProperties" xml:space="preserve"><value>ڈاؤن لوڈ کی ونڈو کھولتا ہے</value></data>
+  <data name="Options_DoubleClickFolder" xml:space="preserve"><value>فولڈر کھولتا ہے</value></data>
+  <data name="Options_PanelMinKb" xml:space="preserve"><value>میڈیا فائلیں اس سائز سے پیش کریں (_KB)</value></data>
+  <data name="Options_PanelAudio" xml:space="preserve"><value>پینل میں «صرف _آڈیو» پیش کریں</value></data>
+  <data name="Options_ErrPanelMinKb" xml:space="preserve"><value>کم از کم میڈیا فائل سائز KB کا پورا عدد ہونا چاہیے۔</value></data>
+  <data name="Cmd_MoveRename" xml:space="preserve"><value>_منتقل یا نام تبدیل کریں…</value></data>
+  <data name="Main_MoveTitle" xml:space="preserve"><value>منتقل یا نام تبدیل کریں</value></data>
+  <data name="Main_MovePrompt" xml:space="preserve"><value>نیا فولڈر اور فائل کا نام (مکمل راستہ):</value></data>
+  <data name="Options_HistoryDays" xml:space="preserve"><value>مکمل ڈاؤن لوڈز کو اتنے دن بعد _فہرست سے ہٹائیں (0 = کبھی نہیں)</value></data>
+  <data name="Options_HistoryHint" xml:space="preserve"><value>صرف فہرست کا اندراج ہٹتا ہے؛ ڈاؤن لوڈ شدہ فائلیں کبھی حذف نہیں ہوتیں۔</value></data>
+  <data name="Options_ErrHistoryDays" xml:space="preserve"><value>دنوں کی تعداد پورا عدد ہونی چاہیے (0 = کبھی نہیں)۔</value></data>
+  <data name="Options_HistoryDaysName" xml:space="preserve"><value>مکمل ڈاؤن لوڈز کے فہرست سے ہٹنے تک دن</value></data>
+  <data name="Options_PanelMinKbName" xml:space="preserve"><value>پیش کی جانے والی سب سے چھوٹی میڈیا فائل، KB میں</value></data>
+  <data name="Main_Toolbar" xml:space="preserve"><value>_ٹول بار</value></data>
+  <data name="Main_ToolbarButtons" xml:space="preserve"><value>_بٹن</value></data>
+  <data name="Main_ToolbarIconsText" xml:space="preserve"><value>آئیکن _اور متن</value></data>
+  <data name="Main_ToolbarIcons" xml:space="preserve"><value>صرف _آئیکن</value></data>
+  <data name="Main_ToolbarText" xml:space="preserve"><value>صرف _متن</value></data>
+  <data name="Main_ToolbarLarge" xml:space="preserve"><value>_بڑے بٹن</value></data>
+  <data name="Options_ConnType" xml:space="preserve"><value>کنکشن کی _قسم</value></data>
+  <data name="Options_ConnCustom" xml:space="preserve"><value>اپنی مرضی</value></data>
+  <data name="Options_ConnSlow" xml:space="preserve"><value>سست (موبائل، سیٹلائٹ؛ 10 Mbit/s سے کم)</value></data>
+  <data name="Options_ConnMedium" xml:space="preserve"><value>درمیانہ (DSL؛ 10–50 Mbit/s)</value></data>
+  <data name="Options_ConnHigh" xml:space="preserve"><value>تیز (کیبل، فائبر؛ 50–500 Mbit/s)</value></data>
+  <data name="Options_ConnVeryHigh" xml:space="preserve"><value>بہت تیز (فائبر؛ 500 Mbit/s سے زیادہ)</value></data>
+  <data name="Options_ConnTypeHint" xml:space="preserve"><value>فی ڈاؤن لوڈ کنکشن، فی سرور کنکشن اور ایک ساتھ ڈاؤن لوڈز مقرر کرتا ہے۔</value></data>
+  <data name="Main_Skin" xml:space="preserve"><value>_اسکن</value></data>
+  <data name="Main_InstallSkin" xml:space="preserve"><value>اسکن _انسٹال کریں…</value></data>
+  <data name="Main_RemoveSkin" xml:space="preserve"><value>یہ اسکن _ہٹائیں</value></data>
+  <data name="Main_SkinFilter" xml:space="preserve"><value>Velocity اسکنز (*.vdmskin)|*.vdmskin|ZIP فائلیں (*.zip)|*.zip</value></data>
+  <data name="Main_SkinInvalid" xml:space="preserve"><value>یہ فائل قابلِ استعمال Velocity اسکن نہیں: {0}</value></data>
+  <data name="Main_SkinBuiltIn" xml:space="preserve"><value>«{0}» ایک بلٹ اِن اسکن کا نام ہے؛ اسکن کی id تبدیل کریں۔</value></data>
+  <data name="Main_SkinRemoveQuestion" xml:space="preserve"><value>اسکن «{0}» ہٹائیں؟</value></data>
+  <data name="Addr_Title" xml:space="preserve"><value>ڈاؤن لوڈ کے لیے نیا پتہ درج کریں</value></data>
+  <data name="Addr_UseAuthorization" xml:space="preserve"><value>لاگ ان استعمال کریں</value></data>
+  <data name="Cat_Exists" xml:space="preserve"><value>اس نام کا زمرہ پہلے سے موجود ہے۔</value></data>
+  <data name="Cat_Folder" xml:space="preserve"><value>اس زمرے کی فائلیں اس فولڈر میں محفوظ کریں:</value></data>
+  <data name="Cat_Properties" xml:space="preserve"><value>زمرے کی خصوصیات</value></data>
+  <data name="Cat_Sites" xml:space="preserve"><value>ان سائٹس کی فائلیں خود بخود اس زمرے میں رکھیں:</value></data>
+  <data name="Cat_Types" xml:space="preserve"><value>یہ فائل اقسام خود بخود اس زمرے میں رکھیں:</value></data>
+  <data name="Cmd_AddBatch" xml:space="preserve"><value>_بیچ ڈاؤن لوڈ شامل کریں...</value></data>
+  <data name="Cmd_OpenWith" xml:space="preserve"><value>اس _سے کھولیں...</value></data>
+  <data name="Cmd_ShowDownload" xml:space="preserve"><value>ڈاؤن لوڈ _ونڈو دکھائیں</value></data>
+  <data name="Done_DontShow" xml:space="preserve"><value>یہ ڈائیلاگ دوبارہ نہ دکھائیں</value></data>
+  <data name="Done_Downloaded" xml:space="preserve"><value>ڈاؤن لوڈ شدہ {0}</value></data>
+  <data name="Done_Drag" xml:space="preserve"><value>فائل کو فولڈر یا پروگرام میں نقل کرنے کے لیے یہ آئیکن گھسیٹیں</value></data>
+  <data name="Done_OpenWith" xml:space="preserve"><value>اس سے کھولیں...</value></data>
+  <data name="Done_SavedAs" xml:space="preserve"><value>فائل اس نام سے محفوظ ہوئی</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>ڈاؤن لوڈ مکمل</value></data>
+  <data name="Fmt_Bytes" xml:space="preserve"><value>{0}  بائٹس</value></data>
+  <data name="Info_AskingServer" xml:space="preserve"><value>سرور سے پوچھا جا رہا ہے...</value></data>
+  <data name="Info_Later" xml:space="preserve"><value>_بعد میں ڈاؤن لوڈ کریں</value></data>
+  <data name="Info_Remember" xml:space="preserve"><value>"{0}" زمرے کے لیے یہ راستہ یاد رکھیں</value></data>
+  <data name="Info_SaveAs" xml:space="preserve"><value>بطور محفوظ کریں</value></data>
+  <data name="Info_Title" xml:space="preserve"><value>ڈاؤن لوڈ فائل کی معلومات</value></data>
+  <data name="Info_Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Keys_Force" xml:space="preserve"><value>Velocity سے لازمی ڈاؤن لوڈ کی کلید (لنک پر کلک کرتے وقت دبائے رکھیں):</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>کوئی نہیں</value></data>
+  <data name="Keys_Prevent" xml:space="preserve"><value>Velocity سے ڈاؤن لوڈ روکنے کی کلید (لنک پر کلک کرتے وقت دبائے رکھیں):</value></data>
+  <data name="Keys_Title" xml:space="preserve"><value>خصوصی کلیدوں کا استعمال</value></data>
+  <data name="Main_Arrange" xml:space="preserve"><value>فائلیں _ترتیب دیں</value></data>
+  <data name="Main_ArrangeNewest" xml:space="preserve"><value>شامل کرنے کی ترتیب سے (نئی پہلے)</value></data>
+  <data name="Main_ColDescription" xml:space="preserve"><value>تفصیل</value></data>
+  <data name="Main_ColLastTry" xml:space="preserve"><value>آخری کوشش</value></data>
+  <data name="Main_ColQ" xml:space="preserve"><value>ق</value></data>
+  <data name="Main_ColTransferRate" xml:space="preserve"><value>منتقلی کی رفتار</value></data>
+  <data name="Main_DeleteCategoryQuestion" xml:space="preserve"><value>زمرہ "{0}" حذف کریں؟ اس کے ڈاؤن لوڈ اور فائلیں باقی رہیں گی۔</value></data>
+  <data name="Main_DeleteCompletedQuestion" xml:space="preserve"><value>تمام مکمل ڈاؤن لوڈ فہرست سے ہٹائیں؟ ڈاؤن لوڈ شدہ فائلیں باقی رہیں گی۔</value></data>
+  <data name="Main_EditCategory" xml:space="preserve"><value>_خصوصیات...</value></data>
+  <data name="Main_File" xml:space="preserve"><value>_فائل</value></data>
+  <data name="Main_GrabberProjects" xml:space="preserve"><value>گرابر پروجیکٹس</value></data>
+  <data name="Main_HideCategories" xml:space="preserve"><value>زمرے چھپائیں</value></data>
+  <data name="Main_ShowCategories" xml:space="preserve"><value>_زمرے</value></data>
+  <data name="Main_ShowStatusBar" xml:space="preserve"><value>_اسٹیٹس بار</value></data>
+  <data name="Main_TellBody" xml:space="preserve"><value>میں فائلیں ڈاؤن لوڈ کرنے کے لیے Velocity Download Manager استعمال کرتا/کرتی ہوں۔ یہ تیز ہے، رکے ہوئے ڈاؤن لوڈ جاری رکھتا ہے اور براؤزر کے ساتھ کام کرتا ہے۔</value></data>
+  <data name="Menus_All" xml:space="preserve"><value>تمام لنکس ڈاؤن لوڈ کریں</value></data>
+  <data name="Menus_Link" xml:space="preserve"><value>Velocity سے ڈاؤن لوڈ کریں (لنکس)</value></data>
+  <data name="Menus_Media" xml:space="preserve"><value>تصاویر، ویڈیو اور آڈیو ڈاؤن لوڈ کریں</value></data>
+  <data name="Menus_Selection" xml:space="preserve"><value>منتخب لنکس ڈاؤن لوڈ کریں</value></data>
+  <data name="Menus_Text" xml:space="preserve"><value>براؤزر کے سیاقی مینو میں یہ آئٹم دکھائیں:</value></data>
+  <data name="Menus_Title" xml:space="preserve"><value>براؤزرز کا سیاقی مینو</value></data>
+  <data name="Opt_AddBrowser" xml:space="preserve"><value>براؤزر شامل کریں...</value></data>
+  <data name="Opt_AddressList" xml:space="preserve"><value>ان پتوں سے خود بخود ڈاؤن لوڈ شروع نہ کریں (ہر سطر میں ایک، مثلاً example.com/files/):</value></data>
+  <data name="Opt_AllOther" xml:space="preserve"><value>باقی تمام فائل اقسام</value></data>
+  <data name="Opt_AutoTypes" xml:space="preserve"><value>یہ فائل اقسام خود بخود ڈاؤن لوڈ کریں:</value></data>
+  <data name="Opt_CaptureFrom" xml:space="preserve"><value>ان براؤزرز کے ڈاؤن لوڈ پکڑیں:</value></data>
+  <data name="Opt_CategoryFolder" xml:space="preserve"><value>"{0}" زمرے کا طے شدہ ڈاؤن لوڈ فولڈر</value></data>
+  <data name="Opt_CategoryTypes" xml:space="preserve"><value>یہ فائل اقسام خود بخود "{0}" زمرے میں رکھیں:</value></data>
+  <data name="Opt_CustomizeProgress" xml:space="preserve"><value>"ڈاؤن لوڈ کی پیش رفت" ڈائیلاگ حسبِ منشا بنائیں</value></data>
+  <data name="Opt_Default" xml:space="preserve"><value>طے شدہ</value></data>
+  <data name="Opt_DefaultMax" xml:space="preserve"><value>طے شدہ زیادہ سے زیادہ کنکشن</value></data>
+  <data name="Opt_DeleteItem" xml:space="preserve"><value>حذف کریں</value></data>
+  <data name="Opt_DialConnection" xml:space="preserve"><value>کنکشن</value></data>
+  <data name="Opt_DialNote" xml:space="preserve"><value>شیڈول سے شروع ہونے والی قطاریں اس کنکشن کے بننے تک انتظار کرتی ہیں۔</value></data>
+  <data name="Opt_DialupTab" xml:space="preserve"><value>ڈائل اپ / VPN</value></data>
+  <data name="Opt_DupAdd" xml:space="preserve"><value>نقل کو نمبر والے فائل نام سے شامل کریں</value></data>
+  <data name="Opt_DupAsk" xml:space="preserve"><value>ڈائیلاگ دکھائیں اور پوچھیں کہ کیا کرنا ہے</value></data>
+  <data name="Opt_Duplicate" xml:space="preserve"><value>اگر ڈاؤن لوڈ کا دہرا لنک شامل کیا جائے:</value></data>
+  <data name="Opt_Edit" xml:space="preserve"><value>ترمیم...</value></data>
+  <data name="Opt_EditList" xml:space="preserve"><value>فہرست میں ترمیم ...</value></data>
+  <data name="Opt_ErrDialEntry" xml:space="preserve"><value>پہلے ڈائل اپ یا VPN کنکشن منتخب کریں۔</value></data>
+  <data name="Opt_ErrLogin" xml:space="preserve"><value>سائٹ کا پتہ درج کریں۔</value></data>
+  <data name="Opt_ErrRedial" xml:space="preserve"><value>دوبارہ کوششیں 0–1000 اور درمیانی وقت 1–3600 سیکنڈ ہونا چاہیے۔</value></data>
+  <data name="Opt_Event" xml:space="preserve"><value>واقعہ</value></data>
+  <data name="Opt_Exceptions" xml:space="preserve"><value>مستثنیات</value></data>
+  <data name="Opt_FileTypes" xml:space="preserve"><value>فائل اقسام</value></data>
+  <data name="Opt_HeadConnection" xml:space="preserve"><value>کنکشن کی قسم</value></data>
+  <data name="Opt_HeadDialup" xml:space="preserve"><value>ڈائل اپ / VPN کی ترتیبات</value></data>
+  <data name="Opt_HeadDownloads" xml:space="preserve"><value>ڈاؤن لوڈ کی طے شدہ ترتیبات</value></data>
+  <data name="Opt_HeadFileTypes" xml:space="preserve"><value>ڈاؤن لوڈ ہونے والی فائل اقسام</value></data>
+  <data name="Opt_HeadGeneral" xml:space="preserve"><value>براؤزر/سسٹم انضمام</value></data>
+  <data name="Opt_HeadLogins" xml:space="preserve"><value>سرورز/سائٹس کے صارف نام اور پاس ورڈ</value></data>
+  <data name="Opt_HeadMore" xml:space="preserve"><value>Velocity کے مزید اختیارات</value></data>
+  <data name="Opt_HeadProxy" xml:space="preserve"><value>پراکسی / ساکس کی ترتیب</value></data>
+  <data name="Opt_HeadSaveTo" xml:space="preserve"><value>زمرے، فائل اقسام، فولڈر</value></data>
+  <data name="Opt_HeadSounds" xml:space="preserve"><value>آواز کی ترتیبات</value></data>
+  <data name="Opt_Help" xml:space="preserve"><value>مدد</value></data>
+  <data name="Opt_HostTitle" xml:space="preserve"><value>ایک سرور کے کنکشن</value></data>
+  <data name="Opt_Hours" xml:space="preserve"><value>گھنٹے</value></data>
+  <data name="Opt_IntegrationOn" xml:space="preserve"><value>اعلیٰ براؤزر انضمام</value></data>
+  <data name="Opt_Keys" xml:space="preserve"><value>کلیدیں...</value></data>
+  <data name="Opt_KeysText" xml:space="preserve"><value>Velocity سے ڈاؤن لوڈ روکنے یا لازمی کرنے کی کلیدیں مقرر کریں</value></data>
+  <data name="Opt_LoginTitle" xml:space="preserve"><value>سائٹ کا لاگ ان</value></data>
+  <data name="Opt_MaxConn" xml:space="preserve"><value>کنکشن کی زیادہ سے زیادہ تعداد</value></data>
+  <data name="Opt_MenusText" xml:space="preserve"><value>براؤزرز کے سیاقی مینو میں Velocity کے آئٹم مقرر کریں</value></data>
+  <data name="Opt_MoreText" xml:space="preserve"><value>تھیم، زبان، اطلاعات، اپ ڈیٹس اور Velocity کے دیگر اختیارات</value></data>
+  <data name="Opt_New" xml:space="preserve"><value>نیا</value></data>
+  <data name="Opt_NoAddresses" xml:space="preserve"><value>ان پتوں سے خود بخود ڈاؤن لوڈ شروع نہ کریں:</value></data>
+  <data name="Opt_NoSites" xml:space="preserve"><value>ان سائٹس سے خود بخود ڈاؤن لوڈ شروع نہ کریں:</value></data>
+  <data name="Opt_Number" xml:space="preserve"><value>تعداد</value></data>
+  <data name="Opt_PanelText" xml:space="preserve"><value>براؤزرز میں Velocity کے ڈاؤن لوڈ پینل مقرر کریں</value></data>
+  <data name="Opt_Play" xml:space="preserve"><value>چلائیں</value></data>
+  <data name="Opt_ProxyNote" xml:space="preserve"><value>HTTP، HTTPS اور SOCKS پراکسی کی سہولت موجود ہے۔</value></data>
+  <data name="Opt_Redial" xml:space="preserve"><value>دوبارہ ڈائل کی کوششیں (0 = لامحدود)</value></data>
+  <data name="Opt_RedialPause" xml:space="preserve"><value>کوششوں کے درمیان وقت، سیکنڈ</value></data>
+  <data name="Opt_Remove" xml:space="preserve"><value>ہٹائیں</value></data>
+  <data name="Opt_Restart" xml:space="preserve"><value>دوبارہ شروع کریں</value></data>
+  <data name="Opt_SaveToGroup" xml:space="preserve"><value>یہاں محفوظ کریں...</value></data>
+  <data name="Opt_SeparateBySpaces" xml:space="preserve"><value>(ناموں کو خالی جگہ سے الگ کریں)</value></data>
+  <data name="Opt_Server" xml:space="preserve"><value>سرور</value></data>
+  <data name="Opt_ShowComplete" xml:space="preserve"><value>"ڈاؤن لوڈ مکمل" ڈائیلاگ دکھائیں</value></data>
+  <data name="Opt_SoundFile" xml:space="preserve"><value>آواز کی فائل</value></data>
+  <data name="Opt_SoundFilter" xml:space="preserve"><value>آواز کی فائلیں (*.wav)|*.wav</value></data>
+  <data name="Opt_SoundsGroup" xml:space="preserve"><value>ان واقعات پر آواز چلائیں</value></data>
+  <data name="Opt_SoundsTab" xml:space="preserve"><value>آوازیں</value></data>
+  <data name="Opt_TempGroup" xml:space="preserve"><value>عارضی فولڈر</value></data>
+  <data name="Opt_UseDialup" xml:space="preserve"><value>Windows ڈائل اپ / VPN نیٹ ورکنگ استعمال کریں</value></data>
+  <data name="Opt_UserAgent" xml:space="preserve"><value>دستی طور پر شامل کیے گئے ڈاؤن لوڈ کا User-Agent:</value></data>
+  <data name="Opt_VelocityTab" xml:space="preserve"><value>Velocity</value></data>
+  <data name="Opt_Virus" xml:space="preserve"><value>وائرس جانچ کی ترتیبات</value></data>
+  <data name="Pd_Minimized" xml:space="preserve"><value>چھوٹی کی ہوئی</value></data>
+  <data name="Pd_None" xml:space="preserve"><value>نہ دکھائیں</value></data>
+  <data name="Pd_Normal" xml:space="preserve"><value>عام سائز</value></data>
+  <data name="Pd_ShowCompletion" xml:space="preserve"><value>"مکمل ہونے پر اختیارات" ٹیب دکھائیں</value></data>
+  <data name="Pd_ShowLimiter" xml:space="preserve"><value>"رفتار محدود کنندہ" ٹیب دکھائیں</value></data>
+  <data name="Pd_StartView" xml:space="preserve"><value>پیش رفت ڈائیلاگ کی ابتدائی حالت:</value></data>
+  <data name="Pd_Title" xml:space="preserve"><value>ڈاؤن لوڈ پیش رفت ڈائیلاگ</value></data>
+  <data name="Prog_AfterHint" xml:space="preserve"><value>جب "ڈاؤن لوڈ مکمل ڈائیلاگ دکھائیں" آن ہو تو یہ ترتیبات دستیاب نہیں ہوتیں</value></data>
+  <data name="Prog_ColInfo" xml:space="preserve"><value>معلومات</value></data>
+  <data name="Prog_ColN" xml:space="preserve"><value>نمبر</value></data>
+  <data name="Prog_CompletionTab" xml:space="preserve"><value>مکمل ہونے پر اختیارات</value></data>
+  <data name="Prog_Connections" xml:space="preserve"><value>کنکشن کے لحاظ سے آغاز کے مقامات اور پیش رفت</value></data>
+  <data name="Prog_Force" xml:space="preserve"><value>پروگراموں کو لازمی بند کریں</value></data>
+  <data name="Prog_HideDetails" xml:space="preserve"><value>&lt;&lt; تفصیلات _چھپائیں</value></data>
+  <data name="Prog_HideTab" xml:space="preserve"><value>ٹیب چھپائیں</value></data>
+  <data name="Prog_KBytesSec" xml:space="preserve"><value>KB/سیکنڈ</value></data>
+  <data name="Prog_LimiterTab" xml:space="preserve"><value>رفتار محدود کنندہ</value></data>
+  <data name="Prog_MaxSpeed" xml:space="preserve"><value>زیادہ سے زیادہ ڈاؤن لوڈ رفتار</value></data>
+  <data name="Prog_NoResumeQuestion" xml:space="preserve"><value>سرور اس فائل کو جاری رکھنے کی سہولت نہیں دیتا: اگر ابھی روکا تو ڈاؤن لوڈ شروع سے ہوگا۔ پھر بھی روکیں؟</value></data>
+  <data name="Prog_PartDisconnected" xml:space="preserve"><value>منقطع۔</value></data>
+  <data name="Prog_PartDone" xml:space="preserve"><value>مکمل۔</value></data>
+  <data name="Prog_PartReceiving" xml:space="preserve"><value>ڈیٹا موصول ہو رہا ہے...</value></data>
+  <data name="Prog_Receiving" xml:space="preserve"><value>ڈیٹا موصول ہو رہا ہے...</value></data>
+  <data name="Prog_RememberLimit" xml:space="preserve"><value>روکنے/جاری رکھنے پر اس فائل کی رفتار کی حد یاد رکھیں</value></data>
+  <data name="Prog_ResumeCapability" xml:space="preserve"><value>جاری رکھنے کی صلاحیت</value></data>
+  <data name="Prog_ShowComplete" xml:space="preserve"><value>ڈاؤن لوڈ مکمل ڈائیلاگ دکھائیں</value></data>
+  <data name="Prog_ShowDetails" xml:space="preserve"><value>تفصیلات _دکھائیں &gt;&gt;</value></data>
+  <data name="Prog_Start" xml:space="preserve"><value>_شروع کریں</value></data>
+  <data name="Prog_StatusTab" xml:space="preserve"><value>ڈاؤن لوڈ کی حالت</value></data>
+  <data name="Prog_TurnOff" xml:space="preserve"><value>مکمل ہونے پر کمپیوٹر بند کریں</value></data>
+  <data name="Prog_UseLimiter" xml:space="preserve"><value>رفتار محدود کنندہ استعمال کریں</value></data>
+  <data name="Prop_PercentComplete" xml:space="preserve"><value>{0}% مکمل</value></data>
+  <data name="Prop_Title" xml:space="preserve"><value>فائل کی خصوصیات</value></data>
+  <data name="Sch_ApplyQuestion" xml:space="preserve"><value>قطاروں کی تبدیلیاں لاگو کریں؟</value></data>
+  <data name="Sch_Daily" xml:space="preserve"><value>روزانہ</value></data>
+  <data name="Sch_FilesTab" xml:space="preserve"><value>قطار میں فائلیں</value></data>
+  <data name="Sch_Minutes" xml:space="preserve"><value>منٹ</value></data>
+  <data name="Sch_OnceAt" xml:space="preserve"><value>ایک بار بتاریخ</value></data>
+  <data name="Sch_OneTime" xml:space="preserve"><value>ایک بار ڈاؤن لوڈ</value></data>
+  <data name="Sch_OpenFile" xml:space="preserve"><value>مکمل ہونے پر یہ فائل کھولیں:</value></data>
+  <data name="Sch_Periodic" xml:space="preserve"><value>وقتاً فوقتاً ہم آہنگی</value></data>
+  <data name="Sch_RemoveFromQueue" xml:space="preserve"><value>قطار سے ہٹائیں</value></data>
+  <data name="Sch_StartAt" xml:space="preserve"><value>ڈاؤن لوڈ شروع کریں بوقت</value></data>
+  <data name="Sch_StartOnLaunch" xml:space="preserve"><value>Velocity شروع ہونے پر ڈاؤن لوڈ شروع کریں</value></data>
+  <data name="Sch_StopAt" xml:space="preserve"><value>ڈاؤن لوڈ روکیں بوقت</value></data>
+  <data name="Snd_Failed" xml:space="preserve"><value>ڈاؤن لوڈ ناکام</value></data>
+  <data name="Snd_QueueFinished" xml:space="preserve"><value>قطار کا عمل رکا/مکمل ہوا</value></data>
+  <data name="Snd_QueueStarted" xml:space="preserve"><value>قطار کا عمل شروع ہوا</value></data>
+  <data name="Tool_ChooseQueue" xml:space="preserve"><value>قطار منتخب کریں</value></data>
+  <data name="Tool_DeleteCompleted" xml:space="preserve"><value>مکمل شدہ حذف کریں</value></data>
+  <data name="Tool_Scheduler" xml:space="preserve"><value>شیڈولر</value></data>
+  <data name="Tool_TellFriend" xml:space="preserve"><value>دوست کو بتائیں</value></data>
+</root>

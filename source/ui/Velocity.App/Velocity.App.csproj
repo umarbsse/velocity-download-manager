@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Velocity</AssemblyName>
+    <RootNamespace>Velocity.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\velocity.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.6.3</Version>
+    <Product>Velocity Download Manager</Product>
+    <Company>Velocity Download Manager contributors</Company>
+    <!-- WPF0001: ThemeMode (Fluent theme) is marked experimental in .NET 10. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\velocity.ico" Link="velocity.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Velocity.Core\Velocity.Core.csproj" />
+  </ItemGroup>
+
+</Project>

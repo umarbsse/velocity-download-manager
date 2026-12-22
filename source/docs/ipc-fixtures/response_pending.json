@@ -1,0 +1,30 @@
+{
+  "id": 11,
+  "ok": true,
+  "result": [
+    {
+      "add": {
+        "allow_duplicate": false,
+        "category": null,
+        "checksum": null,
+        "connections": null,
+        "cookie": "sid=abc",
+        "description": null,
+        "dest_dir": null,
+        "file_name": null,
+        "headers": [],
+        "media": null,
+        "page_title": "Downloads page",
+        "password": null,
+        "queue_id": null,
+        "referer": "https://page.example.test/",
+        "start": true,
+        "url": "https://example.test/b.zip",
+        "user_agent": null,
+        "username": null
+      },
+      "pending_id": 3
+    }
+  ],
+  "type": "response"
+}

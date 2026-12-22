@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title data-i18n="appName">Velocity Download Manager</title>
+  <link rel="stylesheet" href="ui.css" />
+  <style>
+    body { width: 300px; padding: 14px; }
+    .status { margin: 4px 0 12px; }
+    .switch { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .actions { display: grid; gap: 8px; }
+    #media { margin-bottom: 12px; }
+    #media h2 { font-size: 13px; margin: 0 0 6px; }
+    .media-item { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
+    .media-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .media-item .choices { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .media-item button { padding: 3px 8px; }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon-32.png" alt="" /><span data-i18n="appName">Velocity Download Manager</span></h1>
+  <div id="status" class="status muted" role="status" aria-live="polite" data-i18n="popupChecking">Checking connection…</div>
+  <div class="switch">
+    <label for="enabled" data-i18n="popupCatchLabel">Catch downloads in this browser</label>
+    <input type="checkbox" id="enabled" />
+  </div>
+  <section id="media" hidden>
+    <h2 data-i18n="popupMediaHeading">Video and audio on this page</h2>
+    <div id="media-list"></div>
+  </section>
+  <div class="actions">
+    <button id="all" class="primary" data-i18n="popupAllLinks">Download all links on this page…</button>
+    <button id="open" data-i18n="popupOpen">Open Velocity</button>
+  </div>
+  <p class="muted" style="margin-top:12px" data-i18n="popupHint">Hold Alt while clicking a link to download it with the browser instead. Shortcut to turn catching on or off: Alt+Shift+V.</p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[package]
+name = "vdm-store"
+description = "Velocity Download Manager SQLite persistence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+vdm-engine = { path = "../vdm-engine" }
+rusqlite.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+vdm-testserver = { path = "../../../tools/testserver" }

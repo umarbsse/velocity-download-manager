@@ -1,0 +1,15 @@
+{
+  "event": "progress",
+  "items": [
+    {
+      "connections": 8,
+      "downloaded": 4000000000,
+      "file_name": "file.zip",
+      "id": 12,
+      "speed": 1234567,
+      "status": "downloading",
+      "total": 10000000000
+    }
+  ],
+  "type": "event"
+}

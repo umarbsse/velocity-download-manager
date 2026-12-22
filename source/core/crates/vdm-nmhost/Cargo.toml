@@ -1,0 +1,27 @@
+[package]
+name = "vdm-nmhost"
+description = "Velocity Download Manager native messaging host (browser bridge)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "vdm-nmhost"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+vdm-core = { path = "../vdm-core" }
+vdm-proto = { path = "../vdm-proto" }
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Registry", "Win32_System_Threading"] }
+
+[dev-dependencies]
+vdm-fuzzkit = { path = "../../../tools/fuzzkit" }
+vdm-testserver = { path = "../../../tools/testserver" }
+tempfile.workspace = true

@@ -1,0 +1,221 @@
+// Streaming-media detection and download-menu logic (no browser APIs: tested in Node).
+import { t } from "./i18n.ts";
+
+/** `page`: the video of the page itself, read by yt-dlp in Velocity (YouTube and other sites). */
+export type MediaKind = "hls" | "dash" | "file" | "page";
+
+/** A stream or media file the page loaded. */
+export interface DetectedMedia {
+  id: number;
+  url: string;
+  kind: MediaKind;
+  contentType?: string;
+  size?: number;
+  /** Address of the page or frame that loaded it (sent as Referer). */
+  referer?: string;
+  at: number;
+}
+
+/** Mirrors vdm-proto MediaInfo. */
+export interface MediaInfo {
+  kind: string;
+  title?: string | null;
+  drm: boolean;
+  live: boolean;
+  duration?: number | null;
+  variants: { id: string; label: string; width?: number | null; height?: number | null; bandwidth: number; size?: number | null }[];
+  audio: { id: string; label: string; language?: string | null }[];
+  subtitles: { id: string; label: string; language?: string | null }[];
+  ffmpeg_available: boolean;
+}
+
+/** Mirrors vdm-proto MediaSelection. */
+export interface MediaSelection {
+  video?: string;
+  audio?: string;
+  subtitles?: string[];
+  container?: string;
+  audio_only?: boolean;
+  /** `site`: a video page read by yt-dlp; empty: an HLS/DASH manifest. */
+  source?: string;
+}
+
+const HLS_TYPES = ["application/vnd.apple.mpegurl", "application/x-mpegurl", "audio/mpegurl", "audio/x-mpegurl"];
+const DASH_TYPES = ["application/dash+xml"];
+/** Direct files smaller than this are ignored (previews, beacons, UI sounds). */
+export const MIN_FILE_BYTES = 512 * 1024;
+
+function pathOf(url: string): string {
+  try {
+    return new URL(url).pathname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Classify a network response. `contentType` without parameters, lower-case
+ * or not; `size` from Content-Length when known.
+ */
+export function classify(
+  url: string,
+  contentType: string | undefined,
+  size: number | undefined,
+  minFileBytes: number = MIN_FILE_BYTES,
+): MediaKind | null {
+  if (!/^https?:/i.test(url)) return null;
+  if (isStreamPiece(url)) return null;
+  const ct = (contentType ?? "").split(";")[0]!.trim().toLowerCase();
+  const path = pathOf(url);
+  if (HLS_TYPES.includes(ct) || path.endsWith(".m3u8")) return "hls";
+  if (DASH_TYPES.includes(ct) || path.endsWith(".mpd")) return "dash";
+  // Segments of a stream are not offered on their own.
+  if (/\.(ts|m4s|m4f|cmfv|cmfa)$/.test(path) || ct === "video/mp2t" || ct === "video/iso.segment") return null;
+  // Byte-range pieces of a progressive file have unknown or partial sizes.
+  const isMedia = (ct.startsWith("video/") || ct.startsWith("audio/")) && !ct.includes("mpegurl");
+  if (isMedia && size !== undefined && size >= minFileBytes) return "file";
+  return null;
+}
+
+/**
+ * Pieces of adaptive streams that players fetch with byte ranges in the
+ * address (YouTube's `videoplayback?range=…`, `&rn=`): never a whole video.
+ * The page's own video is offered instead (kind `page`).
+ */
+export function isStreamPiece(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith(".googlevideo.com")) return true;
+    return u.searchParams.has("range") || (u.searchParams.has("rn") && u.searchParams.has("rbuf"));
+  } catch {
+    return false;
+  }
+}
+
+/** Content-Length or the total of a Content-Range answer. */
+export function sizeFromHeaders(headers: { name: string; value?: string }[] | undefined): number | undefined {
+  let len: number | undefined;
+  for (const h of headers ?? []) {
+    const n = h.name.toLowerCase();
+    if (n === "content-range") {
+      const m = /\/(\d+)\s*$/.exec(h.value ?? "");
+      if (m) return Number(m[1]);
+    } else if (n === "content-length" && h.value && /^\d+$/.test(h.value.trim())) {
+      len = Number(h.value.trim());
+    }
+  }
+  return len;
+}
+
+export function headerValue(headers: { name: string; value?: string }[] | undefined, name: string): string | undefined {
+  return headers?.find((h) => h.name.toLowerCase() === name)?.value;
+}
+
+/** Strip the query of a file URL for de-duplication (stream addresses keep theirs). */
+function dedupKey(m: { url: string; kind: MediaKind }): string {
+  if (m.kind !== "file") return m.url;
+  try {
+    const u = new URL(m.url);
+    return u.origin + u.pathname;
+  } catch {
+    return m.url;
+  }
+}
+
+export const MAX_PER_TAB = 25;
+
+/**
+ * Add a detection to a tab's list. Returns the new list, or `null` when the
+ * item was already known. Streams sort before files; first seen first.
+ */
+export function addDetection(list: DetectedMedia[], m: DetectedMedia): DetectedMedia[] | null {
+  const key = dedupKey(m);
+  if (list.some((x) => dedupKey(x) === key)) return null;
+  const next = [...list, m];
+  next.sort((a, b) => rank(a.kind) - rank(b.kind) || a.at - b.at);
+  return next.slice(0, MAX_PER_TAB);
+}
+
+/** Streams first, then the page's own video, then files. */
+function rank(k: MediaKind): number {
+  return k === "file" ? 2 : k === "page" ? 1 : 0;
+}
+
+/** The item the page panel offers: the page's video, else the first stream (a master playlist is loaded first), else the largest file. */
+export function primary(list: DetectedMedia[]): DetectedMedia | undefined {
+  const page = list.find((m) => m.kind === "page");
+  if (page) return page;
+  const streams = list.filter((m) => m.kind !== "file");
+  if (streams.length) return streams[0];
+  return [...list].sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0];
+}
+
+export interface MenuEntry {
+  label: string;
+  detail?: string;
+  selection: MediaSelection;
+}
+
+/** What the download menu shows for a probed stream. */
+export function menuFor(info: MediaInfo, container = "mp4", audioEntries = true): { entries: MenuEntry[]; message?: string } {
+  if (info.drm) return { entries: [], message: t("mediaDrm") };
+  if (info.live) return { entries: [], message: t("mediaLive") };
+  const site = info.kind === "site";
+  const source = site ? { source: "site" } : {};
+  const entries: MenuEntry[] = info.variants.map((v) => ({
+    label: site ? v.label : v.height ? `${v.height}p` : v.label,
+    detail: v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : undefined,
+    selection: { video: v.id, container, ...source },
+  }));
+  if (entries.length === 0) entries.push({ label: t("mediaVideo"), selection: { container, ...source } });
+  if (audioEntries) {
+    entries.push({ label: t("mediaAudioOnly"), detail: "M4A", selection: { audio_only: true, container: "m4a", ...source } });
+    if (site) entries.push({ label: t("mediaAudioOnly"), detail: "MP3", selection: { audio_only: true, container: "mp3", ...source } });
+  }
+  const message = info.ffmpeg_available
+    ? undefined
+    : t("mediaNoFfmpeg");
+  return { entries, message };
+}
+
+/** Right part of a menu row: "MP4 file, quality 720p HD, 50.0 MB". */
+export function rowDetail(entry: MenuEntry, item: { kind: MediaKind; size?: number }): string {
+  if (item.kind === "file") return entry.detail ?? formatBytes(item.size);
+  if (entry.selection.audio_only) return [entry.label, entry.detail].filter(Boolean).join(", ");
+  const height = /^(\d{3,4})p/.exec(entry.label);
+  const quality = height && Number(height[1]) >= 720 ? `${entry.label} HD` : entry.label;
+  const type = (entry.selection.container || "mp4").toUpperCase();
+  const text = height ? t("rowQuality", type, quality) : entry.label;
+  return entry.detail ? `${text}, ${entry.detail}` : text;
+}
+
+export function formatBytes(n: number | undefined): string {
+  if (!n) return "";
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  let v = n;
+  while (v >= 1024 && i < u.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v.toFixed(i === 0 ? 0 : 1)} ${u[i]}`;
+}
+
+/** File name shown for a detection. */
+export function displayName(m: DetectedMedia): string {
+  let p = "";
+  try {
+    p = new URL(m.url).pathname;
+  } catch {
+    /* keep empty */
+  }
+  let last = p.split("/").pop() || "";
+  try {
+    last = decodeURIComponent(last);
+  } catch {
+    /* keep encoded */
+  }
+  last = last || m.url;
+  if (m.kind === "page") return t("mediaPageVideo");
+  return m.kind === "file" ? last : `${m.kind.toUpperCase()} stream (${last})`;
+}

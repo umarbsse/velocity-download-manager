@@ -1,0 +1,24 @@
+[package]
+name = "vdm-cli"
+description = "Velocity Download Manager command-line tool (development and testing)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "vdm"
+path = "src/main.rs"
+
+[dependencies]
+vdm-engine = { path = "../vdm-engine" }
+vdm-store = { path = "../vdm-store" }
+clap.workspace = true
+ctrlc.workspace = true
+vdm-update = { path = "../vdm-update" }
+getrandom.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+vdm-testserver = { path = "../../../tools/testserver" }
+tempfile.workspace = true

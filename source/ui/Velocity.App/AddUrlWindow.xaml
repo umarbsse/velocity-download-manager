@@ -1,0 +1,84 @@
+<Window x:Class="Velocity.App.AddUrlWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Velocity.App"
+        Title="{local:T AddUrl_AddDownload}" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FocusManager.FocusedElement="{Binding ElementName=UrlBox}">
+    <StackPanel Margin="16">
+        <Label Content="{local:T AddUrl_AddressOnePerLineForSeveral}" Target="{Binding ElementName=UrlBox}" Padding="0,0,0,4" />
+        <TextBox x:Name="UrlBox" ToolTip="{local:T AddUrl_PatternTip}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="34" MaxHeight="140"
+                 VerticalScrollBarVisibility="Auto" TextChanged="OnUrlChanged" AutomationProperties.Name="{local:T AddUrl_DownloadAddress}" />
+        <TextBlock x:Name="UrlCount" Margin="0,4,0,0" Opacity="0.75" />
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Content="{local:T Common_SaveTo}" Target="{Binding ElementName=FolderBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="FolderBox" Margin="0,4" AutomationProperties.Name="{local:T Common_DestinationFolder}"
+                     ToolTip="{local:T AddUrl_LeaveEmptyToChooseAFolder}" />
+            <Button Grid.Row="0" Grid.Column="2" Content="{local:T Common_Browse}" Margin="6,4,0,4" Click="OnBrowse" />
+
+            <Label Grid.Row="1" Content="{local:T Common_FileName}" Target="{Binding ElementName=NameBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Margin="0,4"
+                     AutomationProperties.Name="{local:T Common_FileName2}" ToolTip="{local:T AddUrl_LeaveEmptyToUseTheName}" />
+
+            <Label Grid.Row="2" Content="{local:T Common_Connections}" Target="{Binding ElementName=ConnBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                <ComboBox x:Name="ConnBox" Width="90" IsEditable="False" AutomationProperties.Name="{local:T Common_Connections2}" />
+                <TextBlock Text="{local:T AddUrl_ParallelConnectionsForThisFile}" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.75" />
+            </StackPanel>
+
+            <Label Grid.Row="4" Content="{local:T Common_Queue}" Target="{Binding ElementName=QueueBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4">
+                <ComboBox x:Name="QueueBox" Width="200" DisplayMemberPath="DisplayName" AutomationProperties.Name="{local:T Common_Queue2}" />
+                <TextBlock x:Name="QueueHint" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.75" />
+            </StackPanel>
+
+            <Label Grid.Row="3" Content="{local:T AddUrl_Checksum}" Target="{Binding ElementName=ChecksumBox}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="ChecksumBox" Margin="0,4"
+                     AutomationProperties.Name="{local:T AddUrl_ExpectedChecksum}"
+                     ToolTip="{local:T AddUrl_OptionalSha256Sha1OrMd5Or}" />
+        </Grid>
+
+        <Expander Header="{local:T AddUrl_Advanced}" Margin="0,8,0,0">
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Label Content="{local:T AddUrl_Referrer}" Target="{Binding ElementName=RefererBox}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" x:Name="RefererBox" Margin="0,4" AutomationProperties.Name="{local:T AddUrl_Referrer2}" />
+                <Label Grid.Row="1" Content="{local:T AddUrl_UserName}" Target="{Binding ElementName=UserBox}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="1" x:Name="UserBox" Margin="0,4" AutomationProperties.Name="{local:T Common_UserName}" />
+                <Label Grid.Row="2" Content="{local:T AddUrl_Password}" Target="{Binding ElementName=PassBox}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <PasswordBox Grid.Row="2" Grid.Column="1" x:Name="PassBox" Margin="0,4" AutomationProperties.Name="{local:T Common_Password}"
+                             ToolTip="{local:T AddUrl_KeptInMemoryForThisSession}" />
+            </Grid>
+        </Expander>
+
+        <TextBlock x:Name="ErrorText" Foreground="#C42B1C" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="StartButton" Content="{local:T Common_StartDownload}" IsDefault="True" MinWidth="130" Click="OnStart" Margin="0,0,8,0" />
+            <Button Content="{local:T Common_AddPaused}" MinWidth="110" Click="OnAddPaused" Margin="0,0,8,0" />
+            <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,15 @@
+{
+  "event": "grabber",
+  "run": {
+    "current": "https://site.example.test/gallery/",
+    "errors": 1,
+    "files": 40,
+    "finished_at": null,
+    "message": null,
+    "pages": 12,
+    "project_id": 4,
+    "started_at": 1796966866,
+    "state": "crawling"
+  },
+  "type": "event"
+}

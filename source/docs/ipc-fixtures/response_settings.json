@@ -1,0 +1,233 @@
+{
+  "id": 8,
+  "ok": true,
+  "result": {
+    "browser": {
+      "bypass_key": "alt",
+      "confirm_dialog": true,
+      "enabled": true,
+      "excluded_sites": [],
+      "extensions": [
+        "7z",
+        "ace",
+        "arj",
+        "bz2",
+        "cab",
+        "gz",
+        "gzip",
+        "img",
+        "iso",
+        "lzh",
+        "lzma",
+        "r0?",
+        "r1?",
+        "rar",
+        "tar",
+        "tgz",
+        "txz",
+        "xz",
+        "z",
+        "zip",
+        "zst",
+        "apk",
+        "appx",
+        "appxbundle",
+        "bin",
+        "deb",
+        "dmg",
+        "exe",
+        "msi",
+        "msix",
+        "msixbundle",
+        "msu",
+        "pkg",
+        "rpm",
+        "aac",
+        "aif",
+        "aiff",
+        "ape",
+        "flac",
+        "m4a",
+        "mp3",
+        "mpa",
+        "ogg",
+        "opus",
+        "ra",
+        "wav",
+        "wma",
+        "3g2",
+        "3gp",
+        "asf",
+        "avi",
+        "flv",
+        "m2ts",
+        "m4v",
+        "mkv",
+        "mov",
+        "mp4",
+        "mpe",
+        "mpeg",
+        "mpg",
+        "ogv",
+        "qt",
+        "rm",
+        "rmvb",
+        "ts",
+        "webm",
+        "wmv",
+        "pdf",
+        "pps",
+        "ppt",
+        "pptx",
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "epub",
+        "djvu",
+        "tif",
+        "tiff"
+      ],
+      "force_key": "",
+      "hidden_menus": [],
+      "included_sites": [],
+      "min_size_kb": 0,
+      "send_cookies": false
+    },
+    "categories": [
+      {
+        "extensions": [
+          "mp4",
+          "mkv"
+        ],
+        "folder": "C:\\Users\\u\\Downloads\\Video",
+        "name": "Video",
+        "sites": []
+      }
+    ],
+    "clipboard_monitor": false,
+    "connect_timeout_secs": 30,
+    "default_connections": 8,
+    "default_dir": "C:\\Users\\u\\Downloads",
+    "dialup": {
+      "attempts": 3,
+      "enabled": false,
+      "entry": "",
+      "interval_secs": 30,
+      "username": ""
+    },
+    "double_click": "open",
+    "duplicate_action": "ask",
+    "history_days": 0,
+    "language": "",
+    "mark_of_the_web": true,
+    "max_parallel": 4,
+    "max_retries": 20,
+    "media": {
+      "container": "mp4",
+      "ffmpeg_path": "",
+      "panel_audio": true,
+      "panel_min_kb": 512,
+      "show_panel": true,
+      "use_ytdlp": true,
+      "ytdlp_path": ""
+    },
+    "network": {
+      "global_speed_limit_kbps": 0,
+      "host_limits": [],
+      "max_connections_per_host": 16,
+      "proxy_bypass": [
+        "<local>"
+      ],
+      "proxy_mode": "system",
+      "proxy_url": "",
+      "proxy_username": "",
+      "site_logins": []
+    },
+    "notify_on_complete": true,
+    "prevent_sleep": true,
+    "progress_minimized": false,
+    "queues": [
+      {
+        "after": {
+          "args": [],
+          "kind": "none",
+          "program": ""
+        },
+        "after_more": [],
+        "id": "main",
+        "max_parallel": 0,
+        "name": "Main",
+        "schedule": {
+          "date": "",
+          "days": [],
+          "enabled": false,
+          "start_time": "",
+          "stop_time": ""
+        },
+        "start_at_launch": false,
+        "sync_minutes": 0
+      },
+      {
+        "after": {
+          "args": [],
+          "kind": "none",
+          "program": ""
+        },
+        "after_more": [],
+        "id": "sync",
+        "max_parallel": 0,
+        "name": "Synchronization",
+        "schedule": {
+          "date": "",
+          "days": [],
+          "enabled": false,
+          "start_time": "",
+          "stop_time": ""
+        },
+        "start_at_launch": false,
+        "sync_minutes": 60
+      }
+    ],
+    "quota": {
+      "enabled": false,
+      "hours": 1,
+      "megabytes": 1024
+    },
+    "scan": {
+      "args": [],
+      "enabled": false,
+      "program": ""
+    },
+    "show_complete_dialog": true,
+    "show_progress_window": true,
+    "sounds": {
+      "complete": {
+        "enabled": false,
+        "file": ""
+      },
+      "failed": {
+        "enabled": false,
+        "file": ""
+      },
+      "queue_finished": {
+        "enabled": false,
+        "file": ""
+      },
+      "queue_started": {
+        "enabled": false,
+        "file": ""
+      }
+    },
+    "start_with_windows": false,
+    "temp_dir": null,
+    "theme": "system",
+    "updates": {
+      "auto_check": false,
+      "channel": "stable",
+      "url": ""
+    },
+    "user_agent": ""
+  },
+  "type": "response"
+}
