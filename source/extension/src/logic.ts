@@ -40,6 +40,8 @@ export interface HostDownload {
   file_name?: string;
   user_agent?: string;
   page_title?: string;
+  /** Qualities read from the open video page. */
+  page_media?: string;
   /** Proxy another extension set, as "scheme://host:port". */
   proxy?: string;
 }

@@ -292,6 +292,36 @@ pub fn probe_durations(ffprobe: &Path, file: &Path) -> Option<(Option<f64>, Opti
     Some((video, audio))
 }
 
+/// Length of the video stream, else of the file (seconds), via ffprobe.
+pub fn probe_length(ffprobe: &Path, file: &Path) -> Option<f64> {
+    let out = Command::new(ffprobe)
+        .args([
+            "-v",
+            "error",
+            "-show_entries",
+            "stream=codec_type,duration:format=duration",
+            "-of",
+            "json",
+        ])
+        .arg(file)
+        .stdin(Stdio::null())
+        .output()
+        .ok()?;
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
+    let secs = |x: &serde_json::Value| x["duration"].as_str().and_then(|d| d.parse::<f64>().ok());
+    v["streams"]
+        .as_array()
+        .and_then(|s| s.iter().find(|s| s["codec_type"] == "video").and_then(secs))
+        .or_else(|| secs(&v["format"]))
+        .filter(|d| d.is_finite() && *d > 0.0)
+}
+
+/// Noticeably shorter than the page or manifest said (more than a tenth and
+/// more than three seconds).
+pub fn too_short(got: f64, want: f64) -> bool {
+    want - got > 3.0_f64.max(want * 0.1)
+}
+
 /// Codec names of all streams in `file`, via ffprobe (empty on failure).
 pub fn probe_codecs(ffprobe: &Path, file: &Path) -> Vec<String> {
     let Ok(out) = Command::new(ffprobe)
@@ -326,6 +356,14 @@ pub fn sync_note(video: Option<f64>, audio: Option<f64>) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cut_off_videos_are_noticed() {
+        assert!(too_short(4.0, 268.0));
+        assert!(too_short(230.0, 268.0));
+        assert!(!too_short(267.0, 268.0) && !too_short(300.0, 268.0));
+        assert!(!too_short(2.0, 4.5)); // rounding on very short clips
+    }
 
     #[test]
     fn webm_copies_webm_codecs_and_converts_others() {

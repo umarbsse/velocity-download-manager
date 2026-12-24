@@ -11,6 +11,10 @@ pub use vdm_proto::media::{MediaInfo, MediaSelection, RenditionInfo, VariantInfo
 pub trait Fetch {
     /// Body and final URL after redirects.
     fn fetch(&self, url: &str) -> Result<(String, String), DownloadError>;
+    /// Size of a file, if the server tells it and answers byte ranges.
+    fn size(&self, _url: &str) -> Option<u64> {
+        None
+    }
 }
 
 fn quality_label(w: Option<u32>, h: Option<u32>, bw: u64) -> String {

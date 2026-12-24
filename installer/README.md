@@ -35,6 +35,9 @@ this video** button appears at the top right of the player. Click it, choose a
 quality (or *Audio only*), and Velocity downloads and merges it. You can also
 paste a video page's address into *Add URL* or *Add video*.
 
+- If a player shows no picture, choose a quality that is not marked **AV1**,
+  **VP9** or **HEVC** (on Facebook: **HD** or **SD**): those play everywhere.
+
 - Sites change often. When a site's videos stop working, use
   Options → General → *Theme, language, … other Velocity options* → **Edit…** →
   Media → **Update yt-dlp** (this contacts GitHub).

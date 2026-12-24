@@ -232,6 +232,9 @@ pub struct AddRequest {
     pub queue_id: Option<String>,
     /// `url` is an HLS/DASH manifest: download these tracks and merge them.
     pub media: Option<MediaSelection>,
+    /// What the browser extension read from the open video page (JSON shaped
+    /// like yt-dlp's): qualities and, for some sites, stream addresses.
+    pub page_media: Option<String>,
     /// Category chosen by the user; empty = by file type and site.
     pub category: Option<String>,
     /// The user's own note about the download.

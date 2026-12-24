@@ -181,6 +181,8 @@ pub struct Manager {
     updater: Arc<crate::update::Updater>,
     me: std::sync::OnceLock<std::sync::Weak<Manager>>,
     site_cache: Mutex<HashMap<String, (Instant, Arc<SiteMedia>)>>,
+    /// Pages being read now, so a page is never read twice at the same time.
+    site_reading: Mutex<HashMap<String, Arc<Mutex<()>>>>,
 }
 
 type UiLauncher = Box<dyn Fn() + Send + Sync>;
@@ -263,6 +265,19 @@ fn expired_history(all: &[DownloadState], now: i64, days: u32) -> Vec<i64> {
         .filter(|s| s.status == Status::Completed && s.completed_at.is_some_and(|t| t < limit))
         .map(|s| s.id)
         .collect()
+}
+
+/// A file name from a title: a slash is part of the title ("AC/DC"), not a folder.
+fn title_filename(title: &str) -> String {
+    sanitize_filename(&title.replace(['/', '\\'], "_"))
+}
+
+/// The video page as the browser extension read it, if it did and it is usable.
+fn page_media(req: &AddRequest) -> Option<SiteMedia> {
+    let text = req.page_media.as_deref().filter(|t| t.len() < 1 << 20)?;
+    site_media::parse(text)
+        .ok()
+        .filter(|m| m.formats.iter().any(|f| f.has_video()))
 }
 
 /// Headers yt-dlp says the site's streams need (its User-Agent, mostly).
@@ -491,6 +506,7 @@ impl Manager {
             updater,
             me: std::sync::OnceLock::new(),
             site_cache: Mutex::new(HashMap::new()),
+            site_reading: Mutex::new(HashMap::new()),
         });
         let _ = m.me.set(Arc::downgrade(&m));
         m.recover();
@@ -975,7 +991,19 @@ impl Manager {
                     };
                 }
                 if sel.source == "site" {
-                    let m = self.read_site(&url, false, self.browser_proxy(&req))?;
+                    let page = page_media(&req);
+                    let m = match page {
+                        // The page told the addresses (Facebook): no need to read it again.
+                        Some(p) if !p.listing => Arc::new(p),
+                        page => {
+                            let m = self.read_site(&url, false, self.browser_proxy(&req))?;
+                            if let (Some(p), Some(id)) = (page, sel.video.clone()) {
+                                let q = site_media::matching_quality(&p, &m, &id, &sel.container);
+                                sel.video = q.or(Some(id));
+                            }
+                            m
+                        }
+                    };
                     let (plan, source, headers) = self
                         .engine()
                         .site_plan(
@@ -1016,14 +1044,14 @@ impl Manager {
                             .as_deref()
                             .map(str::trim)
                             .filter(|t| !t.is_empty())
-                            .map(sanitize_filename)
+                            .map(title_filename)
                     })
                     .or_else(|| {
                         req.page_title
                             .as_deref()
                             .map(str::trim)
                             .filter(|t| !t.is_empty())
-                            .map(sanitize_filename)
+                            .map(title_filename)
                     })
                     .or_else(|| url_filename(&url).map(|n| sanitize_filename(&n)))
                     .unwrap_or_else(|| "video".into());
@@ -1260,15 +1288,35 @@ impl Manager {
         fresh: bool,
         proxy: Option<String>,
     ) -> Result<Arc<SiteMedia>, String> {
+        self.read_site_as(page_url, fresh, true, proxy)
+    }
+
+    /// `quick`: try the faster way first (YouTube).
+    fn read_site_as(
+        &self,
+        page_url: &str,
+        fresh: bool,
+        quick: bool,
+        proxy: Option<String>,
+    ) -> Result<Arc<SiteMedia>, String> {
         let key = page_url.trim().to_owned();
-        {
+        let cached = || {
             let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
             c.retain(|_, (t, _)| t.elapsed() < SITE_CACHE);
-            if !fresh {
-                if let Some((_, m)) = c.get(&key) {
-                    return Ok(m.clone());
-                }
-            }
+            c.get(&key).filter(|_| !fresh).map(|(_, m)| m.clone())
+        };
+        if let Some(m) = cached() {
+            return Ok(m);
+        }
+        // Another request may be reading this page: wait for its answer.
+        let reading = {
+            let mut r = self.site_reading.lock().unwrap_or_else(|p| p.into_inner());
+            r.retain(|_, l| Arc::strong_count(l) > 1);
+            r.entry(key.clone()).or_default().clone()
+        };
+        let _reading = reading.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(m) = cached() {
+            return Ok(m);
         }
         let s = self.settings();
         if !s.media.use_ytdlp {
@@ -1281,8 +1329,22 @@ impl Manager {
             ProxyConfig::Manual { url, .. } => Some(url),
             _ => None,
         });
-        let json = crate::ytdlp::probe(&exe, &key, &crate::ytdlp::ProbeOptions { proxy })?;
-        let m = Arc::new(site_media::parse(&json)?);
+        let read = |quick: bool| {
+            let opt = crate::ytdlp::ProbeOptions {
+                proxy: proxy.clone(),
+                quick,
+            };
+            site_media::parse(&crate::ytdlp::probe(&exe, &key, &opt)?)
+        };
+        let usable = |m: &SiteMedia| m.live || m.formats.iter().any(|f| f.has_video());
+        let m = Arc::new(if quick && crate::ytdlp::is_youtube(&key) {
+            match read(true) {
+                Ok(m) if usable(&m) => m,
+                _ => read(false)?,
+            }
+        } else {
+            read(false)?
+        });
         let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
         if c.len() >= 50 {
             c.clear();
@@ -1307,8 +1369,29 @@ impl Manager {
             {
                 return Err("only http and https pages are supported".into());
             }
-            let m = self.read_site(&req.url, false, self.browser_proxy(&req))?;
             let s = self.settings();
+            let m = match page_media(&req) {
+                Some(m) => {
+                    if m.listing {
+                        if !s.media.use_ytdlp {
+                            return Err(
+                                "reading video pages is turned off (Options → Media)".into()
+                            );
+                        }
+                        // Read the addresses while the user chooses a quality.
+                        if let Some(me) = self.self_arc() {
+                            let (url, proxy) = (req.url.clone(), self.browser_proxy(&req));
+                            let _ = std::thread::Builder::new()
+                                .name("vdm-site-read".into())
+                                .spawn(move || {
+                                    let _ = me.read_site(&url, false, proxy);
+                                });
+                        }
+                    }
+                    Arc::new(m)
+                }
+                None => self.read_site(&req.url, false, self.browser_proxy(&req))?,
+            };
             let mut info = site_media::info(&m, &s.media.container);
             info.ffmpeg_available = find_ffmpeg(&s.media.ffmpeg_path).is_some();
             return Ok(info);
@@ -1783,11 +1866,17 @@ impl Manager {
                 .ok_or("removed")?;
             let ms = st.media.clone().ok_or("not a media download")?;
             let src = ms.site.clone().ok_or("not a site video")?;
-            let m = self.read_site(&src.page_url, true, st.request.proxy.clone())?;
-            let (plan, keep, headers) = self
-                .engine()
-                .site_refresh(&st.request, &m, &ms.plan, &src, now)
-                .map_err(|e| e.to_string())?;
+            let refresh = |quick: bool| {
+                let m = self.read_site_as(&src.page_url, true, quick, st.request.proxy.clone())?;
+                self.engine()
+                    .site_refresh(&st.request, &m, &ms.plan, &src, now)
+                    .map_err(|e| e.to_string())
+            };
+            // The quick way may not list a format chosen earlier.
+            let (plan, keep, headers) = match refresh(true) {
+                Err(_) if crate::ytdlp::is_youtube(&src.page_url) => refresh(false)?,
+                r => r?,
+            };
             let mut progress = ms.progress.clone();
             progress.resize(plan.tracks.len(), Default::default());
             for (p, k) in progress.iter_mut().zip(&keep) {

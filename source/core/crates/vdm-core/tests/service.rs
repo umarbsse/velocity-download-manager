@@ -1663,6 +1663,53 @@ async fn site_video_through_ytdlp_with_expired_address_refresh() {
     assert!(path.ends_with(".m4a"), "{path}");
     assert!(std::fs::read(&path).unwrap() == vdm_testserver::expected_bytes(78, 0, 0, 300_000));
 
+    // The extension read the open page: the menu does not wait for yt-dlp, and
+    // a page that told the addresses (Facebook) is never read again.
+    std::fs::remove_file(&answer).unwrap();
+    let told = json!({"title": "AC/DC: Live", "formats": [
+        {"format_id": "hd", "ext": "mp4", "video_ext": "mp4", "url": server.url("/file/400000?seed=79")}
+    ]})
+    .to_string();
+    let page2 = "https://video.test/watch?v=2";
+    let info = c
+        .call(json!({"type": "media_probe", "add": {"url": page2, "page_media": told, "media": {"source": "site"}}}))
+        .await;
+    assert_eq!(info["result"]["variants"][0]["label"], "HD", "{info}");
+    let r = c
+        .call(
+            json!({"type": "add", "url": page2, "dest_dir": out.to_string_lossy(), "start": true,
+            "page_media": told, "media": {"source": "site", "video": "hd"}}),
+        )
+        .await;
+    assert_eq!(r["result"]["file_name"], "AC_DC_ Live.mp4", "{r}");
+    let id = r["result"]["id"].as_i64().unwrap();
+    let done = c.wait_event(changed_with_status(id, "completed")).await;
+    let path = done["download"]["final_path"].as_str().unwrap().to_owned();
+    assert!(std::fs::read(&path).unwrap() == vdm_testserver::expected_bytes(79, 0, 0, 400_000));
+
+    // A list without addresses (YouTube): shown at once, the choice is matched
+    // to what yt-dlp reports.
+    std::fs::write(&answer, ytdlp_json(server.url("/file/2500000?seed=77"))).unwrap();
+    let list = json!({"listing": true, "formats": [
+        {"format_id": "134", "ext": "mp4", "vcodec": "avc1", "acodec": "none", "height": 360, "fps": 30, "url": page}
+    ]})
+    .to_string();
+    let page3 = "https://video.test/watch?v=3";
+    let info = c
+        .call(json!({"type": "media_probe", "add": {"url": page3, "page_media": list, "media": {"source": "site"}}}))
+        .await;
+    assert_eq!(info["result"]["variants"][0]["label"], "360p", "{info}");
+    let r = c
+        .call(
+            json!({"type": "add", "url": page3, "dest_dir": out.to_string_lossy(), "start": true,
+            "page_media": list, "media": {"source": "site", "video": "134"}}),
+        )
+        .await;
+    let id = r["result"]["id"].as_i64().expect("added");
+    let done = c.wait_event(changed_with_status(id, "completed")).await;
+    let path = done["download"]["final_path"].as_str().unwrap().to_owned();
+    assert_eq!(std::fs::metadata(&path).unwrap().len(), 2_500_000);
+
     // A page yt-dlp cannot read: its error reaches the user.
     std::fs::remove_file(&answer).unwrap();
     let bad = c

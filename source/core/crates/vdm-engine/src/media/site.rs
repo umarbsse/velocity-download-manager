@@ -23,6 +23,7 @@ const MAX_FRAGMENTS: usize = 200_000;
 const MAX_HEADERS: usize = 32;
 /// Range requests of this size, unless yt-dlp suggests another chunk size.
 const DEFAULT_CHUNK: u64 = 10 * 1024 * 1024;
+const UNKNOWN_CODEC: &str = "unknown";
 
 /// Extra request headers a site's streams need.
 pub type Headers = Vec<(String, String)>;
@@ -113,6 +114,9 @@ pub struct SiteMedia {
     pub drm: bool,
     pub formats: Vec<SiteFormat>,
     pub subtitles: Vec<SiteSubtitle>,
+    /// Only a list of qualities (read from the open page by the browser
+    /// extension); the streams' addresses still have to be read.
+    pub listing: bool,
 }
 
 fn http_url(v: Option<&Value>) -> Option<String> {
@@ -202,14 +206,23 @@ fn format_from(f: &Value) -> Option<SiteFormat> {
         }
         _ => http_url(f.get("url"))?,
     };
-    let vcodec = codec(f.get("vcodec"));
-    let acodec = codec(f.get("acodec"));
+    let mut vcodec = codec(f.get("vcodec"));
+    let mut acodec = codec(f.get("acodec"));
     // Images (storyboards) and formats yt-dlp knows nothing about.
     if vcodec.is_none() && acodec.is_none() {
         let v = f.get("video_ext").and_then(Value::as_str).unwrap_or("none");
         let a = f.get("audio_ext").and_then(Value::as_str).unwrap_or("none");
         if v == "none" && a == "none" {
             return None;
+        }
+        // Codecs not told (Facebook's SD and HD files): "none" means the track
+        // is missing, nothing means unknown. A video file has both.
+        let told_none = |k: &str| f.get(k).and_then(Value::as_str) == Some("none");
+        if v != "none" && !told_none("vcodec") {
+            vcodec = Some(UNKNOWN_CODEC.into());
+        }
+        if !told_none("acodec") {
+            acodec = Some(UNKNOWN_CODEC.into());
         }
     }
     let ext = text(f.get("ext"), 10)
@@ -304,13 +317,39 @@ pub fn parse(json: &str) -> Result<SiteMedia, String> {
         drm: formats.is_empty() && drm_seen,
         formats,
         subtitles,
+        listing: v.get("listing").and_then(Value::as_bool) == Some(true),
     })
+}
+
+/// The format of `m` that matches the quality `id` picked from a page's own
+/// list: the same id, else the best one of that height (else the next lower).
+pub fn matching_quality(
+    listing: &SiteMedia,
+    m: &SiteMedia,
+    id: &str,
+    container: &str,
+) -> Option<String> {
+    if m.formats.iter().any(|f| f.id == id && f.has_video()) {
+        return Some(id.to_owned());
+    }
+    let wanted = listing.formats.iter().find(|f| f.id == id)?;
+    let offered = offered_videos(m, container);
+    let fps = |f: &SiteFormat| f.fps.map(|r| r.round() as u32);
+    offered
+        .iter()
+        .find(|f| f.height == wanted.height && fps(f) == fps(wanted))
+        .or_else(|| offered.iter().find(|f| f.height <= wanted.height))
+        .or_else(|| offered.last())
+        .map(|f| f.id.clone())
 }
 
 /// Container family a codec fits into without conversion.
 fn fits(f: &SiteFormat, container: &str) -> bool {
     let c = |x: &Option<String>| x.as_deref().unwrap_or("").to_ascii_lowercase();
     let (v, a) = (c(&f.vcodec), c(&f.acodec));
+    if v == UNKNOWN_CODEC || a == UNKNOWN_CODEC {
+        return f.ext == container || container == "mkv";
+    }
     match container {
         "webm" => {
             (v.is_empty() || v.starts_with("vp") || v.starts_with("av01"))
@@ -333,10 +372,16 @@ fn fits(f: &SiteFormat, container: &str) -> bool {
 
 /// Height, then a codec the container holds, then frame rate, then a direct
 /// file with a known size (exact progress, ranged pieces), then bit rate.
-fn video_rank(f: &SiteFormat, container: &str) -> (u32, bool, u64, bool, u64) {
+/// In MP4, H.264 comes before AV1: every player shows it.
+fn video_rank(f: &SiteFormat, container: &str) -> (u32, u8, u64, bool, u64) {
+    let h264 = f.vcodec.as_deref().is_some_and(|c| c.starts_with("avc"));
+    let codec = match fits(f, container) {
+        true if h264 && container == "mp4" => 2,
+        fits => u8::from(fits),
+    };
     (
         f.height.unwrap_or(0),
-        fits(f, container),
+        codec,
         f.fps.unwrap_or(0.0) as u64,
         f.protocol == Protocol::Http && f.filesize.is_some(),
         f.tbr.unwrap_or(0.0) as u64,
@@ -361,7 +406,9 @@ fn best_audio<'a>(m: &'a SiteMedia, container: &str) -> Option<&'a SiteFormat> {
 
 fn quality_label(f: &SiteFormat) -> String {
     let mut s = match f.height {
-        Some(h) => format!("{h}p"),
+        // Upright videos are named by their shorter side, like the sites do.
+        Some(h) => format!("{}p", f.width.map_or(h, |w| w.min(h))),
+        None if matches!(f.id.as_str(), "sd" | "hd") => f.id.to_uppercase(),
         None => f.note.clone().unwrap_or_else(|| f.id.clone()),
     };
     if let Some(fps) = f.fps.filter(|&r| r > 30.5) {
@@ -374,12 +421,16 @@ fn quality_label(f: &SiteFormat) -> String {
 /// best one for `container`, highest first.
 fn offered_videos<'a>(m: &'a SiteMedia, container: &str) -> Vec<&'a SiteFormat> {
     let mut best: Vec<&SiteFormat> = Vec::new();
+    // Formats of unknown height are only the same when their ids are.
+    let key = |f: &SiteFormat| {
+        (
+            f.height,
+            f.fps.map(|r| r.round() as u32),
+            f.height.is_none().then(|| f.id.clone()),
+        )
+    };
     for f in m.formats.iter().filter(|f| f.has_video()) {
-        let key = (f.height, f.fps.map(|r| r.round() as u32));
-        match best
-            .iter_mut()
-            .find(|b| (b.height, b.fps.map(|r| r.round() as u32)) == key)
-        {
+        match best.iter_mut().find(|b| key(b) == key(f)) {
             Some(b) => {
                 if video_rank(f, container) > video_rank(b, container) {
                     *b = f;
@@ -388,6 +439,8 @@ fn offered_videos<'a>(m: &'a SiteMedia, container: &str) -> Vec<&'a SiteFormat> 
             None => best.push(f),
         }
     }
+    // yt-dlp lists the better format last: that decides between equal ranks.
+    best.reverse();
     best.sort_by_key(|f| std::cmp::Reverse(video_rank(f, container)));
     best
 }
@@ -480,7 +533,8 @@ fn track(f: &dyn Fetch, fmt: &SiteFormat, kind: TrackKind) -> Result<TrackPlan, 
     let language = fmt.language.clone();
     match fmt.protocol {
         Protocol::Http => {
-            let segments = match fmt.filesize {
+            // Pieces need the size: ask the server when the page did not tell it.
+            let segments = match fmt.filesize.or_else(|| f.size(&fmt.url)) {
                 Some(size) => {
                     let chunk = fmt.chunk.unwrap_or(DEFAULT_CHUNK);
                     let mut v = Vec::new();
@@ -852,6 +906,81 @@ mod tests {
         assert_eq!(keep, [true, false]);
         let gone = sample().replace("\"format_id\":\"134\"", "\"format_id\":\"135\"");
         assert!(refreshed_plan(&NoFetch, &parse(&gone).unwrap(), &plan, &src, 2).is_err());
+    }
+
+    #[test]
+    fn combined_files_without_codec_details_are_offered() {
+        // Facebook: SD and HD files without codecs or height, next to DASH tracks.
+        let fb = r#"{"formats":[
+            {"format_id":"sd","ext":"mp4","url":"https://a.test/sd","video_ext":"mp4","audio_ext":"none"},
+            {"format_id":"hd","ext":"mp4","url":"https://a.test/hd","video_ext":"mp4","audio_ext":"none"}]}"#;
+        let m = parse(fb).unwrap();
+        let labels: Vec<String> = info(&m, "mp4")
+            .variants
+            .iter()
+            .map(|v| v.label.clone())
+            .collect();
+        assert_eq!(labels, ["HD", "SD"]);
+        let (v, a) = choose(&m, &MediaSelection::default(), "mp4").unwrap();
+        assert_eq!((v.unwrap().id.as_str(), a.is_none()), ("hd", true));
+        // A track marked "none" is really missing.
+        let silent = r#"{"formats":[{"format_id":"1","url":"https://a.test/1","acodec":"none","video_ext":"mp4"}]}"#;
+        assert!(!parse(silent).unwrap().formats[0].has_audio());
+    }
+
+    struct Sized;
+    impl Fetch for Sized {
+        fn fetch(&self, _: &str) -> Result<(String, String), DownloadError> {
+            Err(DownloadError::HttpStatus(404))
+        }
+        fn size(&self, _: &str) -> Option<u64> {
+            Some(DEFAULT_CHUNK * 2 + 5)
+        }
+    }
+
+    #[test]
+    fn unknown_sizes_are_asked_so_the_file_comes_in_pieces() {
+        let m = parse(r#"{"formats":[{"format_id":"1","url":"https://a.test/1","vcodec":"vp9","acodec":"none","height":720}]}"#).unwrap();
+        let sel = MediaSelection::default();
+        let (p, _, _) = site_plan(&Sized, &m, "https://a.test/", &sel, 0).unwrap();
+        let last = p.tracks[0].segments.last().unwrap().range.unwrap();
+        assert_eq!((p.tracks[0].segments.len(), last.length), (3, 5));
+    }
+
+    #[test]
+    fn page_list_is_matched_to_the_read_formats() {
+        let list = parse(
+            r#"{"listing":true,"formats":[
+            {"format_id":"299","url":"https://p.test/","vcodec":"avc1","height":1080,"fps":60},
+            {"format_id":"134","url":"https://p.test/","vcodec":"avc1","height":240,"fps":15},
+            {"format_id":"x","url":"https://p.test/","vcodec":"avc1","height":240,"fps":15}]}"#,
+        )
+        .unwrap();
+        assert!(list.listing);
+        let m = parse(&sample()).unwrap();
+        let q = |id| matching_quality(&list, &m, id, "mp4");
+        assert_eq!(q("134").as_deref(), Some("134"));
+        assert_eq!(q("x").as_deref(), Some("134"), "same height");
+        assert_eq!(q("299").as_deref(), Some("134"), "next lower");
+        assert_eq!(q("unknown"), None);
+    }
+
+    #[test]
+    fn h264_is_preferred_for_mp4() {
+        let m = parse(
+            r#"{"formats":[
+            {"format_id":"a","url":"https://a.test/1","vcodec":"avc1.64","height":720,"tbr":100},
+            {"format_id":"b","url":"https://a.test/2","vcodec":"av01.0","height":720,"tbr":900}]}"#,
+        )
+        .unwrap();
+        assert_eq!(info(&m, "mp4").variants[0].id, "a");
+        assert_eq!(info(&m, "mkv").variants[0].id, "b");
+    }
+
+    #[test]
+    fn upright_videos_are_named_by_width() {
+        let m = parse(r#"{"formats":[{"format_id":"1","url":"https://a.test/1","vcodec":"vp9","width":1080,"height":1920}]}"#).unwrap();
+        assert_eq!(info(&m, "mp4").variants[0].label, "1080p");
     }
 
     #[test]

@@ -23,7 +23,7 @@ export interface MediaInfo {
   drm: boolean;
   live: boolean;
   duration?: number | null;
-  variants: { id: string; label: string; width?: number | null; height?: number | null; bandwidth: number; size?: number | null }[];
+  variants: { id: string; label: string; width?: number | null; height?: number | null; bandwidth: number; codecs?: string | null; size?: number | null }[];
   audio: { id: string; label: string; language?: string | null }[];
   subtitles: { id: string; label: string; language?: string | null }[];
   ffmpeg_available: boolean;
@@ -86,7 +86,19 @@ export function isStreamPiece(url: string): boolean {
   try {
     const u = new URL(url);
     if (u.hostname.endsWith(".googlevideo.com")) return true;
+    // Facebook and Instagram: byte ranges in the address, and tracks without sound.
+    if (u.searchParams.has("bytestart") && u.searchParams.has("byteend")) return true;
+    if (/\.(fbcdn\.net|cdninstagram\.com)$/.test(u.hostname) && isDashTrack(u.searchParams.get("efg"))) return true;
     return u.searchParams.has("range") || (u.searchParams.has("rn") && u.searchParams.has("rbuf"));
+  } catch {
+    return false;
+  }
+}
+
+/** Facebook describes a file in `efg` (base64 JSON): `vencode_tag` says whether it is one track of a stream. */
+function isDashTrack(efg: string | null): boolean {
+  try {
+    return /dash/i.test(String((JSON.parse(atob(efg ?? "")) as { vencode_tag?: unknown }).vencode_tag));
   } catch {
     return false;
   }
@@ -170,6 +182,12 @@ export interface MenuEntry {
   selection: MediaSelection;
 }
 
+/** Named in the menu, because some players cannot show these; H.264 plays everywhere. */
+function newerCodec(codec: string | null | undefined): string {
+  const c = (codec ?? "").toLowerCase();
+  return c.startsWith("av01") ? "AV1" : /^vp0?9/.test(c) ? "VP9" : /^(hev|hvc)/.test(c) ? "HEVC" : "";
+}
+
 /** What the download menu shows for a probed stream. */
 export function menuFor(info: MediaInfo, containers: string | readonly string[] = "mp4", audioEntries = true): { entries: MenuEntry[]; message?: string } {
   if (info.drm) return { entries: [], message: t("mediaDrm") };
@@ -181,7 +199,10 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
   const entries: MenuEntry[] = info.variants.flatMap((v) =>
     types.map((container) => ({
       label: site ? v.label : v.height ? `${v.height}p` : v.label,
-      detail: v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : undefined,
+      detail:
+        [v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : "", site ? newerCodec(v.codecs) : ""]
+          .filter(Boolean)
+          .join(", ") || undefined,
       selection: { video: v.id, container, ...source },
     })),
   );

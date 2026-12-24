@@ -18,7 +18,19 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.1 — installing over a running Velocity (2026-12-24)
+## Last verified change: 0.7.2 — faster and complete site videos (2026-12-24)
+
+- The extension reads the player of the open YouTube/Facebook page
+  (`extension/src/pagemedia.ts`) when the menu is opened; `AddRequest.page_media`
+  carries it to vdmcore. Quality menu 4–11 s before, about 0.1 s now.
+- YouTube is read with one yt-dlp player client first (`QUICK_YOUTUBE`), the
+  full way if that fails.
+- `e2e-capture.mjs --sites` in Chrome with real pages: two YouTube videos and
+  five Facebook videos (video, reel, watch page, signed out); all complete and
+  decoded without errors. Not tested: a signed-in Facebook feed, private
+  videos, Instagram, Firefox.
+
+## Earlier change: 0.7.1 — installing over a running Velocity (2026-12-24)
 
 - `CloseVelocity` in `installer/velocity.iss`: moves the bridge aside, closes the
   window, stops vdmcore cleanly, ends the rest; only programs in the program

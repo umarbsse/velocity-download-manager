@@ -27,6 +27,7 @@ import {
   type MediaInfo,
   type MediaSelection,
 } from "./media.ts";
+import { pageMedia, readableSite, readPlayer, type PageMedia } from "./pagemedia.ts";
 
 import { proxyFromRequest, proxyFromSettings, type FirefoxProxyInfo, type ProxyValue } from "./proxy.ts";
 
@@ -428,7 +429,7 @@ async function pageVideo(tab: chrome.tabs.Tab): Promise<void> {
     await notifyPanel(tabId, list);
   });
 }
-chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove(mediaKey(tabId)));
+chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove([mediaKey(tabId), openKey(tabId)]));
 
 async function findMedia(tabId: number, id: number): Promise<DetectedMedia> {
   const m = (await tabMedia(tabId)).find((x) => x.id === id);
@@ -441,12 +442,38 @@ async function mediaRequest(m: DetectedMedia, title: string | undefined, pageUrl
   return d;
 }
 
+/** What the site's own player says about the video on screen (YouTube, Facebook); null: ask yt-dlp. */
+async function openVideo(tabId: number, url: string): Promise<PageMedia | null> {
+  const site = readableSite(url);
+  if (!site) return null;
+  try {
+    const [r] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: readPlayer, args: [site] });
+    return pageMedia(site, r?.result, url);
+  } catch {
+    return null;
+  }
+}
+// The menu's video, kept for the download: a feed may have scrolled on.
+const openKey = (tabId: number) => `open:${tabId}`;
+
+async function pageRequest(m: DetectedMedia, open: PageMedia | null, title: string | undefined, pageUrl: string | undefined) {
+  const d = await mediaRequest(open ? { ...m, url: open.url } : m, title, pageUrl);
+  if (open && d) {
+    d.page_media = open.json;
+    // Addresses taken from the page work without a sign-in: never send its cookies along.
+    if (readableSite(open.url) === "facebook") delete d.cookie;
+  }
+  return d;
+}
+
 /** Menu for one detection: qualities of a stream, or a single entry for a file. */
 async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: string) {
   const m = await findMedia(tabId, id);
   if (m.kind === "file") return { entries: [{ label: t("entryDownload"), selection: {} }] };
   const site = m.kind === "page";
-  const info = await callHost<MediaInfo>("media_info", { media: await mediaRequest(m, title, pageUrl), site });
+  const open = site ? await openVideo(tabId, pageUrl ?? m.url) : null;
+  if (site) await chrome.storage.session.set({ [openKey(tabId)]: { id, open } });
+  const info = await callHost<MediaInfo>("media_info", { media: await pageRequest(m, open, title, pageUrl), site });
   let audio = true;
   let types: string[] = [];
   try {
@@ -464,7 +491,9 @@ async function mediaDownload(tabId: number, id: number, selection: MediaSelectio
   if (m.kind === "file") return sendUrls([m.url], pageUrl ?? m.referer, title);
   // The kind decides the source, never the page: a page video is always read by yt-dlp.
   const sel = { ...selection, source: m.kind === "page" ? "site" : "" };
-  const r = await callHost("add_media", { media: await mediaRequest(m, title, pageUrl), selection: sel });
+  const kept = (await chrome.storage.session.get(openKey(tabId)))[openKey(tabId)] as { id: number; open: PageMedia | null } | undefined;
+  const open = m.kind === "page" && kept?.id === id ? kept.open : null;
+  const r = await callHost("add_media", { media: await pageRequest(m, open, title, pageUrl), selection: sel });
   await setBadge("on");
   return r;
 }

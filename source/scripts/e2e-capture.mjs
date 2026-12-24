@@ -3,6 +3,9 @@
 // throwaway profile, an isolated vdmcore and vdm-testserver.
 //
 //   node scripts/e2e-capture.mjs [--browser <exe>] [--only <case,case>] [--port <n>] [--log]
+//   node scripts/e2e-capture.mjs --sites <address> [<address> ...] [--quality 360]
+//     real video pages (network): time until the qualities show, then the whole
+//     video is downloaded and checked with ffprobe (length, picture and sound)
 //
 // The bridge is registered under a test name (com.velocity_dm.nmhost_e2e<port>) used
 // by a changed copy of the extension, so an installed Velocity keeps its own.
@@ -18,7 +21,8 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const bin = join(root, "target", "debug");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const browser = arg("--browser", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
-const only = arg("--only", "");
+const sites = process.argv.includes("--sites") ? process.argv.slice(process.argv.indexOf("--sites") + 1).filter((a) => a.startsWith("http")) : [];
+const only = sites.length ? "sites" : arg("--only", "");
 const port = Number(arg("--port", "8793")); // runs side by side need their own
 const NAME = "com.velocity_dm.nmhost", TEST_NAME = `${NAME}_e2e${port}`;
 const KEYS = ["Google\\Chrome", "Microsoft\\Edge"].map((b) => `HKCU\\Software\\${b}\\NativeMessagingHosts\\${TEST_NAME}`);
@@ -235,6 +239,41 @@ try {
     const d = await until(async () => (await coreCall({ type: "list" })).find((x) => x.url === url && x.status === "completed"), 15000);
     check("proxy: downloaded through the other extension's proxy", !!d, JSON.stringify((await coreCall({ type: "list" })).find((x) => x.url === url)));
     await p.close();
+  }
+
+  if (sites.length) {
+    s.media.ytdlp_path = join(root, "third_party", "yt-dlp", "yt-dlp.exe"); await coreCall({ type: "set_settings", settings: s });
+    await restartWorker();
+    const height = arg("--quality", "360");
+    for (const url of sites) {
+      const p = await page(url);
+      await cdp("Target.activateTarget", { targetId: p.targetId });
+      const shown = await until(() => p.run(`!!document.querySelector("velocity-dm-panel")`), 25000);
+      check(`sites: panel on ${url}`, shown, "no panel");
+      // What the panel sends when it is clicked, from the extension's own content script.
+      const say = (m) => worker(`(async () => { const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, args: [${JSON.stringify(m)}], func: (m) => chrome.runtime.sendMessage(m) }); return r.result; })()`);
+      const list = (await say({ type: "media-list" }))?.result ?? [];
+      console.log("       offered:", list.map((x) => x.kind + (x.kind === "file" ? " " + x.url.slice(0, 90) : "")).join(", "));
+      const item = list.find((x) => x.kind === "page"); if (!item) { check("sites: page video", false, "none"); continue; }
+      const t0 = Date.now(); const menu = await say({ type: "media-menu", id: item.id }); const ms = Date.now() - t0;
+      const rows = menu?.result?.entries ?? [];
+      check(`sites: ${rows.length} qualities after ${ms} ms`, rows.length > 1 && ms < 3000, JSON.stringify(menu).slice(0, 300));
+      console.log("       " + rows.map((r) => `${r.label} ${r.detail ?? ""}`).join(" | "));
+      const pick = rows.find((r) => r.label.startsWith(height + "p")) ?? rows[0]; if (!pick) continue;
+      const t1 = Date.now(); const added = await say({ type: "media-download", id: item.id, selection: pick.selection });
+      check(`sites: ${pick.label} added after ${Date.now() - t1} ms`, added?.ok, JSON.stringify(added).slice(0, 300)); if (!added?.ok) continue;
+      const d = await until(async () => (await coreCall({ type: "list" })).find((x) => x.id === added.result.id && ["completed", "failed"].includes(x.status)), 240000);
+      check(`sites: downloaded in ${Math.round((Date.now() - t1) / 1000)} s`, d?.status === "completed", JSON.stringify(d ?? {}).slice(0, 500));
+      if (d?.status === "completed") {
+        const q = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,height,duration:format=duration", "-of", "json", d.final_path], { encoding: "utf8" }));
+        let errors = "";
+        try { execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", d.final_path, "-map", "0", "-f", "null", "-"], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { errors = String(e.stderr).slice(0, 200) || e.message; }
+        check(`sites: ${d.file_name} ${statSync(d.final_path).size} bytes, ${q.format.duration} s, ${q.streams.map((x) => x.codec_name + (x.height ? " " + x.height : "")).join(" + ")}`,
+          ["video", "audio"].every((k) => q.streams.some((x) => x.codec_type === k)) && !errors && !d.note, errors || d.note || "a track is missing");
+      }
+      await p.close();
+    }
   }
 } catch (e) { failed++; console.log("ERROR", e.message); }
 finally {

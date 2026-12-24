@@ -150,6 +150,21 @@ fn error_text(stderr: &str) -> String {
 pub struct ProbeOptions {
     /// `--proxy` value (manual proxy only).
     pub proxy: Option<String>,
+    /// Ask YouTube for one player only (about half the time, same qualities).
+    pub quick: bool,
+}
+
+/// The YouTube player with all qualities that needs no JavaScript.
+const QUICK_YOUTUBE: &str = "youtube:player_client=visionos";
+
+/// Pages for which [`ProbeOptions::quick`] makes a difference.
+pub fn is_youtube(page_url: &str) -> bool {
+    let rest = page_url.split_once("://").map_or("", |(_, r)| r);
+    let host = rest.split(['/', '?', '#', ':']).next().unwrap_or("");
+    let host = host.to_ascii_lowercase();
+    ["youtube.com", "youtu.be"]
+        .iter()
+        .any(|d| host == *d || host.strip_suffix(d).is_some_and(|h| h.ends_with('.')))
 }
 
 /// Describe one video page (`yt-dlp -J`). Returns the JSON text.
@@ -173,6 +188,9 @@ pub fn probe(exe: &Path, page_url: &str, opt: &ProbeOptions) -> Result<String, S
     if let Some((name, path)) = js_runtime() {
         cmd.arg("--js-runtimes")
             .arg(format!("{name}:{}", path.display()));
+    }
+    if opt.quick {
+        cmd.arg("--extractor-args").arg(QUICK_YOUTUBE);
     }
     if let Some(p) = &opt.proxy {
         cmd.arg("--proxy").arg(p);
@@ -272,12 +290,30 @@ mod tests {
     #[test]
     fn only_web_pages_are_read() {
         let exe = Path::new(r"C:\nonexistent\yt-dlp.exe");
-        let o = ProbeOptions { proxy: None };
+        let o = ProbeOptions {
+            proxy: None,
+            quick: false,
+        };
         assert!(probe(exe, "file:///C:/x", &o).unwrap_err().contains("http"));
         assert!(probe(exe, "--exec=calc", &o).unwrap_err().contains("http"));
         assert!(probe(exe, "https://v.test/watch", &o)
             .unwrap_err()
             .contains("could not start"));
+    }
+
+    #[test]
+    fn youtube_addresses() {
+        for u in [
+            "www.youtube.com/watch?v=1",
+            "youtu.be/1",
+            "M.YouTube.com:80/x",
+        ] {
+            assert!(is_youtube(&format!("https://{u}")), "{u}");
+        }
+        for u in ["notyoutube.com/", "a.test/youtube.com"] {
+            assert!(!is_youtube(&format!("https://{u}")), "{u}");
+        }
+        assert!(!is_youtube("youtube.com"));
     }
 
     #[test]

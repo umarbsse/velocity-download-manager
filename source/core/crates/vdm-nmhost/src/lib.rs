@@ -109,6 +109,9 @@ struct BrowserDownload {
     /// Proxy the browser uses (its VPN extension); vdmcore checks it.
     #[serde(default)]
     proxy: Option<String>,
+    /// Qualities read from the open video page (checked again by vdmcore).
+    #[serde(default)]
+    page_media: Option<String>,
 }
 
 impl BrowserDownload {
@@ -122,6 +125,7 @@ impl BrowserDownload {
             user_agent: header_safe(&self.user_agent),
             page_title: self.page_title.clone(),
             proxy: header_safe(&self.proxy),
+            page_media: self.page_media.clone(),
             headers: self
                 .headers
                 .iter()
@@ -355,11 +359,12 @@ mod tests {
 
         // A video page: probed through yt-dlp, and downloaded as a site video.
         let r = handle(
-            &json!({"id": 6, "type": "media_info", "site": true, "media": {"url": "https://www.youtube.test/watch?v=x"}}),
+            &json!({"id": 6, "type": "media_info", "site": true, "media": {"url": "https://www.youtube.test/watch?v=x", "page_media": "{}"}}),
             &mut core,
         );
         assert_eq!(r["ok"], true, "{r}");
         assert_eq!(core.0[2]["add"]["media"]["source"], "site");
+        assert_eq!(core.0[2]["add"]["page_media"], "{}");
         let r = handle(
             &json!({"id": 7, "type": "add_media", "media": {"url": "https://www.youtube.test/watch?v=x"}, "selection": {"video": "137", "source": "site"}}),
             &mut core,

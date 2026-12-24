@@ -241,6 +241,85 @@ fn drm_live_and_missing_ffmpeg() {
     assert!(r.temp_path.as_ref().unwrap().join("track0.ts").exists());
 }
 
+fn site_state(engine: &Engine, json: &str, dir: &std::path::Path) -> DownloadState {
+    let m = vdm_engine::media::site::parse(json).unwrap();
+    let page = "https://page.test/v";
+    let (plan, _, _) = engine
+        .site_plan(&req(page.into()), &m, page, &MediaSelection::default(), 0)
+        .unwrap();
+    let mut st = DownloadState::new(page, dir);
+    st.id = 1;
+    st.file_name = Some("v.mp4".into());
+    st.media = Some(MediaState::new(plan));
+    st
+}
+
+/// A server that answers with less than was asked for must not damage the file.
+#[test]
+fn short_range_answers_are_asked_again() {
+    let s = TestServer::start().unwrap();
+    let d = tempfile::tempdir().unwrap();
+    let engine = Engine::new(cfg(), Arc::new(MemPersist::default()));
+    // The size is not told (Facebook): it is asked for (request 1), and the
+    // next two answers are too short.
+    let size = 25_000_000;
+    let json = format!(
+        r#"{{"formats":[{{"format_id":"hd","ext":"mp4","video_ext":"mp4","url":"{}"}}]}}"#,
+        s.url(&format!("/file/{size}?seed=31&shortfirst=3"))
+    );
+    let st = site_state(&engine, &json, d.path());
+    assert_eq!(
+        st.media.as_ref().unwrap().total_segments(),
+        3,
+        "comes in pieces"
+    );
+    let r = engine.start(st).wait();
+    assert_eq!(r.status, Status::Completed, "{:?}", r.error);
+    let got = std::fs::read(r.final_path.unwrap()).unwrap();
+    assert!(got == vdm_testserver::expected_bytes(31, 0, 0, size));
+}
+
+/// A clip much shorter than the page says is a failure, not a finished video.
+#[test]
+fn cut_off_video_is_not_reported_as_complete() {
+    let Some(ff) = ffmpeg().filter(|f| f.with_file_name("ffprobe.exe").is_file()) else {
+        eprintln!("SKIPPED: FFmpeg and ffprobe not found");
+        return;
+    };
+    let site = tempfile::tempdir().unwrap();
+    #[rustfmt::skip]
+    run_ffmpeg(&ff, site.path(), &[
+        "-f", "lavfi", "-i", "testsrc=duration=4:size=160x120:rate=10", "-c:v", "mpeg4", "clip.mp4",
+    ]);
+    let s = TestServer::start().unwrap();
+    s.serve_dir(site.path());
+    let engine = Engine::new(
+        EngineConfig {
+            ffmpeg: Some(ff),
+            ..cfg()
+        },
+        Arc::new(MemPersist::default()),
+    );
+    for (seconds, ok) in [(4, true), (268, false)] {
+        let d = tempfile::tempdir().unwrap();
+        let json = format!(
+            r#"{{"duration":{seconds},"formats":[{{"format_id":"hd","ext":"mp4","video_ext":"mp4","url":"{}"}}]}}"#,
+            s.url("/static/clip.mp4")
+        );
+        let r = engine.start(site_state(&engine, &json, d.path())).wait();
+        assert_eq!(r.status == Status::Completed, ok, "{:?}", r.error);
+        if !ok {
+            assert!(r.error.unwrap().to_string().contains("incomplete"));
+            assert_eq!(
+                std::fs::read_dir(d.path()).unwrap().count(),
+                0,
+                "nothing kept"
+            );
+            assert_eq!(r.media.unwrap().bytes(), 0, "starts over when resumed");
+        }
+    }
+}
+
 /// ffmpeg.exe from `VDM_TEST_FFMPEG` or PATH; FFmpeg tests are skipped (and say
 /// so) when it is missing.
 fn ffmpeg() -> Option<std::path::PathBuf> {

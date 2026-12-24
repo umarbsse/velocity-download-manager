@@ -26,6 +26,7 @@
 //! | `rate=B` | Throttle each response to B bytes/second |
 //! | `drop=B` | Abort the connection after sending B body bytes |
 //! | `dropfirst=K` | Apply `drop` only to the first K requests for this URL |
+//! | `shortfirst=K` | First K range requests for this URL get only half of the range (a valid, shorter `206`) |
 //! | `failfirst=K` | First K requests for this URL get `503` with `Retry-After: 1` |
 //! | `status=C` | Always answer with status C |
 //! | `etag=0` / `lm=0` | Omit `ETag` / `Last-Modified` |
@@ -182,6 +183,7 @@ struct FileOpts {
     rate: Option<u64>,
     drop: Option<u64>,
     dropfirst: Option<u64>,
+    shortfirst: u64,
     failfirst: u64,
     status: Option<u16>,
     etag: bool,
@@ -211,6 +213,7 @@ impl FileOpts {
             rate: num("rate").filter(|r| *r > 0),
             drop: num("drop"),
             dropfirst: num("dropfirst"),
+            shortfirst: num("shortfirst").unwrap_or(0),
             failfirst: num("failfirst").unwrap_or(0),
             status: q.get("status").and_then(|v| v.parse::<u16>().ok()),
             etag: flag("etag", true),
@@ -455,6 +458,9 @@ fn serve_file(
                 .header(header::CONTENT_RANGE, format!("bytes */{size}"))
                 .body(Body::empty())
                 .unwrap_or_default();
+        }
+        RangeReq::Satisfiable(s, e) if prior < opts.shortfirst => {
+            (StatusCode::PARTIAL_CONTENT, s, s + (e - s) / 2)
         }
         RangeReq::Satisfiable(s, e) => (StatusCode::PARTIAL_CONTENT, s, e),
         RangeReq::None => (StatusCode::OK, 0, size.saturating_sub(1)),

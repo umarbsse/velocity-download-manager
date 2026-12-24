@@ -148,6 +148,25 @@ fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
     } else {
         std::fs::rename(&media_inputs[0].path, &staging).map_err(|e| DownloadError::from_io(&e))?;
     }
+    // The finished file must be as long as the video: a cut-off one is not kept.
+    if let (Some(want), Some(ffmpeg)) = (plan.duration, sh.cfg.ffmpeg.as_ref()) {
+        let probe = ffmpeg.with_file_name("ffprobe.exe");
+        let got = probe
+            .exists()
+            .then(|| mux::probe_length(&probe, &staging))
+            .flatten();
+        if got.is_some_and(|got| mux::too_short(got, want)) {
+            let _ = std::fs::remove_file(&staging);
+            let _ = std::fs::remove_dir_all(&work);
+            if let Some(m) = sh.lock().state.media.as_mut() {
+                m.progress.iter_mut().for_each(|p| *p = Default::default());
+            }
+            return Err(DownloadError::MergeFailed(format!(
+                "the video is incomplete ({:.0} of {want:.0} seconds)",
+                got.unwrap_or(0.0)
+            )));
+        }
+    }
     let final_path = crate::fsutil::finalize_into(
         &staging,
         &dest,
@@ -230,10 +249,26 @@ impl Fetcher<'_> {
         if status >= 400 {
             return Err(DownloadError::HttpStatus(status));
         }
-        if range.is_some() && status == 200 {
-            return Err(DownloadError::RangeNotHonored);
-        }
         let data = body.into_inner();
+        if let Some((offset, length)) = range {
+            // The whole file is fine when the whole file was asked for.
+            if status == 200 && !(offset == 0 && data.len() as u64 == length) {
+                return Err(DownloadError::RangeNotHonored);
+            }
+            let other_place = head
+                .borrow()
+                .complete
+                .as_ref()
+                .and_then(|h| h.content_range())
+                .is_some_and(|r| r.start != offset);
+            // A short or misplaced piece would damage the file: ask again.
+            if other_place || data.len() as u64 != length {
+                return Err(DownloadError::Network(format!(
+                    "the server sent {} of {length} bytes",
+                    data.len()
+                )));
+            }
+        }
         let stop = || self.sh.stopping();
         self.sh.limits.global.consume(data.len() as u64, &stop);
         self.sh.limiter.consume(data.len() as u64, &stop);

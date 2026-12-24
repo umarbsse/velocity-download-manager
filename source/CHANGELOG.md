@@ -4,6 +4,23 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-24
+
+### Changed
+- YouTube and Facebook: the qualities are read from the open page and show at
+  once; YouTube's addresses are read while you choose, in about half the time.
+- Videos in a Facebook feed are recognized (the one that fills most of the screen).
+- Facebook videos of unknown size are downloaded in several pieces, with progress.
+- H.264 is preferred for MP4; AV1, VP9 and HEVC are named in the panel's menu.
+
+### Fixed
+- Pieces of Facebook and Instagram videos, and tracks without sound, were
+  offered as whole videos and saved as broken files.
+- Facebook's SD and HD files were not offered.
+- A server answer shorter than requested could damage a video unnoticed.
+- A video much shorter than its page says is reported as failed, not complete.
+- Titles with a slash ("AC/DC") lost the part before it in the file name.
+
 ## [0.7.1] - 2026-12-24
 
 ### Fixed

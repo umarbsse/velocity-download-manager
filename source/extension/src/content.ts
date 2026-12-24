@@ -2,8 +2,10 @@
 // (Alt) or the "always download with Velocity" key held, and shows the media download panel in
 // the top frame when the background script saw the page load a stream, or
 // when the page shows a video player (its video is then read by yt-dlp in
-// Velocity). Nothing is read from the page except whether and where it shows
-// videos (to place the panel); the address sent is the tab's own.
+// Velocity). This script reads nothing from the page except whether and where
+// it shows videos (to place the panel); the address sent is the tab's own. On
+// YouTube and Facebook, opening the menu also reads the player's qualities
+// (pagemedia.ts).
 
 import { resetPanel, showPanel } from "./panel.ts";
 import { watchSelection } from "./selection.ts";

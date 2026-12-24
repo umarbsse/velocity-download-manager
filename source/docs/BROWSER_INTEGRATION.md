@@ -66,6 +66,13 @@ the keys, the items of the browser's context menu and the video panel.
   submitting the `dist\firefox` build to addons.mozilla.org with the owner's
   Mozilla account (an unlisted signature is enough).
 
+## What is read from pages
+
+The panel only looks whether and where a page shows a video. When the user
+opens its menu on YouTube or Facebook, `pagemedia.ts` also reads the title and
+the qualities from the site's player in that tab. This goes to Velocity on this
+computer only, without cookies for the addresses taken from Facebook's page.
+
 ## Tests
 
 - `extension`: `npm test` (rules, link handling, cookie header, manifest/ID).
@@ -78,5 +85,7 @@ the keys, the items of the browser's context menu and the video panel.
   real video page). Registers the host for the test and unregisters it afterwards:
   do not run it on a computer where an installed Velocity is registered, or
   register that copy again afterwards.
+- `scripts/e2e-capture.mjs --sites <address> …`: real YouTube/Facebook pages in
+  Chrome with its own bridge name; checks the finished files with ffprobe.
 - `scripts/ui-smoke.ps1`: hands a download to the host as the extension would
   and confirms it in Velocity's real dialog.

@@ -342,6 +342,35 @@ impl Engine {
         ))
     }
 
+    /// Size of `url` from a one-byte range request; `None` when the server does
+    /// not answer ranges or does not tell the size.
+    pub fn ranged_size(&self, request: &crate::types::Request, url: &str) -> Option<u64> {
+        let mut st = DownloadState::new(url, std::env::temp_dir());
+        st.request = request.clone();
+        let sh = self.make_shared(st);
+        let mut easy = Easy::new();
+        configure(&mut easy, &sh, url, Some("bytes=0-0".into()), None).ok()?;
+        let head = RefCell::new(HeadParser::new(url));
+        {
+            let mut got = 0;
+            let mut t = easy.transfer();
+            t.header_function(|l| head.borrow_mut().line(l)).ok()?;
+            // A server that ignores the range is cut off after a little data.
+            t.write_function(|d| {
+                got += d.len();
+                Ok(if got > 64 * 1024 { 0 } else { d.len() })
+            })
+            .ok()?;
+            let _ = t.perform();
+        }
+        let h = head.into_inner().complete?;
+        (h.status == 206)
+            .then(|| h.content_range())
+            .flatten()?
+            .total
+            .filter(|&n| n > 0)
+    }
+
     /// Qualities, audio and subtitle tracks offered by an HLS/DASH manifest.
     pub fn media_info(
         &self,
@@ -446,6 +475,9 @@ struct EngineFetch<'a> {
 impl crate::media::plan::Fetch for EngineFetch<'_> {
     fn fetch(&self, url: &str) -> Result<(String, String), DownloadError> {
         self.engine.fetch_text(self.request, url)
+    }
+    fn size(&self, url: &str) -> Option<u64> {
+        self.engine.ranged_size(self.request, url)
     }
 }
 
