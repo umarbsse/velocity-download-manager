@@ -26,6 +26,7 @@ $srv = Start-Process (Join-Path $root 'target\debug\vdm-testserver.exe') -Argume
 $app = Start-Process $ui -PassThru
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace Win -Name Msg -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
 $AE = [System.Windows.Automation.AutomationElement]; $TS = [System.Windows.Automation.TreeScope]
 $PC = [System.Windows.Automation.PropertyCondition]; $CT = [System.Windows.Automation.ControlType]
 $IP = [System.Windows.Automation.InvokePattern]::Pattern; $EP = [System.Windows.Automation.ExpandCollapsePattern]::Pattern
@@ -45,8 +46,8 @@ function Window-Id($id) {
 }
 function Menu($top, $item) {
     $m = Wait-For "menu $top" { $main.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.AndCondition((New-Object $PC($AE::ControlTypeProperty, $CT::MenuItem)), (New-Object $PC($AE::NameProperty, $top))))) }
-    $m.GetCurrentPattern($EP).Expand()
-    $i = Wait-For "menu item $item" { By $m $AE::NameProperty $item } 5
+    # A menu closes when another window has the focus: come to the front, open it again.
+    $i = Wait-For "menu item $item" { if ("$($m.GetCurrentPattern($EP).Current.ExpandCollapseState)" -ne 'Expanded') { try { $main.SetFocus() } catch { }; $m.GetCurrentPattern($EP).Expand() }; By $m $AE::NameProperty $item } 5
     if (-not $i.Current.IsEnabled) { throw "menu item $item is disabled" }
     $i.GetCurrentPattern($IP).Invoke()
 }
@@ -106,6 +107,23 @@ try {
     if (Window-Id 'DownloadInfoWindow') { throw 'the refreshed file was added a second time' }
     $null = Wait-For 'the refreshed file' { (Test-Path "$Out\$file") -and (Get-Item "$Out\$file").Length -eq 7000 }
     'ok: refreshed address taken from the browser'
+
+    # Delete: list entry and file; "Remove from list only" keeps the file.
+    $names += 'kept-report.bin'
+    $p = Start-Process $ui -ArgumentList "/d http://127.0.0.1:$Port/file/7000?name=kept-report.bin /p `"$Out`" /f kept-report.bin /n" -PassThru
+    $null = $p.Handle; if (-not $p.WaitForExit(20000) -or $p.ExitCode) { throw 'could not add kept-report.bin' }
+    $null = Wait-For 'kept-report.bin' { (Test-Path "$Out\kept-report.bin") -and @(Rows).Count -eq 3 }
+    foreach ($case in @(@('Delete', $false, $file), @('Remove from list only', $true, 'kept-report.bin'))) {
+        $before = @(Rows).Count; $file = $case[2]
+        if (-not (Test-Path "$Out\$file")) { throw "test file $file is missing" }
+        (@(Rows) | Where-Object { By $_ $AE::NameProperty $file }).GetCurrentPattern($SP).Select()
+        Menu 'File' $case[0]
+        $box = Wait-For 'the question' { By $main $AE::ClassNameProperty '#32770' }
+        $null = [Win.Msg]::PostMessage([IntPtr]$box.Current.NativeWindowHandle, 0x111, [IntPtr]6, [IntPtr]::Zero) # WM_COMMAND, IDYES
+        $null = Wait-For "$file to leave the list" { @(Rows).Count -eq $before - 1 }
+        if ((Test-Path "$Out\$file") -ne $case[1]) { throw "$($case[0]): $file on disk: $(Test-Path "$Out\$file")" }
+        "ok: $($case[0])"
+    }
     'ui-menus: passed.'
 } finally {
     # Stop only what this script started: Velocity and the vdmcore it launched.

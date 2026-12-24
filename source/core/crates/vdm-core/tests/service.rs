@@ -240,6 +240,28 @@ async fn download_lifecycle_over_ipc() {
     let p2 = done2["download"]["final_path"].as_str().unwrap().to_owned();
     assert!(std::fs::read(&p2).unwrap() == expected_bytes(42, 0, 0, 4_000_000));
 
+    // A file another program holds open: the download stays in the list, with a message.
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        let _open = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1) // reading only: no deleting
+            .open(&p2)
+            .unwrap();
+        let r = c
+            .call(json!({"type": "remove", "ids": [id2], "delete_files": true}))
+            .await;
+        assert_eq!(r["ok"], false, "{r}");
+        assert!(r["error"].as_str().unwrap().contains(&p2), "{r}");
+        assert!(Path::new(&p2).exists());
+        let list = c.call(json!({"type": "list"})).await;
+        assert!(list["result"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["id"] == id2));
+    }
+
     // Remove with file deletion (Recycle Bin).
     c.call(json!({"type": "remove", "ids": [id2], "delete_files": true}))
         .await;

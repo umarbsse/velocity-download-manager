@@ -299,7 +299,7 @@ ombre del proyecto.</value></data>
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>Reanudar _todo</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>Pausar t_odo</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>_Eliminar</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Eliminar con el _archivo</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>Quitar solo de la _lista</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>Re_iniciar</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Actualizar la _dirección de descarga…</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>_Abrir</value></data>

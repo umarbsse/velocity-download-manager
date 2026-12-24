@@ -298,7 +298,7 @@
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>Продолжить _все</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>Пауза для в_сех</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>_Удалить</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Удалить с _файлом</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>Убрать только из _списка</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>_Начать заново</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Обновить _адрес загрузки…</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>_Открыть</value></data>

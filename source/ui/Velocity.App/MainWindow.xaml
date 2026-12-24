@@ -17,7 +17,7 @@
         <CommandBinding Command="local:Commands.ResumeAll" Executed="OnResumeAll" CanExecute="CanResumeAll" />
         <CommandBinding Command="local:Commands.PauseAll" Executed="OnPauseAll" CanExecute="CanPauseAll" />
         <CommandBinding Command="local:Commands.Delete" Executed="OnDelete" CanExecute="CanHaveSelection" />
-        <CommandBinding Command="local:Commands.DeleteWithFile" Executed="OnDeleteWithFile" CanExecute="CanHaveSelection" />
+        <CommandBinding Command="local:Commands.RemoveFromList" Executed="OnRemoveFromList" CanExecute="CanHaveSelection" />
         <CommandBinding Command="local:Commands.Restart" Executed="OnRestart" CanExecute="CanSingle" />
         <CommandBinding Command="local:Commands.RefreshAddress" Executed="OnRefreshAddress" CanExecute="CanRefreshAddress" />
         <CommandBinding Command="local:Commands.MoveRename" Executed="OnMoveRename" CanExecute="CanMoveRename" />
@@ -65,7 +65,7 @@
             <MenuItem Header="{local:T Main_File}">
                 <MenuItem Command="local:Commands.Pause" />
                 <MenuItem Command="local:Commands.Delete" />
-                <MenuItem Command="local:Commands.DeleteWithFile" />
+                <MenuItem Command="local:Commands.RemoveFromList" />
                 <Separator />
                 <MenuItem Command="local:Commands.Resume" />
                 <MenuItem Command="local:Commands.Restart" />
@@ -207,7 +207,7 @@
                         <MenuItem Command="local:Commands.MoveDown" />
                         <Separator />
                         <MenuItem Command="local:Commands.Delete" />
-                        <MenuItem Command="local:Commands.DeleteWithFile" />
+                        <MenuItem Command="local:Commands.RemoveFromList" />
                         <Separator />
                         <MenuItem Command="local:Commands.CopyUrl" />
                         <MenuItem Command="local:Commands.ShowDownload" />

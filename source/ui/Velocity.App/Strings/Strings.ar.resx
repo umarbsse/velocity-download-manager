@@ -298,7 +298,7 @@
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>استئناف ا_لكل</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>إيقاف الكل م_ؤقتًا</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>ح_ذف</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>الحذف مع ال_ملف</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>إزالة من ال_قائمة فقط</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>إعادة ال_بدء</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>تحديث _عنوان التنزيل…</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>_فتح</value></data>

@@ -298,7 +298,7 @@
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>Alle f_ortsetzen</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>Alle an_halten</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>_Löschen</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Mit _Datei löschen</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>Nur aus der _Liste entfernen</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>_Neu starten</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Download-_Adresse aktualisieren…</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>Ö_ffnen</value></data>

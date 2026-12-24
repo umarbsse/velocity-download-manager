@@ -683,8 +683,8 @@ public partial class MainWindow : Window
     private void CanResumeAll(object s, CanExecuteRoutedEventArgs e) => e.CanExecute = _items?.Any(i => i.CanResume) == true;
     private async void OnPauseAll(object s, ExecutedRoutedEventArgs e) => await Run(App.Client.PauseAllAsync);
 
-    private async void OnDelete(object s, ExecutedRoutedEventArgs e) => await DeleteSelected(false);
-    private async void OnDeleteWithFile(object s, ExecutedRoutedEventArgs e) => await DeleteSelected(true);
+    private async void OnDelete(object s, ExecutedRoutedEventArgs e) => await DeleteSelected(true);
+    private async void OnRemoveFromList(object s, ExecutedRoutedEventArgs e) => await DeleteSelected(false);
 
     private async Task DeleteSelected(bool withFiles)
     {

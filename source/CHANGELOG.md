@@ -4,6 +4,16 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-24
+
+### Changed
+- Delete (toolbar, menu, Del key) also deletes the downloaded files: they go to
+  the Recycle Bin, after a question. "Remove from list only" (Shift+Del) keeps them.
+
+### Fixed
+- When a file cannot be deleted because a program uses it, a message says so and
+  the download stays in the list. Before, the entry vanished and the file stayed.
+
 ## [0.7.2] - 2026-12-24
 
 ### Changed

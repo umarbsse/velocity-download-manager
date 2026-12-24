@@ -15,7 +15,7 @@ public static class Commands
     public static readonly RoutedUICommand ResumeAll = Make(Loc.T("Cmd_ResumeAll"), nameof(ResumeAll), new KeyGesture(Key.R, ModifierKeys.Control | ModifierKeys.Shift));
     public static readonly RoutedUICommand PauseAll = Make(Loc.T("Cmd_PauseAll"), nameof(PauseAll), new KeyGesture(Key.P, ModifierKeys.Control | ModifierKeys.Shift));
     public static readonly RoutedUICommand Delete = Make(Loc.T("Cmd_Delete"), nameof(Delete), new KeyGesture(Key.Delete));
-    public static readonly RoutedUICommand DeleteWithFile = Make(Loc.T("Cmd_DeleteWithFile"), nameof(DeleteWithFile), new KeyGesture(Key.Delete, ModifierKeys.Shift));
+    public static readonly RoutedUICommand RemoveFromList = Make(Loc.T("Cmd_RemoveFromList"), nameof(RemoveFromList), new KeyGesture(Key.Delete, ModifierKeys.Shift));
     public static readonly RoutedUICommand Restart = Make(Loc.T("Cmd_Restart"), nameof(Restart));
     public static readonly RoutedUICommand RefreshAddress = Make(Loc.T("Cmd_RefreshAddress"), nameof(RefreshAddress));
     public static readonly RoutedUICommand MoveRename = Make(Loc.T("Cmd_MoveRename"), nameof(MoveRename));

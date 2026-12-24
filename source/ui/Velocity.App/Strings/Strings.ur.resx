@@ -298,7 +298,7 @@
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>_سب جاری رکھیں</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>سب _روکیں</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>_حذف کریں</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>_فائل سمیت حذف کریں</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>صرف _فہرست سے ہٹائیں</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>_دوبارہ شروع کریں</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>ڈاؤن لوڈ کا _پتہ تازہ کریں…</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>_کھولیں</value></data>

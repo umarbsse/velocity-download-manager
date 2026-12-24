@@ -1480,7 +1480,10 @@ impl Manager {
         self.resume(&ids);
     }
 
-    pub fn remove(&self, ids: &[i64], delete_files: bool) {
+    /// Remove downloads from the list, with their files if asked. A download
+    /// whose file could not be deleted stays in the list and is named in the error.
+    pub fn remove(&self, ids: &[i64], delete_files: bool) -> Result<(), String> {
+        let mut kept = Vec::new();
         for &id in ids {
             let running = self.with_running(id, |r| {
                 r.pending = Pending::Remove { delete_files };
@@ -1489,17 +1492,33 @@ impl Manager {
             if running.is_none() {
                 self.st().waiting.remove(&id);
                 if let Ok(Some(s)) = self.store.load(id) {
-                    self.finish_remove(&s, delete_files);
+                    if let Err(e) = self.finish_remove(&s, delete_files) {
+                        kept.push(e);
+                    }
                 }
             }
         }
+        if kept.is_empty() {
+            return Ok(());
+        }
+        let more = kept.len().saturating_sub(5);
+        kept.truncate(5);
+        let mut msg = format!(
+            "These files could not be deleted. Close the program that uses them and try again.\n\n{}",
+            kept.join("\n")
+        );
+        if more > 0 {
+            msg.push_str(&format!("\n… +{more}"));
+        }
+        Err(msg)
     }
 
-    fn finish_remove(&self, s: &DownloadState, delete_files: bool) {
+    fn finish_remove(&self, s: &DownloadState, delete_files: bool) -> Result<(), String> {
         if delete_files {
             if let Some(p) = s.final_path.as_ref().filter(|p| p.exists()) {
                 if let Err(e) = crate::winutil::recycle(p) {
                     crate::log!("could not recycle file of download {}: {e}", s.id);
+                    return Err(p.display().to_string());
                 }
             }
         }
@@ -1511,6 +1530,7 @@ impl Manager {
             let _ = creds::delete(&creds::download_target(s.id));
             self.emit(Event::Removed { ids: vec![s.id] });
         }
+        Ok(())
     }
 
     pub fn restart(&self, id: i64) -> Result<(), String> {
@@ -1717,7 +1737,10 @@ impl Manager {
 
     fn on_finished(&self, mut st: DownloadState, pending: Pending) {
         match pending {
-            Pending::Remove { delete_files } => self.finish_remove(&st, delete_files),
+            Pending::Remove { delete_files } => {
+                // Unfinished: there is no finished file that could be in use.
+                let _ = self.finish_remove(&st, delete_files);
+            }
             Pending::Restart => self.requeue_fresh(st),
             Pending::Refresh(new) => {
                 new.apply(&mut st);
@@ -2019,7 +2042,7 @@ impl Manager {
                 "history: removing {} finished downloads older than {days} days",
                 ids.len()
             );
-            self.remove(&ids, false);
+            let _ = self.remove(&ids, false); // list only: nothing can be in use
         }
     }
 

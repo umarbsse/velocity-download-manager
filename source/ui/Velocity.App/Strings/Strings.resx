@@ -297,7 +297,7 @@
   <data name="Cmd_ResumeAll" xml:space="preserve"><value>Resume a_ll</value></data>
   <data name="Cmd_PauseAll" xml:space="preserve"><value>Stop _All</value></data>
   <data name="Cmd_Delete" xml:space="preserve"><value>_Delete</value></data>
-  <data name="Cmd_DeleteWithFile" xml:space="preserve"><value>Delete with _file</value></data>
+  <data name="Cmd_RemoveFromList" xml:space="preserve"><value>Remove from _list only</value></data>
   <data name="Cmd_Restart" xml:space="preserve"><value>Re_download</value></data>
   <data name="Cmd_RefreshAddress" xml:space="preserve"><value>Refresh download _address</value></data>
   <data name="Cmd_OpenFile" xml:space="preserve"><value>_Open</value></data>

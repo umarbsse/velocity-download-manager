@@ -18,7 +18,13 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.2 — faster and complete site videos (2026-12-24)
+## Last verified change: 0.7.3 — Delete also deletes the files (2026-12-24)
+
+- `Manager::remove` reports files that could not be deleted. Tested in
+  `service.rs` (locked file) and `ui-menus.ps1` (Delete passed in the real window;
+  the added "Remove from list only" case could not run yet: the screen was locked).
+
+## Earlier change: 0.7.2 — faster and complete site videos (2026-12-24)
 
 - The extension reads the player of the open YouTube/Facebook page
   (`extension/src/pagemedia.ts`) when the menu is opened; `AddRequest.page_media`

@@ -382,10 +382,10 @@ pub fn dispatch(m: &Manager, id: u64, body: RequestBody) -> Response {
             m.resume_all();
             Response::ok(id, unit)
         }
-        RequestBody::Remove { ids, delete_files } => {
-            m.remove(&ids, delete_files);
-            Response::ok(id, unit)
-        }
+        RequestBody::Remove { ids, delete_files } => match m.remove(&ids, delete_files) {
+            Ok(()) => Response::ok(id, unit),
+            Err(e) => Response::err(id, e),
+        },
         RequestBody::Restart { download_id } => match m.restart(download_id) {
             Ok(()) => Response::ok(id, unit),
             Err(e) => Response::err(id, e),
