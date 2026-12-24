@@ -515,6 +515,9 @@ fn write_ipc_fixtures() {
                     pages: 12,
                     files: 40,
                     errors: 1,
+                    pages_waiting: 9,
+                    depth: 2,
+                    bytes: 345_678,
                     current: Some("https://site.example.test/gallery/".into()),
                     message: None,
                     started_at: Some(1_796_966_866),
@@ -1862,4 +1865,235 @@ async fn file_info_description_and_completion_options() {
     assert_eq!(r["result"]["info"]["status"], "queued", "{r}");
     c.call(json!({"type": "set_settings", "settings": s})).await;
     c.wait_event(changed_with_status(id, "completed")).await;
+}
+
+fn unique_pipe(tag: &str) -> String {
+    let n = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    format!(r"\\.\pipe\vdm-{tag}-{}-{n}", std::process::id())
+}
+
+/// "Refresh address": the browser downloads the file again, and the waiting
+/// download continues from the new address instead of a second one starting.
+#[tokio::test]
+async fn expired_address_is_replaced_by_the_browsers_next_download() {
+    let server = TestServer::start().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let out = data.path().join("out");
+    let core = Core::start(data.path());
+    let mut c = Client::connect(&core).await;
+    c.call(json!({"type": "subscribe"})).await;
+    let old = server.url("/expiring/300000?seed=61&name=film.zip&exp=1");
+    let r = c
+        .call(json!({"type": "add", "url": old, "file_name": "film.zip", "dest_dir": out.to_string_lossy(), "start": true}))
+        .await;
+    let id = r["result"]["id"].as_i64().unwrap();
+    c.wait_event(changed_with_status(id, "failed")).await;
+    let r = c
+        .call(json!({"type": "capture_refresh", "download_id": id}))
+        .await;
+    assert_eq!(r["ok"], true, "{r}");
+
+    // Another file is not taken for it: it waits for confirmation as usual.
+    let other = server.url("/file/10?name=other.pdf");
+    let r = c
+        .call(json!({"type": "browser_add", "add": {"url": other, "file_name": "other.pdf"}}))
+        .await;
+    assert_eq!(r["result"]["awaiting_confirmation"], true, "{r}");
+
+    let new = server.url("/expiring/300000?seed=61&name=film.zip&exp=99999999999");
+    let r = c
+        .call(json!({"type": "browser_add", "add": {"url": new, "file_name": "Film.zip", "cookie": "sid=2"}}))
+        .await;
+    assert_eq!(r["result"]["started"], true, "{r}");
+    assert_eq!(r["result"]["download"]["id"], id);
+    let done = c.wait_event(changed_with_status(id, "completed")).await;
+    let path = done["download"]["final_path"].as_str().unwrap();
+    assert_eq!(
+        std::fs::read(path).unwrap(),
+        expected_bytes(61, 0, 0, 300_000)
+    );
+    assert!(server
+        .requests()
+        .iter()
+        .any(|q| q.uri.contains("exp=99999999999") && q.cookie.as_deref() == Some("sid=2")));
+    let list = c.call(json!({"type": "list"})).await;
+    assert_eq!(
+        list["result"].as_array().unwrap().len(),
+        1,
+        "no second download"
+    );
+
+    // Only once, and not for finished downloads.
+    let r = c
+        .call(json!({"type": "browser_add", "add": {"url": new, "file_name": "film.zip"}}))
+        .await;
+    assert_eq!(r["result"]["awaiting_confirmation"], true, "{r}");
+    let r = c
+        .call(json!({"type": "capture_refresh", "download_id": id}))
+        .await;
+    assert_eq!(r["ok"], false);
+}
+
+/// The proxy of a browser extension is used only after the user allowed it,
+/// and a queue can have its own number of retries.
+#[tokio::test]
+async fn browser_proxy_is_opt_in_and_queues_have_their_own_retries() {
+    let proxy = TestServer::start().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let out = data.path().join("out");
+    let core = Core::start(data.path());
+    let mut c = Client::connect(&core).await;
+    c.call(json!({"type": "subscribe"})).await;
+    let mut s = c.call(json!({"type": "get_settings"})).await["result"].clone();
+    s["network"]["proxy_mode"] = json!("none");
+    s["queues"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id": "once", "name": "Once", "max_retries": 0, "start_at_launch": true}));
+    s["max_retries"] = json!(3);
+    c.call(json!({"type": "set_settings", "settings": s.clone()}))
+        .await;
+    c.call(json!({"type": "start_queue", "queue_id": "once"}))
+        .await;
+    // The name does not exist: only the proxy can answer for it.
+    let add = |c: &str| {
+        json!({"type": "add", "url": format!("http://files.invalid/file/5000?seed=62&n={c}"), "queue_id": "once",
+            "dest_dir": out.to_string_lossy(), "start": true, "proxy": format!("http://{}", proxy.addr())})
+    };
+    let r = c.call(add("a")).await;
+    let id = r["result"]["id"].as_i64().unwrap();
+    // No retries in this queue: fails at once instead of after 3 more tries.
+    c.wait_event(changed_with_status(id, "failed")).await;
+    assert!(proxy.requests().is_empty(), "not allowed yet");
+
+    s["browser"]["use_browser_proxy"] = json!(true);
+    c.call(json!({"type": "set_settings", "settings": s})).await;
+    let r = c.call(add("b")).await;
+    let id = r["result"]["id"].as_i64().unwrap();
+    // A queue stops once it has finished its downloads: wait for that, start it again.
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    c.call(json!({"type": "start_queue", "queue_id": "once"}))
+        .await;
+    c.wait_event(changed_with_status(id, "completed")).await;
+    assert!(proxy
+        .requests()
+        .iter()
+        .any(|q| q.uri.starts_with("http://files.invalid/")));
+
+    // One failure answer from the server, no retries: failed after one request.
+    let direct = TestServer::start().unwrap();
+    let url = direct.url("/file/5000?seed=63&failfirst=1");
+    let mut req = json!({"type": "add", "url": url, "queue_id": "once", "dest_dir": out.to_string_lossy(), "start": true});
+    let r = c.call(req.clone()).await;
+    let id = r["result"]["id"].as_i64().unwrap();
+    // A queue stops once it has finished its downloads: wait for that, start it again.
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    c.call(json!({"type": "start_queue", "queue_id": "once"}))
+        .await;
+    c.wait_event(changed_with_status(id, "failed")).await;
+    // The main queue uses the general setting and gets the file.
+    req["url"] = json!(direct.url("/file/5000?seed=64&failfirst=1"));
+    req["queue_id"] = json!("main");
+    let r = c.call(req).await;
+    let id = r["result"]["id"].as_i64().unwrap();
+    c.wait_event(changed_with_status(id, "completed")).await;
+}
+
+/// Signed in, on a schedule, with an action at the end.
+#[tokio::test]
+async fn site_grabber_sign_in_schedule_and_completion_action() {
+    let server = TestServer::start().unwrap();
+    let site = tempfile::tempdir().unwrap();
+    write_site(site.path(), &server);
+    std::fs::write(
+        site.path().join("static/page2.html"),
+        r#"<a href="/static/logout.html">Log out</a><img src="img/c.jpg">"#,
+    )
+    .unwrap();
+    std::fs::write(site.path().join("static/logout.html"), "bye").unwrap();
+    server.serve_dir(site.path().join("static"));
+    let data = tempfile::tempdir().unwrap();
+    let out = data.path().join("out");
+    let actions = data.path().join("actions.log");
+    let env = [(
+        "VDM_TEST_ACTIONS_LOG",
+        actions.to_string_lossy().into_owned(),
+    )];
+    let core = Core::start_env(data.path(), unique_pipe("grab"), &env);
+    let mut c = Client::connect(&core).await;
+    c.call(json!({"type": "subscribe"})).await;
+    let mut project = json!({
+        "name": "Members", "start_url": server.url("/static/index.html"), "file_types": ["jpg"],
+        "delay_ms": 0, "dest_dir": out.to_string_lossy(),
+        "after": [{"kind": "hibernate"}, {"kind": "format"}]});
+    let r = c
+        .call(json!({"type": "grabber_save", "project": project}))
+        .await;
+    let pid = r["result"]["id"].as_i64().unwrap();
+    assert_eq!(r["result"]["after"].as_array().unwrap().len(), 1, "{r}");
+    let r = c
+        .call(
+            json!({"type": "grabber_sign_in", "project_id": pid, "cookies": [
+            {"name": "sid", "value": "s3ss", "domain": "127.0.0.1", "path": "/"},
+            {"name": "x", "value": "no", "domain": "elsewhere.test", "path": "/"}]}),
+        )
+        .await;
+    assert_eq!(r["ok"], true, "{r}");
+    let list = c.call(json!({"type": "grabber_list"})).await;
+    assert_eq!(list["result"][0]["signed_in"], true);
+
+    c.call(json!({"type": "grabber_start", "project_id": pid, "download_all": true}))
+        .await;
+    let ready = c.wait_event(grabber_ready(pid)).await;
+    assert!(ready["run"]["bytes"].as_u64().unwrap() > 100, "{ready}");
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while !actions.exists() && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(
+        std::fs::read_to_string(&actions).unwrap().trim(),
+        "hibernate",
+        "once, after the last file"
+    );
+    let img = out
+        .join(format!("127.0.0.1_{}", server.addr().port()))
+        .join("static/img");
+    assert!(img.join("a.jpg").exists() && img.join("c.jpg").exists());
+    let log = server.requests();
+    assert!(!log.iter().any(|q| q.uri.contains("logout")));
+    for q in log.iter().filter(|q| q.uri.contains("/static/")) {
+        assert_eq!(q.cookie.as_deref(), Some("sid=s3ss"), "{}", q.uri);
+    }
+
+    // A start time: fires when vdmcore runs during that minute. The sign-in is
+    // gone after the restart (kept in memory only).
+    while vdm_core::schedule::local_now().hhmm() != {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        vdm_core::schedule::local_now().hhmm()
+    } {}
+    project["id"] = json!(pid);
+    project["after"] = json!([]);
+    project["schedule"] =
+        json!({"enabled": true, "start_time": vdm_core::schedule::local_now().hhmm()});
+    let before = server.requests().len();
+    // Saved while this minute's schedule has already been looked at.
+    c.call(json!({"type": "grabber_save", "project": project}))
+        .await;
+    drop(c);
+    drop(core);
+    // Written anew by the next vdmcore.
+    std::fs::remove_file(data.path().join("ipc.token")).unwrap();
+    let core = Core::start_env(data.path(), unique_pipe("grab"), &env);
+    let mut c = Client::connect(&core).await;
+    c.call(json!({"type": "subscribe"})).await;
+    let list = c.call(json!({"type": "grabber_list"})).await;
+    assert_eq!(list["result"][0]["signed_in"], false);
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while server.requests().len() < before + 2 && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(server.requests().len() >= before + 2, "started by itself");
 }

@@ -252,6 +252,70 @@ fn ffmpeg() -> Option<std::path::PathBuf> {
         .find(|p| p.is_file())
 }
 
+/// A Windows Media stream over MMS, received by FFmpeg and stored unchanged.
+#[test]
+fn mms_stream_is_saved_and_reports_errors() {
+    let Some(ff) = ffmpeg() else {
+        eprintln!("SKIPPED: FFmpeg not found (set VDM_TEST_FFMPEG or put ffmpeg.exe on PATH)");
+        return;
+    };
+    let site = tempfile::tempdir().unwrap();
+    #[rustfmt::skip]
+    run_ffmpeg(&ff, site.path(), &[
+        "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=15",
+        "-f", "lavfi", "-i", "sine=duration=3",
+        "-c:v", "wmv2", "-c:a", "wmav2", "-f", "asf", "clip.wmv",
+    ]);
+    let s = TestServer::start().unwrap();
+    s.serve_dir(site.path());
+    let d = tempfile::tempdir().unwrap();
+    let engine = Engine::new(
+        EngineConfig {
+            ffmpeg: Some(ff.clone()),
+            ..cfg()
+        },
+        Arc::new(MemPersist::default()),
+    );
+    let mut st = DownloadState::new(format!("mms://{}/mms/clip.wmv", s.addr()), d.path());
+    st.id = 5;
+    let r = engine.start(st).wait();
+    assert_eq!(r.status, Status::Completed, "{:?}", r.error);
+    let path = r.final_path.clone().unwrap();
+    assert_eq!(path, d.path().join("clip.wmv"));
+    let size = std::fs::metadata(&path).unwrap().len();
+    assert!(size > 10_000);
+    assert_eq!(r.total_size, Some(size));
+    assert_eq!(r.downloaded(), size);
+    // Every video frame arrived.
+    let frames = |p: &std::path::Path| {
+        let o = std::process::Command::new(&ff)
+            .args(["-hide_banner", "-loglevel", "error", "-i"])
+            .arg(p)
+            .args(["-map", "0:v", "-f", "framemd5", "-"])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&o.stdout)
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .count()
+    };
+    assert_eq!(frames(&path), frames(&site.path().join("clip.wmv")));
+
+    // No such stream, and no FFmpeg.
+    let mut st = DownloadState::new(format!("mmsh://{}/mms/none.wmv", s.addr()), d.path());
+    st.id = 6;
+    let r = engine.start(st.clone()).wait();
+    assert!(
+        matches!(r.error, Some(DownloadError::Protocol(_))),
+        "{:?}",
+        r.error
+    );
+    let r = Engine::new(cfg(), Arc::new(MemPersist::default()))
+        .start(st)
+        .wait();
+    assert_eq!(r.error, Some(DownloadError::FfmpegMissing));
+}
+
 fn run_ffmpeg(ff: &std::path::Path, dir: &std::path::Path, args: &[&str]) {
     let out = std::process::Command::new(ff)
         .current_dir(dir)

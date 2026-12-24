@@ -18,6 +18,7 @@ import { addDownloads, callHost, getConfig, HostError, rememberedConfig, setConf
 import {
   addDetection,
   classify,
+  fileType,
   headerValue,
   menuFor,
   primary,
@@ -26,6 +27,8 @@ import {
   type MediaInfo,
   type MediaSelection,
 } from "./media.ts";
+
+import { proxyFromRequest, proxyFromSettings, type FirefoxProxyInfo, type ProxyValue } from "./proxy.ts";
 
 const bypass = new BypassList();
 
@@ -83,11 +86,38 @@ async function cookiesFor(url: string): Promise<string | undefined> {
   }
 }
 
+// Firefox tells the proxy with each request instead of in a setting.
+const firefoxProxies = new Map<string, string | undefined>();
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+};
+
+/** The proxy another extension set in this browser, for `url`. */
+async function browserProxy(url: string): Promise<string | undefined> {
+  const settings = (chrome as { proxy?: typeof chrome.proxy }).proxy?.settings;
+  if (!settings?.get || !determining) return firefoxProxies.get(hostOf(url));
+  try {
+    const s = await settings.get({ incognito: false });
+    // The system's or the user's own proxy is Velocity's own setting.
+    if (s.levelOfControl !== "controlled_by_other_extensions") return undefined;
+    return proxyFromSettings(s.value as ProxyValue, url);
+  } catch {
+    return undefined;
+  }
+}
+
 /** Build host requests for URLs, adding cookies only when the user opted in. */
 async function buildDownloads(urls: string[], referer: string | undefined, pageTitle?: string): Promise<HostDownload[]> {
   let sendCookies = false;
+  let useProxy = false;
   try {
-    sendCookies = (await getConfig()).send_cookies;
+    const cfg = await getConfig();
+    sendCookies = cfg.send_cookies;
+    useProxy = cfg.use_browser_proxy === true;
   } catch {
     /* host unreachable: addDownloads will report it */
   }
@@ -95,6 +125,7 @@ async function buildDownloads(urls: string[], referer: string | undefined, pageT
   for (const url of urls) {
     const d: HostDownload = { url, referer, user_agent: navigator.userAgent, page_title: pageTitle };
     if (sendCookies) d.cookie = await cookiesFor(url);
+    if (useProxy) d.proxy = await browserProxy(url);
     out.push(d);
   }
   return out;
@@ -130,6 +161,7 @@ async function handleCreated(item: chrome.downloads.DownloadItem): Promise<boole
           file_name: baseName(item.filename),
         };
         if (cfg?.send_cookies) dl.cookie = await cookiesFor(url);
+        if (cfg?.use_browser_proxy) dl.proxy = await browserProxy(url);
         const [r] = await addDownloads([dl]);
         if (!r?.ok) throw new HostError(r?.error ?? t("errNotAccepted"));
       },
@@ -196,7 +228,9 @@ setConfigListener((cfg) => {
   void (async () => {
     const keys = { bypass: cfg.bypass_key ?? "alt", force: cfg.force_key ?? "" };
     const hidden = cfg.hidden_menus ?? [];
-    const old = await chrome.storage.local.get(["keys", "hiddenMenus"]);
+    const selectionButton = cfg.selection_button !== false;
+    const old = await chrome.storage.local.get(["keys", "hiddenMenus", "selectionButton"]);
+    if (old.selectionButton !== selectionButton) await chrome.storage.local.set({ selectionButton });
     if (JSON.stringify(old.keys) !== JSON.stringify(keys)) await chrome.storage.local.set({ keys });
     if (JSON.stringify(old.hiddenMenus ?? []) !== JSON.stringify(hidden)) {
       await chrome.storage.local.set({ hiddenMenus: hidden });
@@ -306,7 +340,7 @@ async function notifyPanel(tabId: number, list: DetectedMedia[]): Promise<void> 
   try {
     const cfg = await getConfig();
     show = cfg.show_media_panel !== false;
-    if (typeof cfg.media_min_kb === "number") minMediaBytes = cfg.media_min_kb * 1024;
+    applyMediaLimits(cfg);
   } catch {
     return; // Velocity not reachable: no panel
   }
@@ -322,11 +356,27 @@ async function notifyPanel(tabId: number, list: DetectedMedia[]): Promise<void> 
 
 /** Smallest media file offered, from Velocity's settings (kept from the last config read). */
 let minMediaBytes = 512 * 1024;
+/** Direct files of these types are not offered. */
+let hiddenTypes: string[] = [];
+function applyMediaLimits(c: BrowserConfig): void {
+  if (typeof c.media_min_kb === "number") minMediaBytes = c.media_min_kb * 1024;
+  hiddenTypes = c.media_hidden ?? [];
+}
 void getConfig()
-  .then((c) => {
-    if (typeof c.media_min_kb === "number") minMediaBytes = c.media_min_kb * 1024;
-  })
+  .then(applyMediaLimits)
   .catch(() => {});
+
+if (!determining) {
+  chrome.webRequest.onHeadersReceived.addListener(
+    (details): undefined => {
+      const host = hostOf(details.url);
+      firefoxProxies.delete(host);
+      firefoxProxies.set(host, proxyFromRequest((details as { proxyInfo?: FirefoxProxyInfo | null }).proxyInfo));
+      if (firefoxProxies.size > 500) firefoxProxies.delete(firefoxProxies.keys().next().value!);
+    },
+    { urls: ["http://*/*", "https://*/*"] },
+  );
+}
 
 chrome.webRequest.onHeadersReceived.addListener(
   (details): undefined => {
@@ -335,6 +385,7 @@ chrome.webRequest.onHeadersReceived.addListener(
     const size = sizeFromHeaders(details.responseHeaders);
     const kind = classify(details.url, ct, size, minMediaBytes);
     if (!kind) return;
+    if (kind === "file" && hiddenTypes.includes(fileType(details.url, ct))) return;
     const tabId = details.tabId;
     const d = details as chrome.webRequest.OnHeadersReceivedDetails & { documentUrl?: string; originUrl?: string };
     const m: DetectedMedia = {
@@ -397,12 +448,15 @@ async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: st
   const site = m.kind === "page";
   const info = await callHost<MediaInfo>("media_info", { media: await mediaRequest(m, title, pageUrl), site });
   let audio = true;
+  let types: string[] = [];
   try {
-    audio = (await getConfig()).media_audio_entries !== false;
+    const cfg = await getConfig();
+    audio = cfg.media_audio_entries !== false;
+    types = cfg.media_types ?? [];
   } catch {
     /* keep the default */
   }
-  return menuFor(info, "", audio);
+  return menuFor(info, types, audio);
 }
 
 async function mediaDownload(tabId: number, id: number, selection: MediaSelection, title?: string, pageUrl?: string) {
@@ -434,6 +488,7 @@ type Message =
   | { type: "bypass"; url: string }
   | { type: "force"; url: string }
   | { type: "page-video" }
+  | { type: "pick-selection" }
   | { type: "status" }
   | { type: "toggle" }
   | { type: "open-ui" }
@@ -462,6 +517,10 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
     }
     if (msg?.type === "page-video" && tab && sender.frameId === 0) {
       void pageVideo(tab);
+      return false;
+    }
+    if (msg?.type === "pick-selection" && tab?.id !== undefined) {
+      void openPicker(tab.id, true, tab.url, tab.title);
       return false;
     }
     if (tab?.id !== undefined && sender.frameId === 0 && typeof (msg as { id?: unknown })?.id === "number") {

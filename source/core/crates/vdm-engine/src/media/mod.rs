@@ -6,6 +6,7 @@
 
 pub mod dash;
 pub mod hls;
+pub mod mms;
 pub mod mux;
 pub mod plan;
 pub(crate) mod run;

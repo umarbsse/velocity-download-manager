@@ -48,7 +48,7 @@ public static class TextScale
 
     public static void Apply(Window w)
     {
-        if (Factor > 1.0 || Theme.IsClassic) w.FontSize = FontSize;
+        if (Factor > 1.0 || Theme.IsClassic || UiState.Current.FontSize > 0) w.FontSize = FontSize;
         else w.ClearValue(Window.FontSizeProperty);
     }
 }

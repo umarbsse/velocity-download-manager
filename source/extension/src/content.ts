@@ -6,6 +6,7 @@
 // videos (to place the panel); the address sent is the tab's own.
 
 import { resetPanel, showPanel } from "./panel.ts";
+import { watchSelection } from "./selection.ts";
 
 // The keys chosen in Velocity's options; the background script keeps them in
 // the extension's storage.
@@ -14,12 +15,23 @@ const readKeys = (v: unknown) => {
   const k = v as Partial<typeof keys> | undefined;
   if (k) keys = { bypass: String(k.bypass ?? "alt"), force: String(k.force ?? "") };
 };
+// Off until Velocity's settings are known and allow it.
+let selectionButton = false;
+let enabled = true;
 chrome.storage.local
-  .get("keys")
-  .then((r) => readKeys(r.keys))
+  .get(["keys", "selectionButton", "enabled"])
+  .then((r) => {
+    readKeys(r.keys);
+    selectionButton = r.selectionButton === true;
+    enabled = r.enabled !== false;
+  })
   .catch(() => {});
+watchSelection(() => selectionButton && enabled);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.keys) readKeys(changes.keys.newValue);
+  if (area !== "local") return;
+  if (changes.keys) readKeys(changes.keys.newValue);
+  if (changes.selectionButton) selectionButton = changes.selectionButton.newValue === true;
+  if (changes.enabled) enabled = changes.enabled.newValue !== false;
 });
 
 const held = (e: MouseEvent, key: string) => (key === "alt" && e.altKey) || (key === "ctrl" && e.ctrlKey) || (key === "shift" && e.shiftKey);

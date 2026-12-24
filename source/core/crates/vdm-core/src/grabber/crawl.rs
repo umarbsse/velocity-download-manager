@@ -12,6 +12,7 @@ use vdm_proto::{GrabbedFile, GrabberProject};
 use super::filter::{self, Filters};
 use super::links;
 use super::robots::Robots;
+use super::session::ends_session;
 
 /// Largest page body read (bigger pages are parsed up to this size).
 const MAX_PAGE: usize = 8 * 1024 * 1024;
@@ -24,6 +25,10 @@ const MAX_CRAWL_DELAY: f64 = 30.0;
 pub trait Web {
     /// `max_body` 0 = response head only.
     fn fetch(&self, url: &str, max_body: usize) -> Result<Fetched, String>;
+    /// The user signed in on the site: do not follow "Log out" links.
+    fn signed_in(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -31,6 +36,12 @@ pub struct Progress {
     pub pages: u32,
     pub files: u32,
     pub errors: u32,
+    /// Pages found but not explored yet.
+    pub waiting: u32,
+    /// Link depth of the page being explored.
+    pub depth: u32,
+    /// Bytes read while exploring.
+    pub bytes: u64,
     pub current: Option<String>,
 }
 
@@ -86,6 +97,7 @@ pub fn crawl(
     let message = c.run(start);
     let stopped = cancel.load(Ordering::SeqCst);
     c.progress.current = None;
+    c.progress.waiting = 0;
     (c.report)(&c.progress);
     Ok(Outcome {
         files: c.files,
@@ -123,10 +135,17 @@ impl Crawler<'_> {
 
     fn get(&mut self, url: &str, max: usize) -> Result<Fetched, String> {
         self.pace();
-        self.web.fetch(url, max)
+        let r = self.web.fetch(url, max);
+        if let Ok(f) = &r {
+            self.progress.bytes += f.body.len() as u64;
+        }
+        r
     }
 
     fn allowed(&mut self, u: &Url) -> bool {
+        if self.web.signed_in() && ends_session(u) {
+            return false;
+        }
         if !self.p.respect_robots {
             return true;
         }
@@ -173,6 +192,8 @@ impl Crawler<'_> {
                 continue;
             }
             self.progress.current = Some(url.to_string());
+            self.progress.waiting = queue.len() as u32;
+            self.progress.depth = depth;
             (self.report)(&self.progress);
             let page = match self.get(url.as_str(), MAX_PAGE) {
                 Ok(p) if p.status < 400 => p,
@@ -488,6 +509,34 @@ mod tests {
         let o = run(&project(), &w);
         assert!(o.files.is_empty());
         assert!(o.message.unwrap().contains("start page"));
+    }
+
+    #[test]
+    fn log_out_links_are_not_followed_while_signed_in() {
+        struct SignedIn(Fake);
+        impl Web for SignedIn {
+            fn fetch(&self, url: &str, max: usize) -> Result<Fetched, String> {
+                self.0.fetch(url, max)
+            }
+            fn signed_in(&self) -> bool {
+                true
+            }
+        }
+        let mut w = Fake::default();
+        w.page(
+            "http://x.test/",
+            "text/html",
+            r#"<a href="/logout">out</a><a href="/a.html">a</a>"#,
+        )
+        .page("http://x.test/logout", "text/html", "bye")
+        .page("http://x.test/a.html", "text/html", "a");
+        let w = SignedIn(w);
+        let o = crawl(&project(), &w, &AtomicBool::new(false), &mut |_| {}).unwrap();
+        assert_eq!(o.progress.pages, 2);
+        assert!(!w.0.requested("http://x.test/logout"));
+        assert!(o.progress.bytes > 0);
+        // Not signed in: an ordinary page.
+        assert_eq!(run(&project(), &w.0).progress.pages, 3);
     }
 
     #[test]

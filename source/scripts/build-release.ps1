@@ -120,10 +120,14 @@ Write-Host "bundled yt-dlp $ytVersion, Node.js $nodeVersion and FFmpeg $ffVersio
 # Licenses: ours, the .NET runtime's, and every Rust crate compiled in.
 Copy-Item "$repo\LICENSE" "$stage\LICENSE.txt"
 Copy-Item "$release\README.md" "$stage\README.txt"
+$wv = (Select-String -Path "$root\ui\Velocity.App\obj\project.assets.json" -Pattern '"Microsoft\.Web\.WebView2/([0-9.]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+$nuget = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
+Copy-Item "$nuget\microsoft.web.webview2\$wv\LICENSE.txt" "$stage\WebView2-LICENSE.txt"
 $notices = New-Object System.Text.StringBuilder
 [void]$notices.AppendLine("Third-party software in Velocity Download Manager $version")
 [void]$notices.AppendLine("=" * 60)
 [void]$notices.AppendLine("Velocity.exe includes the .NET $((dotnet --version)) runtime (MIT, see dotnet-LICENSE.txt and dotnet-THIRD-PARTY-NOTICES.txt).")
+[void]$notices.AppendLine("Velocity.exe uses the Microsoft Edge WebView2 SDK $wv (see WebView2-LICENSE.txt).")
 [void]$notices.AppendLine("yt-dlp.exe is yt-dlp $ytVersion (Unlicense; https://github.com/yt-dlp/yt-dlp), shipped unchanged; the components bundled inside it are listed in yt-dlp-THIRD-PARTY-LICENSES.txt.")
 [void]$notices.AppendLine("ffmpeg\ffmpeg.exe is FFmpeg $ffVersion (LGPL), shipped unchanged; see ffmpeg\README.txt and ffmpeg\LICENSE.txt.")
 [void]$notices.AppendLine("nodejs\node.exe is Node.js $nodeVersion (MIT and others), shipped unchanged; see nodejs\LICENSE.txt.")

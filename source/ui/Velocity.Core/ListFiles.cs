@@ -19,8 +19,9 @@ public static class ListFiles
     /// <summary>Most entries read from one file.</summary>
     public const int MaxEntries = 50_000;
 
-    private static bool IsWebAddress(string s) =>
-        Uri.TryCreate(s, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "ftp" && u.Host.Length > 0;
+    /// <summary>An address Velocity can download from (mms: Windows Media streams).</summary>
+    public static bool IsWebAddress(string s) =>
+        Uri.TryCreate(s, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "ftp" or "mms" or "mmsh" or "mmst" && u.Host.Length > 0;
 
     private static string? Clean(string v)
     {

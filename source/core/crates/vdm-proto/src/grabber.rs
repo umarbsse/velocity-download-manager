@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::messages::{AfterAction, Schedule};
+
 /// Templates the UI offers; each one only presets the filter fields below.
 pub const GRABBER_TEMPLATES: [&str; 6] =
     ["images", "audio", "video", "documents", "site", "custom"];
@@ -55,6 +57,10 @@ pub struct GrabberProject {
     /// Run again every N hours and download what is new (0 = never).
     pub rerun_hours: u32,
     pub queue_id: String,
+    /// When to run by itself (and download everything new), and when to stop.
+    pub schedule: Schedule,
+    /// Run when the project's downloads are finished.
+    pub after: Vec<AfterAction>,
 }
 
 impl Default for GrabberProject {
@@ -84,6 +90,8 @@ impl Default for GrabberProject {
             only_new: true,
             rerun_hours: 0,
             queue_id: "main".into(),
+            schedule: Schedule::default(),
+            after: Vec::new(),
         }
     }
 }
@@ -118,6 +126,11 @@ pub struct GrabberRun {
     pub pages: u32,
     pub files: u32,
     pub errors: u32,
+    /// Pages found but not explored yet, the link depth being explored and the
+    /// bytes read while exploring (statistics window).
+    pub pages_waiting: u32,
+    pub depth: u32,
+    pub bytes: u64,
     /// Page being explored.
     pub current: Option<String>,
     /// Why it stopped early, or the failure.
@@ -132,6 +145,29 @@ pub struct GrabberRun {
 pub struct GrabberProjectInfo {
     pub project: GrabberProject,
     pub run: GrabberRun,
+    /// The user signed in on the site's page for this project (until vdmcore stops).
+    pub signed_in: bool,
+}
+
+/// One browser cookie of a sign-in.
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SiteCookie {
+    pub name: String,
+    pub value: String,
+    /// Host name; with a leading dot also its subdomains.
+    pub domain: String,
+    pub path: String,
+    pub secure: bool,
+    /// Unix seconds; `None` = until the session ends.
+    pub expires: Option<i64>,
+}
+
+/// The value never appears in logs.
+impl std::fmt::Debug for SiteCookie {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "SiteCookie({} for {})", self.name, self.domain)
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

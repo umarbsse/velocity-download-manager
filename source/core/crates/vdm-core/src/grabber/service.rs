@@ -12,14 +12,15 @@ use vdm_engine::sanitize::{safe_join, sanitize_filename};
 use vdm_engine::{now_unix, DownloadState, Engine, Fetched, Request, Status};
 use vdm_proto::{
     AddRequest, Event, GrabbedFile, GrabberProject, GrabberProjectInfo, GrabberResults, GrabberRun,
-    SiteLogin,
+    SiteCookie, SiteLogin,
 };
 use vdm_store::Store;
 
 use super::crawl::{self, Outcome, Progress, Web};
 use super::filter::{self, Filters};
-use super::links;
+use super::{links, session};
 use crate::manager::Manager;
+use crate::schedule::Due;
 
 struct Job {
     cancel: Arc<AtomicBool>,
@@ -40,6 +41,8 @@ struct Entry {
     run: GrabberRun,
     files: Vec<GrabbedFile>,
     job: Option<Job>,
+    /// Downloads were added: run the project's completion actions once they end.
+    after_pending: bool,
 }
 
 #[derive(Default)]
@@ -48,6 +51,8 @@ pub struct Grabber {
     /// Re-entrancy guard: `tick` adds downloads, and adding a download ticks.
     ticking: AtomicBool,
     last_minute: Mutex<i64>,
+    /// Sign-ins per project; in memory only, gone when vdmcore stops.
+    sessions: Mutex<HashMap<i64, Arc<Vec<SiteCookie>>>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -104,6 +109,10 @@ pub fn validate(mut p: GrabberProject, queues: &[String]) -> Result<GrabberProje
         return Err("the destination folder must be a full path (like C:\\Sites)".into());
     }
     p.dest_dir = dest;
+    crate::settings::normalize_schedule(&mut p.schedule);
+    p.after
+        .retain(|a| a.kind != "none" && crate::actions::KINDS.contains(&a.kind.as_str()));
+    p.after.truncate(8);
     if !queues.contains(&p.queue_id) {
         p.queue_id = vdm_proto::MAIN_QUEUE.to_owned();
     }
@@ -124,6 +133,7 @@ pub fn validate(mut p: GrabberProject, queues: &[String]) -> Result<GrabberProje
 struct EngineWeb {
     engine: Arc<Engine>,
     logins: Vec<SiteLogin>,
+    cookies: Arc<Vec<SiteCookie>>,
 }
 
 impl Web for EngineWeb {
@@ -136,13 +146,43 @@ impl Web for EngineWeb {
             req.username = Some(u);
             req.password = Some(p);
         }
+        req.cookie = Url::parse(url)
+            .ok()
+            .and_then(|u| session::cookie_header(&u, &self.cookies, now_unix()));
         self.engine
             .fetch(&req, url, max_body)
             .map_err(|e| e.to_string())
     }
+
+    fn signed_in(&self) -> bool {
+        !self.cookies.is_empty()
+    }
 }
 
 impl Grabber {
+    fn session(&self, id: i64) -> Arc<Vec<SiteCookie>> {
+        lock(&self.sessions).get(&id).cloned().unwrap_or_default()
+    }
+
+    /// Use these cookies for the project from now on; none = signed out.
+    pub fn sign_in(&self, id: i64, cookies: Vec<SiteCookie>) -> Result<(), String> {
+        if !lock(&self.entries).contains_key(&id) {
+            return Err("no such project".into());
+        }
+        let cookies = session::clean(cookies);
+        let mut s = lock(&self.sessions);
+        if cookies.is_empty() {
+            s.remove(&id);
+        } else {
+            crate::log!(
+                "grabber project {id}: signed in ({} cookies)",
+                cookies.len()
+            );
+            s.insert(id, Arc::new(cookies));
+        }
+        Ok(())
+    }
+
     pub fn load(store: &Store) -> Grabber {
         let g = Grabber::default();
         let rows = store.grabber_list().unwrap_or_else(|e| {
@@ -181,6 +221,7 @@ impl Grabber {
                     run,
                     files,
                     job: None,
+                    after_pending: false,
                 },
             );
         }
@@ -189,11 +230,13 @@ impl Grabber {
     }
 
     pub fn list(&self) -> Vec<GrabberProjectInfo> {
+        let signed: Vec<i64> = lock(&self.sessions).keys().copied().collect();
         lock(&self.entries)
             .values()
             .map(|e| GrabberProjectInfo {
                 project: e.project.clone(),
                 run: e.run.clone(),
+                signed_in: signed.contains(&e.project.id),
             })
             .collect()
     }
@@ -222,6 +265,7 @@ impl Grabber {
                     },
                     files: Vec::new(),
                     job: None,
+                    after_pending: false,
                 },
             );
         } else {
@@ -237,6 +281,7 @@ impl Grabber {
     pub fn delete(&self, m: &Manager, id: i64) -> Result<(), String> {
         let mut entries = lock(&self.entries);
         let e = entries.remove(&id).ok_or("no such project")?;
+        lock(&self.sessions).remove(&id);
         if let Some(j) = e.job {
             j.cancel.store(true, Ordering::SeqCst);
         }
@@ -289,6 +334,7 @@ impl Grabber {
         let web = EngineWeb {
             engine: m.engine(),
             logins: m.settings().network.site_logins.clone(),
+            cookies: self.session(id),
         };
         let store = m.store().clone();
         let (c, sh) = (cancel.clone(), shared.clone());
@@ -309,6 +355,7 @@ impl Grabber {
             started_at: Some(now_unix()),
             ..Default::default()
         };
+        e.after_pending = false;
         e.job = Some(Job {
             cancel,
             shared,
@@ -341,12 +388,15 @@ impl Grabber {
                     let download_all = job.download_all;
                     e.job = None;
                     e.run.current = None;
+                    e.run.pages_waiting = 0;
                     e.run.finished_at = Some(now_unix());
                     match done {
                         Ok(o) => {
                             e.run.pages = o.progress.pages;
                             e.run.files = o.files.len() as u32;
                             e.run.errors = o.progress.errors;
+                            e.run.depth = o.progress.depth;
+                            e.run.bytes = o.progress.bytes;
                             e.run.message = o.message;
                             e.run.state = if o.stopped { "stopped" } else { "ready" }.into();
                             e.files = o.files;
@@ -367,6 +417,9 @@ impl Grabber {
                     e.run.pages = st.progress.pages;
                     e.run.files = st.progress.files;
                     e.run.errors = st.progress.errors;
+                    e.run.pages_waiting = st.progress.waiting;
+                    e.run.depth = st.progress.depth;
+                    e.run.bytes = st.progress.bytes;
                     e.run.current = st.progress.current.clone();
                     events.push(e.run.clone());
                 }
@@ -392,7 +445,60 @@ impl Grabber {
             }
         }
         self.schedule(m);
+        self.finish(m);
         self.ticking.store(false, Ordering::SeqCst);
+    }
+
+    /// Completion actions of projects whose downloads have all ended.
+    fn finish(&self, m: &Manager) {
+        let ended: Vec<(GrabberProject, Vec<i64>)> = {
+            let mut entries = lock(&self.entries);
+            entries
+                .values_mut()
+                .filter(|e| e.after_pending && e.job.is_none())
+                .filter_map(|e| {
+                    let ids = queued_ids(&e.files);
+                    if ids.iter().any(|d| m.is_busy(*d)) {
+                        return None;
+                    }
+                    e.after_pending = false;
+                    (!e.project.after.is_empty()).then(|| (e.project.clone(), ids))
+                })
+                .collect()
+        };
+        for (p, ids) in ended {
+            // The user paused some of them: the project is not finished, and
+            // the computer must not shut down.
+            if ids
+                .iter()
+                .any(|d| matches!(m.store().load(*d), Ok(Some(st)) if st.status == Status::Paused))
+            {
+                continue;
+            }
+            crate::log!("grabber project {} finished its downloads", p.id);
+            let done = crate::i18n::f("queue_done", &[&p.name]);
+            for a in &p.after {
+                m.perform(a, &done);
+            }
+        }
+    }
+
+    /// Stop exploring and pause the project's downloads (stop time).
+    fn stop_all(&self, m: &Manager, id: i64) {
+        let ids = {
+            let mut entries = lock(&self.entries);
+            let Some(e) = entries.get_mut(&id) else {
+                return;
+            };
+            if let Some(j) = e.job.as_mut() {
+                j.cancel.store(true, Ordering::SeqCst);
+                j.download_all = false;
+            }
+            e.after_pending = false;
+            queued_ids(&e.files)
+        };
+        let busy: Vec<i64> = ids.into_iter().filter(|d| m.is_busy(*d)).collect();
+        m.pause(&busy);
     }
 
     fn schedule(&self, m: &Manager) {
@@ -409,6 +515,26 @@ impl Grabber {
             .filter(|e| e.job.is_none() && rerun_due(&e.project, &e.run, now))
             .map(|e| e.project.id)
             .collect();
+        let local = crate::schedule::local_now();
+        let timed: Vec<(i64, Due)> = lock(&self.entries)
+            .values()
+            .flat_map(|e| {
+                crate::schedule::due(&e.project.schedule, &local)
+                    .into_iter()
+                    .map(|d| (e.project.id, d))
+            })
+            .collect();
+        for (id, d) in timed {
+            crate::log!("grabber project {id}: schedule: {d:?}");
+            match d {
+                Due::Stop => self.stop_all(m, id),
+                Due::Start => {
+                    if let Err(e) = self.start(m, id, true) {
+                        crate::log!("grabber project {id}: scheduled start failed: {e}");
+                    }
+                }
+            }
+        }
         for id in due {
             crate::log!("grabber project {id}: scheduled re-run");
             if let Err(e) = self.start(m, id, true) {
@@ -450,8 +576,16 @@ impl Grabber {
         let mut updates: HashMap<String, (Option<i64>, String)> = HashMap::new();
         let mut added = 0u32;
         let mut first_error = None;
+        let cookies = self.session(id);
+        let now = now_unix();
         for f in files.iter().filter(|f| wanted.contains(f.url.as_str())) {
+            let cookie = Url::parse(&f.url)
+                .ok()
+                .and_then(|u| session::cookie_header(&u, &cookies, now));
             if let Some(did) = f.download_id {
+                if cookie.is_some() {
+                    m.set_cookie(did, cookie.clone());
+                }
                 match m.redownload_in_place(did) {
                     Ok(true) => {
                         updates.insert(f.url.clone(), (Some(did), "queued".into()));
@@ -488,6 +622,7 @@ impl Grabber {
                 referer: (!f.referer.is_empty()).then(|| f.referer.clone()),
                 allow_duplicate: true,
                 queue_id: Some(project.queue_id.clone()),
+                cookie,
                 ..Default::default()
             };
             match m.add(req) {
@@ -513,6 +648,7 @@ impl Grabber {
             if added > 0 || !urls.is_empty() {
                 e.run.state = "downloading".into();
             }
+            e.after_pending = true;
             persist(m.store(), e);
             e.run.clone()
         };
@@ -562,6 +698,15 @@ impl Grabber {
             crate::log!("could not rewrite links in {}: {e}", path.display());
         }
     }
+}
+
+/// Downloads of this project that were added by its latest run.
+fn queued_ids(files: &[GrabbedFile]) -> Vec<i64> {
+    files
+        .iter()
+        .filter(|f| f.status == "queued")
+        .filter_map(|f| f.download_id)
+        .collect()
 }
 
 /// Is a scheduled re-run due? Only projects that ran before (and finished)

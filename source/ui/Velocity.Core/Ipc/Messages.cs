@@ -226,6 +226,10 @@ public sealed class MediaSettings
     public bool UseYtdlp { get; set; } = true;
     public ulong PanelMinKb { get; set; } = 512;
     public bool PanelAudio { get; set; } = true;
+    /// <summary>File types the browser panel offers for a stream; empty = <see cref="Container"/>.</summary>
+    public List<string> PanelTypes { get; set; } = [];
+    /// <summary>Types of direct media files the panel does not offer.</summary>
+    public List<string> PanelHidden { get; set; } = [];
 }
 
 /// <summary>yt-dlp helper state (mirror of vdm_proto::YtdlpStatus).</summary>
@@ -295,6 +299,22 @@ public sealed class GrabberProject
     public bool OnlyNew { get; set; } = true;
     public uint RerunHours { get; set; }
     public string QueueId { get; set; } = "main";
+    /// <summary>When to explore and download, and when to stop.</summary>
+    public Schedule Schedule { get; set; } = new();
+    /// <summary>Done after the last file of a run.</summary>
+    public List<AfterAction> After { get; set; } = [];
+}
+
+/// <summary>A cookie of the user's sign-in on a site (kept in memory by vdmcore).</summary>
+public sealed class SiteCookie
+{
+    public string Name { get; set; } = "";
+    public string Value { get; set; } = "";
+    public string Domain { get; set; } = "";
+    public string Path { get; set; } = "/";
+    public bool Secure { get; set; }
+    /// <summary>Unix time; null = until the browser closes.</summary>
+    public long? Expires { get; set; }
 }
 
 public sealed class GrabbedFile
@@ -316,6 +336,9 @@ public sealed class GrabberRun
     public uint Pages { get; set; }
     public uint Files { get; set; }
     public uint Errors { get; set; }
+    public uint PagesWaiting { get; set; }
+    public uint Depth { get; set; }
+    public ulong Bytes { get; set; }
     public string? Current { get; set; }
     public string? Message { get; set; }
     public long? StartedAt { get; set; }
@@ -326,6 +349,7 @@ public sealed class GrabberProjectInfo
 {
     public GrabberProject Project { get; set; } = new();
     public GrabberRun Run { get; set; } = new();
+    public bool SignedIn { get; set; }
 }
 
 public sealed class GrabberResults
@@ -359,6 +383,8 @@ public sealed class BrowserSettings
     public string ForceKey { get; set; } = "";
     /// <summary>Of "link", "media", "selection", "all".</summary>
     public List<string> HiddenMenus { get; set; } = [];
+    public bool SelectionButton { get; set; } = true;
+    public bool UseBrowserProxy { get; set; }
 }
 
 public sealed class QueueConfig
@@ -377,6 +403,8 @@ public sealed class QueueConfig
     public List<AfterAction> AfterMore { get; set; } = [];
     public bool StartAtLaunch { get; set; }
     public uint SyncMinutes { get; set; }
+    /// <summary>Retries after errors in this queue; null = the general setting.</summary>
+    public uint? MaxRetries { get; set; }
 }
 
 public sealed class Schedule
@@ -467,6 +495,9 @@ public sealed class AddRequest
     /// <summary>Category the user picked; null = by type and site.</summary>
     public string? Category { get; set; }
     public string? Description { get; set; }
+    /// <summary>The browser's proxy, "scheme://host:port".</summary>
+    public string? Proxy { get; set; }
+    public AfterDownload? After { get; set; }
 
     /// <summary>Error prefix vdmcore uses for an address already in the list.</summary>
     public const string DuplicatePrefix = "duplicate:";

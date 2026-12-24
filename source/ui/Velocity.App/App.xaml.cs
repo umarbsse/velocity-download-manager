@@ -33,6 +33,33 @@ public partial class App : Application
             Shutdown(1);
             return;
         }
+        var cmd = Velocity.Core.CommandLine.Parse(e.Args, Environment.CurrentDirectory);
+        if (cmd.Error is { } wrong)
+        {
+            if (!cmd.Silent) MessageBox.Show(Loc.F("Cli_Usage", wrong), Loc.T("App_Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            Shutdown(2);
+            return;
+        }
+        if (!cmd.NeedsWindow && !cmd.IsEmpty)
+        {
+            // Everything was said on the command line: no window.
+            int code = 0;
+            try { await RunCommandLine(cmd); }
+            catch (CoreException ex)
+            {
+                code = 1;
+                if (!cmd.Silent) MessageBox.Show(ex.Message, Loc.T("App_Name"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            Shutdown(code);
+            return;
+        }
+        if (!first && cmd.NeedsWindow)
+        {
+            // The open window asks about the download.
+            try { await RunCommandLine(cmd); } catch (CoreException) { }
+            Shutdown(0);
+            return;
+        }
         if (!first)
         {
             // Another window is open: bring it to the front and exit.
@@ -55,6 +82,22 @@ public partial class App : Application
         w.Show();
         StartSnapshotsIfRequested();
         await w.InitializeAsync();
+        if (!cmd.IsEmpty) try { await RunCommandLine(cmd); } catch (CoreException ex) { MessageBox.Show(w, ex.Message, w.Title, MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    /// <summary>Do what the command line says (<see cref="Velocity.Core.CommandLine"/>).</summary>
+    private static async Task RunCommandLine(Velocity.Core.CommandLine cmd)
+    {
+        if (cmd.ToRequest() is { } add)
+        {
+            if (cmd.NeedsWindow) await Client.AskToAddAsync(add);
+            else await Client.AddAsync(add);
+        }
+        if (!cmd.StartQueue) return;
+        // Files added with /a wait as paused downloads.
+        var waiting = (await Client.ListAsync()).Where(d => d.QueueId == QueueConfig.Main && d.Status == DownloadStatus.Paused).Select(d => d.Id).ToList();
+        if (waiting.Count > 0) await Client.ResumeAsync(waiting);
+        await Client.StartQueueAsync(QueueConfig.Main);
     }
 
     /// <summary>

@@ -38,7 +38,13 @@ fn check_calls(calls: &[Value]) {
         if t == "add" || t == "browser_add" || t == "media_probe" {
             let url = add["url"].as_str().unwrap_or("");
             let u = url::Url::parse(url).unwrap_or_else(|e| panic!("{url:?}: {e}"));
-            assert!(matches!(u.scheme(), "http" | "https" | "ftp"), "{url}");
+            assert!(
+                matches!(
+                    u.scheme(),
+                    "http" | "https" | "ftp" | "mms" | "mmsh" | "mmst"
+                ),
+                "{url}"
+            );
             for field in ["dest_dir", "username", "password", "queue_id", "checksum"] {
                 assert!(add[field].is_null(), "extension set {field}: {c}");
             }

@@ -42,7 +42,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 # The floating drop target was left on last time (ui.json).
 New-Item -ItemType Directory -Force $env:VDM_DATA_DIR | Out-Null
 # The "Web page" column (hidden by default) was turned on, last in the list.
-Set-Content -Encoding ascii (Join-Path $env:VDM_DATA_DIR 'ui.json') '{"Layout": 2, "DropTarget": true, "TextSize": 1, "ToolbarStyle": 3, "HiddenButtons": ["ResumeAll"], "Skin": "badges", "Columns": [{"Key": "Referer", "Visible": true, "Width": 160, "DisplayIndex": 99}]}'
+Set-Content -Encoding ascii (Join-Path $env:VDM_DATA_DIR 'ui.json') '{"Layout": 2, "DropTarget": true, "FontName": "Verdana", "FontSize": 9, "TextSize": 1, "ToolbarStyle": 3, "HiddenButtons": ["ResumeAll"], "Skin": "badges", "Columns": [{"Key": "Referer", "Visible": true, "Width": 160, "DisplayIndex": 99}]}'
 $app = Start-Process $ui -PassThru
 Start-Sleep -Seconds 4
 try {
@@ -222,6 +222,7 @@ Invoke-El (Find $opt 'Theme, language, notifications, updates and other Velocity
 $optMain = $opt
 $opt = Find-Window 'More Velocity options'
 Shot $opt '5a-options-velocity.png'
+foreach ($id in 'SelectionButtonBox', 'BrowserProxyBox') { $null = FindId $opt $id }
 foreach ($tab in 'Media', 'Security') { Select-Tab $opt $tab; Shot $opt "5a-options-$tab.png" }
 # Updates: check the signed test release and download it (not installed).
 Select-Tab $opt 'Updates'
@@ -265,6 +266,9 @@ $qw = Find-Window 'Scheduler'
 Shot $qw '5d-scheduler.png'
 Select-Tab $qw 'Files in the queue'
 Shot $qw '5d-scheduler-files.png'
+Set-Text (FindId $qw 'RetriesBox') '7'
+Invoke-El (Find $qw 'Apply')
+Start-Sleep -Milliseconds 500
 Invoke-El (Find $qw 'Close')
 Start-Sleep -Milliseconds 500
 
@@ -276,7 +280,12 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 2
 }
 # velocity-test.iso was resumed alone above: that download announces its end.
-Invoke-El (Find (Find-Window 'Download complete' 10) 'Close')
+# It may be open for a while by now; someone at the computer may have closed it,
+# but then the app's own picture shows that it was there.
+try { $cw = Find-Window 'Download complete' 10 } catch { $cw = $null }
+if ($cw) { Invoke-El (Find $cw 'Close') }
+elseif (Test-Path (Join-Path $env:VDM_UI_SNAPSHOT_DIR 'Download complete.png')) { '"Download complete" was shown and closed by someone else' }
+else { throw 'no "Download complete" window for the resumed download' }
 "--- rows at the end:"; Rows $main
 Shot $main '6-complete.png'
     # Browser hand-off with confirmation: a download arrives through vdm-nmhost
@@ -408,6 +417,25 @@ Shot $main '6-complete.png'
     $found = $rgrid.FindAll($TS::Children, (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::DataItem)))
     if ($found.Count -ne 3) { throw "expected 3 result rows, found $($found.Count)" }
     Shot $gw '10b-grabber-results.png'
+    # The folders of the site next to the list: choosing one shows only its files.
+    $tree = FindId $gw 'FolderTree'
+    $isTree = New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)
+    $all = $tree.FindFirst($TS::Descendants, $isTree)
+    $names = @(); $node = $all
+    while ($node) {
+        $names += $node.Current.Name; $last = $node
+        $node.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern) | ForEach-Object { if ($_.Current.ExpandCollapseState -ne 'LeafNode') { $_.Expand() } }
+        Start-Sleep -Milliseconds 300
+        $node = $node.FindFirst($TS::Children, $isTree)
+    }
+    if (($names -join '/') -ne 'All folders/127.0.0.1_8790/static/img') { throw "folder tree: $($names -join '/')" }
+    $last.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 400
+    "folder tree: $($names -join '/')"
+    # Statistics, in a window that stays on top.
+    Invoke-El (Find $gw 'Statistics')
+    $st = Find-Window 'Grabber statistics*'
+    if (-not $st.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost) { throw 'statistics are not on top' }
     Invoke-El (Find $gw 'Download selected')
     $img = Join-Path $GrabDir '127.0.0.1_8790\static\img'
     $deadline = (Get-Date).AddSeconds(30)
@@ -418,7 +446,64 @@ Shot $main '6-complete.png'
     if (Test-Path (Join-Path $GrabDir '127.0.0.1_8790\static\private')) { throw 'robots.txt was not obeyed' }
     Start-Sleep -Seconds 1
     Shot $gw '11-grabber-downloaded.png'
+    Shot $st '11b-grabber-statistics.png'
+    foreach ($want in @('Pages explored', '2'), @('Files found', '3'), @('Files downloaded', '3'), @('Downloaded', '600  Bytes')) {
+        $cell = $st.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.AndCondition((New-Object $PC($AE::NameProperty, $want[0])), (New-Object $PC($AE::HelpTextProperty, $want[1])))))
+        if (-not $cell) { throw "statistics: '$($want[0])' is not $($want[1])" }
+    }
+    'statistics match'
+    $st.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    Select-Tab $gw 'Schedule'
+    Shot $gw '11c-grabber-schedule.png'
+    # Sign in on the site's own page: its cookies reach the project.
+    Select-Tab $gw 'Start'
+    Set-Text (FindId $gw 'UrlBox') 'http://127.0.0.1:8790/login'
+    Invoke-El (Find $gw "Sign in on the site's page...".Replace('...', [string][char]0x2026))
+    $sw = Find-Window 'Sign in to the site' 15
+    $use = Find $sw 'Use this sign-in'
+    $deadline = (Get-Date).AddSeconds(30)
+    while (-not $use.Current.IsEnabled -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }
+    if (-not $use.Current.IsEnabled) { throw 'the sign-in page did not open' }
+    Invoke-El $use
+    $null = Find $gw 'Signed in'
+    Shot $gw '11d-grabber-signed-in.png'
+    $deadline = (Get-Date).AddSeconds(12)
+    while ((Get-ChildItem $env:TEMP -Filter 'velocity-signin-*') -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    if (Get-ChildItem $env:TEMP -Filter 'velocity-signin-*') { throw 'the sign-in profile was not deleted' }
+    'signed in on the site page; its browser profile is gone'
+    # Own template: saved without the address, offered, and deleted again.
+    $dots = [string][char]0x2026
+    Invoke-El (Find $gw "Save as template$dots")
+    $td = Find-Window "Save as template$dots"
+    $edit = $td.FindFirst($TS::Descendants, (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    Set-Text $edit 'My pictures'
+    Invoke-El (Find $td 'OK')
+    Start-Sleep -Milliseconds 700
+    $t = @((Get-Content "$env:VDM_DATA_DIR\ui.json" -Raw | ConvertFrom-Json).GrabberTemplates)
+    if ($t.Count -ne 1 -or $t[0].Name -ne 'My pictures' -or $t[0].Project.StartUrl -or -not $t[0].Project.FileTypes) { throw 'the grabber template was not saved' }
+    Invoke-El (Find $gw 'Delete template')
+    Start-Sleep -Milliseconds 700
+    if (@((Get-Content "$env:VDM_DATA_DIR\ui.json" -Raw | ConvertFrom-Json).GrabberTemplates).Count) { throw 'the grabber template was not deleted' }
+    'grabber template saved and deleted'
     Invoke-El (Find $gw 'Close')
+
+    # Command line, with Velocity open: /n adds without a question, a vdm: link always asks.
+    $cli = Start-Process $ui -ArgumentList "/d http://127.0.0.1:8790/file/5000?name=x.bin /p `"$SaveDir`" /f from-cli.bin /n" -PassThru
+    $null = $cli.Handle
+    if (-not $cli.WaitForExit(20000) -or $cli.ExitCode -ne 0) { throw 'the command line failed' }
+    $deadline = (Get-Date).AddSeconds(15)
+    while (-not (Test-Path "$SaveDir\from-cli.bin") -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
+    if ((Get-Item "$SaveDir\from-cli.bin").Length -ne 5000) { throw 'command line download missing' }
+    $cli = Start-Process $ui -ArgumentList '/x /n' -PassThru
+    $null = $cli.Handle
+    if (-not $cli.WaitForExit(20000) -or $cli.ExitCode -ne 2) { throw 'a wrong switch was accepted' }
+    $cli = Start-Process $ui -ArgumentList "`"vdm:http://127.0.0.1:8790/file/5000?name=from-link.bin`" /n" -PassThru
+    if (-not $cli.WaitForExit(20000)) { throw 'the link did not reach the open window' }
+    $ldlg = Find-Window 'Download File Info' 20
+    Shot $ldlg '12-link-confirm.png'
+    $ldlg.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    if (Get-ChildItem $SaveDir -Filter 'from-link*') { throw 'a link downloaded without the user' }
+    'command line and vdm: link work'
     "UI smoke test passed. Screenshots in $Out"
 } finally {
     # Stop only what this script started: Velocity and the vdmcore it launched.

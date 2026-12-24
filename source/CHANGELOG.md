@@ -4,6 +4,34 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+### Added
+- Refresh download address opens the file's web page and takes over the new
+  address when the browser starts the file again.
+- Browser: a Download button when several links are selected; file sizes in
+  "Download all links"; a choice of the file types the video panel offers;
+  optional use of the browser's proxy (VPN extensions).
+- Store-ready extension packages (`npm run pack`, `docs/STORE_GUIDE.md`).
+- Command line: `/d /p /f /n /a /s /h /q`. `vdm:` links from other programs
+  open Velocity, which always asks first.
+- Finished files can be dragged from the list to a folder or program.
+- View → Font; Find next (F3); retries per queue.
+- Languages added by the user: Options saves the texts to translate and reads
+  the translated file.
+- Site grabber: sign in on the site's own page, start and stop times, actions
+  when done, own templates, folder tree, statistics window.
+- MMS (Windows Media) streams.
+- "Uninstall Velocity Download Manager" in the Start menu, next to Velocity.
+- The entry in Windows' installed programs list (Settings and Control Panel)
+  links to the project page, support and new versions.
+
+### Fixed
+- "Download complete" was not shown, and the progress window stayed open, for
+  files that finished at once.
+- Uninstalling while Velocity or a browser is open closes Velocity and the
+  browser bridge first, so no program files are left behind.
+
 ## [0.6.3] - 2026-12-22
 
 ### Changed

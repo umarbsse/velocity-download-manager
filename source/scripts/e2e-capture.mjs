@@ -64,6 +64,7 @@ async function coreConnect() {
 let br, cdpId = 1, cdpBuf = ""; const cdpWait = new Map();
 function cdp(method, params = {}, sessionId) {
   const id = cdpId++;
+  if (br.exitCode !== null) return Promise.reject(new Error("the browser was closed"));
   return new Promise((ok, bad) => { cdpWait.set(id, (m) => (m.error ? bad(new Error(`${method}: ${m.error.message}`)) : ok(m.result))); br.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + "\0"); });
 }
 async function worker(expression) {
@@ -102,6 +103,9 @@ try {
   writeFileSync(join(dirs.profile, "Default", "Preferences"), JSON.stringify({ download: { default_directory: dirs.browser, prompt_for_download: false } }));
   br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync", "about:blank"],
     { env, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  // Someone closed the browser window: end the run instead of waiting for answers.
+  br.on("exit", () => { for (const f of cdpWait.values()) f({ error: { message: "the browser was closed" } }); cdpWait.clear(); });
+  br.stdio[3].on("error", () => {});
   br.stdio[4].on("data", (d) => {
     cdpBuf += d; let i;
     while ((i = cdpBuf.indexOf("\0")) >= 0) { const m = JSON.parse(cdpBuf.slice(0, i)); cdpBuf = cdpBuf.slice(i + 1); if (m.id) { cdpWait.get(m.id)?.(m); cdpWait.delete(m.id); } }
@@ -142,6 +146,95 @@ try {
     if (!ok || process.argv.includes("--log")) console.log("   " + (await worker("globalThis.__log ?? []")).join("\n   "));
     for (const f of copies) rmSync(join(dirs.browser, f), { force: true });
     await cdp("Target.closeTarget", { targetId }).catch(() => {});
+  }
+  // The bridge answers normally again.
+  for (const f of ["slow", "late"]) rmSync(join(work, f), { force: true });
+
+  // -- the other browser features ------------------------------------------------
+  const base = `http://127.0.0.1:${port}`;
+  const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "ok    " : "FAILED"} ${name}${ok ? "" : ": " + detail}`); };
+  const wants = (n) => !only || only.split(",").includes(n);
+  const page = async (url) => {
+    const { targetId } = await cdp("Target.createTarget", { url });
+    const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
+    const run = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true }, sessionId)).result.value;
+    await until(() => run("document.readyState === 'complete'"), 10000, "page " + url);
+    return { targetId, sessionId, run, close: () => cdp("Target.closeTarget", { targetId }).catch(() => {}) };
+  };
+  // New settings reach the extension at once with a new worker.
+  const restartWorker = async () => {
+    const w = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.includes(EXT_ID));
+    if (w) await cdp("Target.closeTarget", { targetId: w.targetId });
+    await sleep(1000);
+  };
+  const click = (p, link) => p.run(`(() => { const a = document.createElement("a"); a.href = ${JSON.stringify(link)}; document.body.append(a); a.click(); })()`);
+  s.browser.confirm_dialog = false; await coreCall({ type: "set_settings", settings: s });
+  await restartWorker();
+
+  if (wants("refresh")) {
+    // An expired address: the next download of that file in the browser continues it.
+    const old = await coreCall({ type: "add", url: `${base}/expiring/40000?seed=3&name=again.zip&exp=1`, file_name: "again.zip", dest_dir: dirs.velocity, start: true });
+    const id = old.id ?? old.download?.id;
+    const state = async () => (await coreCall({ type: "list" })).find((d) => d.id === id);
+    await until(async () => (await state())?.status === "failed", 10000, "expired download fails");
+    await coreCall({ type: "capture_refresh", download_id: id });
+    const before = (await coreCall({ type: "list" })).length;
+    const p = await page(`${base}/hls/page`);
+    await click(p, `${base}/expiring/40000?seed=3&name=again.zip&exp=99999999999`);
+    const done = await until(async () => (await state())?.status === "completed", 15000);
+    check("refresh: the waiting download got the new address", done && (await coreCall({ type: "list" })).length === before, JSON.stringify(await state()));
+    await p.close();
+  }
+
+  if (wants("selection")) {
+    const p = await page(`${base}/hls/page`);
+    await p.run(`document.body.innerHTML = '<p id=x>one <a href="/file/2048?name=a.zip">a</a> <a href="/file/5000?name=b.zip">b</a> <a href="/file/70/c.zip">c</a></p>'`);
+    const select = `(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("x")); getSelection().removeAllRanges(); getSelection().addRange(r); })()`;
+    const mouse = async (x, y) => { for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }, p.sessionId); };
+    const key = () => cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Shift" }, p.sessionId);
+    await cdp("Target.activateTarget", { targetId: p.targetId });
+    await p.run(select); await key();
+    const box = await until(() => p.run(`(() => { const r = document.querySelector("velocity-dm-selection")?.getBoundingClientRect(); return r && r.width ? { x: r.left + 40, y: r.top + r.height / 2 } : null; })()`), 5000);
+    check("selection: button appears for several links", !!box, "no button");
+    if (box) {
+      await mouse(box.x, box.y);
+      const t = await until(async () => (await cdp("Target.getTargets")).targetInfos.find((x) => x.url.includes("picker.html")), 8000);
+      check("selection: the button opens the list", !!t, "no list page");
+      if (t) {
+        const { sessionId } = await cdp("Target.attachToTarget", { targetId: t.targetId, flatten: true });
+        const run = async (expression) => (await cdp("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result.value;
+        const rows = `[...document.querySelectorAll("#rows tr")].map((r) => r.cells[1].textContent.replace(/.*\\//, "") + "|" + r.cells[4].textContent)`;
+        await until(async () => (await run(rows))?.length === 3, 5000);
+        await run(`document.getElementById("checkSizes").click()`);
+        const got = await until(async () => { const r = await run(rows); return r.every((x) => /\|./.test(x) && !x.endsWith("…")) ? r : undefined; }, 8000);
+        check("selection: sizes are shown", got?.includes("2048?name=a.zip|2.0 KB") && got.includes("5000?name=b.zip|4.9 KB"), JSON.stringify(got ?? (await run(rows))));
+        await cdp("Target.closeTarget", { targetId: t.targetId });
+      }
+    }
+    // Turned off in Velocity: no button.
+    s.browser.selection_button = false; await coreCall({ type: "set_settings", settings: s });
+    await restartWorker();
+    await click(p, `${base}/file/10?name=wake.zip`); await sleep(2500);
+    await p.run(select); await key(); await sleep(500);
+    check("selection: no button when turned off", !(await p.run(`!!document.querySelector("velocity-dm-selection")`)), "button shown");
+    s.browser.selection_button = true; await coreCall({ type: "set_settings", settings: s });
+    await p.close();
+  }
+
+  if (wants("proxy")) {
+    // Another extension sends the browser through a proxy (the test server, which answers for any name).
+    const vpn = join(work, "vpn"); mkdirSync(vpn);
+    writeFileSync(join(vpn, "manifest.json"), JSON.stringify({ manifest_version: 3, name: "Test VPN", version: "1", permissions: ["proxy"], background: { service_worker: "b.js" } }));
+    writeFileSync(join(vpn, "b.js"), `chrome.proxy.settings.set({ value: { mode: "fixed_servers", rules: { singleProxy: { scheme: "http", host: "127.0.0.1", port: ${port} } } }, scope: "regular" });`);
+    await cdp("Extensions.loadUnpacked", { path: vpn }); await sleep(1500);
+    s.browser.use_browser_proxy = true; await coreCall({ type: "set_settings", settings: s });
+    await restartWorker();
+    const url = "http://files.invalid/file/40000?seed=8&name=vpn.zip";
+    const p = await page(`${base}/hls/page`);
+    await click(p, url);
+    const d = await until(async () => (await coreCall({ type: "list" })).find((x) => x.url === url && x.status === "completed"), 15000);
+    check("proxy: downloaded through the other extension's proxy", !!d, JSON.stringify((await coreCall({ type: "list" })).find((x) => x.url === url)));
+    await p.close();
   }
 } catch (e) { failed++; console.log("ERROR", e.message); }
 finally {

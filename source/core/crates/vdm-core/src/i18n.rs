@@ -11,6 +11,17 @@ pub const LANGUAGES: &[&str] = &[
     "", "en", "de", "es", "fr", "pt-BR", "ar", "zh-Hans", "ru", "ur",
 ];
 
+/// A built-in language, or the code of one the user added (`it`, `sr-Latn`, …).
+pub fn valid_code(code: &str) -> bool {
+    LANGUAGES.contains(&code)
+        || (code.len() <= 35
+            && code.split('-').enumerate().all(|(i, p)| {
+                (1..=8).contains(&p.len())
+                    && p.bytes().all(|b| b.is_ascii_alphanumeric())
+                    && (i > 0 || (p.len() >= 2 && p.bytes().all(|b| b.is_ascii_alphabetic())))
+            }))
+}
+
 static CURRENT: RwLock<&'static str> = RwLock::new("en");
 
 /// Keys, then one column per language in this order.
@@ -123,6 +134,16 @@ mod tests {
         assert_eq!(keys.len(), TEXTS.len(), "duplicate keys");
         for l in &LANGUAGES[1..] {
             assert!(ORDER.contains(l), "{l} has no column");
+        }
+    }
+
+    #[test]
+    fn language_codes() {
+        for ok in ["", "de", "it", "sr-Latn", "zh-Hant-TW"] {
+            assert!(valid_code(ok), "{ok}");
+        }
+        for bad in ["x", "..", "it/..", "a b", "1x", "it-", "\u{e9}n"] {
+            assert!(!valid_code(bad), "{bad}");
         }
     }
 

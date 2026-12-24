@@ -1,6 +1,7 @@
 {
   "id": 13,
   "project": {
+    "after": [],
     "delay_ms": 500,
     "dest_dir": "",
     "domains": [],
@@ -27,6 +28,13 @@
     "respect_robots": true,
     "rewrite_links": false,
     "save_pages": false,
+    "schedule": {
+      "date": "",
+      "days": [],
+      "enabled": false,
+      "start_time": "",
+      "stop_time": ""
+    },
     "scope": "site",
     "start_url": "https://site.example.test/",
     "template": "images"

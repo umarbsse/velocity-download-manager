@@ -449,7 +449,12 @@ public partial class MainWindow : Window
         if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance) return;
         if (e.OriginalSource is not DependencyObject src || FindParent<DataGridRow>(src) is null) return;
         var ids = string.Join(",", Selected.Select(x => x.Id));
-        DragDrop.DoDragDrop(Grid, new DataObject(DragFormat, ids), DragDropEffects.Move);
+        var data = new DataObject(DragFormat, ids);
+        // Finished files can be dropped on a folder or another program too. Only
+        // as a copy: by default Windows would move them out of their folder.
+        var files = Selected.Where(x => x.IsComplete).Select(x => x.Info.FinalPath).Where(File.Exists).OfType<string>().ToArray();
+        if (files.Length > 0) data.SetData(DataFormats.FileDrop, files);
+        DragDrop.DoDragDrop(Grid, data, files.Length > 0 ? DragDropEffects.Copy : DragDropEffects.Move);
     }
 
     private static T? FindParent<T>(DependencyObject o) where T : DependencyObject
@@ -457,6 +462,9 @@ public partial class MainWindow : Window
         while (o is not null and not T) o = System.Windows.Media.VisualTreeHelper.GetParent(o);
         return o as T;
     }
+
+    /// <summary>Effect for downloads dragged inside the window (see OnGridMouseMove).</summary>
+    private static DragDropEffects Inside(DragEventArgs e) => e.AllowedEffects.HasFlag(DragDropEffects.Move) ? DragDropEffects.Move : DragDropEffects.Copy;
 
     private static List<long> DraggedIds(IDataObject data) =>
         data.GetDataPresent(DragFormat) && data.GetData(DragFormat) is string s
@@ -466,7 +474,7 @@ public partial class MainWindow : Window
     private void OnTreeDragOver(object sender, DragEventArgs e)
     {
         bool overQueue = e.OriginalSource is DependencyObject o && FindParent<TreeViewItem>(o) is { Tag: Filter { Kind: FilterKind.Queue } };
-        e.Effects = DraggedIds(e.Data).Count > 0 && overQueue ? DragDropEffects.Move : DragDropEffects.None;
+        e.Effects = DraggedIds(e.Data).Count > 0 && overQueue ? Inside(e) : DragDropEffects.None;
         e.Handled = true;
     }
 
@@ -479,7 +487,7 @@ public partial class MainWindow : Window
 
     private void OnGridDragOver(object sender, DragEventArgs e)
     {
-        if (DraggedIds(e.Data).Count > 0) { e.Effects = DragDropEffects.Move; e.Handled = true; }
+        if (DraggedIds(e.Data).Count > 0) { e.Effects = Inside(e); e.Handled = true; }
         else OnDragOver(sender, e);
     }
 
@@ -504,9 +512,29 @@ public partial class MainWindow : Window
     private void OnSearchChanged(object sender, TextChangedEventArgs e) => _view.Refresh();
     private void OnFind(object sender, ExecutedRoutedEventArgs e) { FindBar.Visibility = Visibility.Visible; SearchBox.Focus(); SearchBox.SelectAll(); }
 
+    private string _lastSearch = "";
+
+    /// <summary>F3: select the next download that matches (from the top again after the last).</summary>
+    private void OnFindNext(object sender, ExecutedRoutedEventArgs e)
+    {
+        string text = SearchBox.Text.Trim().Length > 0 ? SearchBox.Text : _lastSearch;
+        if (text.Trim().Length == 0) { Commands.Find.Execute(null, this); return; }
+        int n = Grid.Items.Count, from = Grid.SelectedIndex;
+        for (int i = 1; i <= n; i++)
+        {
+            if (Grid.Items[(from + i) % n] is not DownloadItem d || !d.Matches(text)) continue;
+            Grid.SelectedItem = d;
+            Grid.ScrollIntoView(d);
+            return;
+        }
+        System.Media.SystemSounds.Beep.Play();
+    }
+
+    private void OnFont(object sender, RoutedEventArgs e) => new FontWindow { Owner = this }.ShowDialog();
+
     private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Escape) { CloseFind(); e.Handled = true; } }
     private void OnCloseFind(object sender, RoutedEventArgs e) => CloseFind();
-    private void CloseFind() { SearchBox.Text = ""; FindBar.Visibility = Visibility.Collapsed; Grid.Focus(); }
+    private void CloseFind() { if (SearchBox.Text.Trim().Length > 0) _lastSearch = SearchBox.Text; SearchBox.Text = ""; FindBar.Visibility = Visibility.Collapsed; Grid.Focus(); }
 
     // -- selection helpers ----------------------------------------------------
 
@@ -607,7 +635,7 @@ public partial class MainWindow : Window
     {
         if (_grabber is null)
         {
-            _grabber = new GrabberWindow { Owner = this };
+            _grabber = new GrabberWindow(_items) { Owner = this };
             _grabber.Closed += (_, _) => _grabber = null;
             _grabber.Show();
         }
@@ -635,6 +663,8 @@ public partial class MainWindow : Window
     {
         if (started.Count != 1) return;
         _interactive.Add(started[0].Id);
+        // A small file can be finished before the dialog that started it is closed.
+        if (_byId.TryGetValue(started[0].Id, out var now) && now.IsComplete) { ShowCompleteIfWanted(now.Info); return; }
         if (!App.Settings.ShowProgressWindow) return;
         ShowProgress(started[0].Id, started[0]);
     }
@@ -689,12 +719,9 @@ public partial class MainWindow : Window
         await Run(() => App.Client.MoveDownloadAsync(d.Id, Path.GetDirectoryName(target), Path.GetFileName(target)));
     }
 
-    private async void OnRefreshAddress(object s, ExecutedRoutedEventArgs e)
+    private void OnRefreshAddress(object s, ExecutedRoutedEventArgs e)
     {
-        if (Single is not { } d) return;
-        var dlg = new InputDialog(Loc.T("Main_RefreshTitle"), Loc.T("Main_RefreshPrompt"), d.Url) { Owner = this };
-        if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.Value))
-            await Run(() => App.Client.RefreshUrlAsync(d.Id, dlg.Value.Trim()));
+        if (Single is { } d) new RefreshWindow(d.Info) { Owner = this }.ShowDialog();
     }
 
     private void OnOpenFile(object s, ExecutedRoutedEventArgs e)

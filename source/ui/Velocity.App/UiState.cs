@@ -31,10 +31,22 @@ public sealed class UiState
     public bool HideLimiterTab { get; set; }
     public bool HideCompletionTab { get; set; }
     public bool HideDetails { get; set; }
+    /// <summary>Font of the program (View → Font); empty / 0 = the look's own.</summary>
+    public string FontName { get; set; } = "";
+    /// <summary>In points.</summary>
+    public double FontSize { get; set; }
+    /// <summary>Grabber settings saved as templates.</summary>
+    public List<GrabberTemplate> GrabberTemplates { get; set; } = [];
     /// <summary>Folders used last, for the "Save As" list.</summary>
     public List<string> RecentFolders { get; set; } = [];
     public double DropLeft { get; set; } = double.NaN;
     public double DropTop { get; set; } = double.NaN;
+
+    public sealed class GrabberTemplate
+    {
+        public string Name { get; set; } = "";
+        public Velocity.Core.Ipc.GrabberProject Project { get; set; } = new();
+    }
 
     public sealed class ColumnState
     {

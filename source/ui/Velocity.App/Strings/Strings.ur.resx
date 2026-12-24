@@ -782,4 +782,64 @@
   <data name="Tool_DeleteCompleted" xml:space="preserve"><value>مکمل شدہ حذف کریں</value></data>
   <data name="Tool_Scheduler" xml:space="preserve"><value>شیڈولر</value></data>
   <data name="Tool_TellFriend" xml:space="preserve"><value>دوست کو بتائیں</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>کمانڈ لائن کا یہ حصہ درست نہیں: {0}
+
+Velocity.exe /d address [/p folder] [/f file name] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+
+/n – کوئی سوال نہیں
+/a – شروع کیے بغیر مرکزی قطار میں شامل کریں
+/s – مرکزی قطار شروع کریں
+/h – مکمل ہونے پر موڈیم منقطع کریں
+/q – مکمل ہونے پر بند کریں</value></data>
+  <data name="Cmd_FindNext" xml:space="preserve"><value>ا_گلا تلاش کریں</value></data>
+  <data name="Main_Font" xml:space="preserve"><value>_فونٹ…</value></data>
+  <data name="Font_Title" xml:space="preserve"><value>فونٹ</value></data>
+  <data name="Font_Name" xml:space="preserve"><value>فونٹ</value></data>
+  <data name="Font_Size" xml:space="preserve"><value>سائز (پوائنٹ)</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>طے شدہ</value></data>
+  <data name="Refresh_Text" xml:space="preserve"><value>ممکن ہے اس فائل کا پتہ ختم ہو چکا ہو۔ ویب صفحہ کھولیں اور وہاں ڈاؤن لوڈ دوبارہ شروع کریں: Velocity نیا پتہ لے کر وہیں سے جاری رکھے گا جہاں رکا تھا۔</value></data>
+  <data name="Refresh_Tip" xml:space="preserve"><value>اگر براؤزر فائل خود رکھ لے تو لنک پر دائیں کلک کریں اور Velocity سے ڈاؤن لوڈ کا انتخاب کریں۔</value></data>
+  <data name="Refresh_OpenPage" xml:space="preserve"><value>ویب صفحہ کھولیں</value></data>
+  <data name="Queues_Retries" xml:space="preserve"><value>خرابی کے بعد دوبارہ کوششیں</value></data>
+  <data name="Queues_RetriesName" xml:space="preserve"><value>اس قطار میں دوبارہ کوششیں</value></data>
+  <data name="Queues_RetriesHint" xml:space="preserve"><value>خالی = اختیارات کے مطابق</value></data>
+  <data name="Queues_ErrRetries" xml:space="preserve"><value>کوششیں 0–1000 ہونی چاہئیں، یا خالی۔</value></data>
+  <data name="Options_SelectionButton" xml:space="preserve"><value>کئی لنکس منتخب ہونے پر براؤزر میں ڈاؤن لوڈ بٹن دکھائیں</value></data>
+  <data name="Options_BrowserProxy" xml:space="preserve"><value>براؤزر کی پراکسی کے ذریعے ڈاؤن لوڈ کریں (VPN ایکسٹینشنز؛ لاگ ان والی پراکسی کام نہیں کرتی)</value></data>
+  <data name="Options_PanelTypes" xml:space="preserve"><value>سٹریمز کے لیے پیش کردہ فائل اقسام (کوئی منتخب نہیں = اوپر والا فارمیٹ)</value></data>
+  <data name="Options_PanelTypesHint" xml:space="preserve"><value>براؤزر پینل ہر کوالٹی کو یہاں منتخب ہر قسم کے لیے ایک بار دکھاتا ہے۔</value></data>
+  <data name="Options_PanelHidden" xml:space="preserve"><value>فائل اقسام جو پینل پیش نہیں کرتا (مثلاً: ts webm)</value></data>
+  <data name="Lang_Export" xml:space="preserve"><value>ترجمے کے لیے متن محفوظ کریں…</value></data>
+  <data name="Lang_Add" xml:space="preserve"><value>زبان شامل کریں…</value></data>
+  <data name="Lang_Filter" xml:space="preserve"><value>زبان کی فائل (*.json)|*.json</value></data>
+  <data name="Lang_ExportDone" xml:space="preserve"><value>محفوظ ہو گیا۔ فائل کو ٹیکسٹ ایڈیٹر میں کھولیں، "code" اور "name" میں اپنی زبان لکھیں، متن کا ترجمہ کریں، پھر "زبان شامل کریں" منتخب کریں۔</value></data>
+  <data name="Lang_Added" xml:space="preserve"><value>{0} شامل ہو گئی: {2} میں سے {1} متن کا ترجمہ ہے، باقی انگریزی میں رہیں گے۔</value></data>
+  <data name="Lang_Invalid" xml:space="preserve"><value>یہ زبان کی فائل استعمال نہیں ہو سکتی: {0}</value></data>
+  <data name="Lang_BuiltIn" xml:space="preserve"><value>Velocity میں یہ زبان پہلے سے موجود ہے۔</value></data>
+  <data name="Grabber_SaveTemplate" xml:space="preserve"><value>سانچے کے طور پر محفوظ کریں…</value></data>
+  <data name="Grabber_DeleteTemplate" xml:space="preserve"><value>سانچہ حذف کریں</value></data>
+  <data name="Grabber_TemplateName" xml:space="preserve"><value>سانچے کا نام (پتے اور پراجیکٹ کے نام کے سوا تمام ترتیبات محفوظ ہوتی ہیں)</value></data>
+  <data name="Grabber_SignIn" xml:space="preserve"><value>سائٹ کے صفحے پر سائن ان کریں…</value></data>
+  <data name="Grabber_SignedIn" xml:space="preserve"><value>سائن ان ہے</value></data>
+  <data name="Grabber_SignOut" xml:space="preserve"><value>سائن ان بھول جائیں</value></data>
+  <data name="Grabber_ScheduleNote" xml:space="preserve"><value>Velocity کا چلنا ضروری ہے۔ شروع کے وقت سائٹ دیکھی جاتی ہے اور نئی فائلیں ڈاؤن لوڈ ہوتی ہیں؛ رکنے کے وقت باقی انتظار کرتی ہیں۔</value></data>
+  <data name="Grabber_Statistics" xml:space="preserve"><value>اعداد و شمار</value></data>
+  <data name="Grabber_Folders" xml:space="preserve"><value>سائٹ کے فولڈر</value></data>
+  <data name="Grabber_AllFolders" xml:space="preserve"><value>تمام فولڈر</value></data>
+  <data name="SignIn_Title" xml:space="preserve"><value>سائٹ میں سائن ان کریں</value></data>
+  <data name="SignIn_Text" xml:space="preserve"><value>معمول کے مطابق سائن ان کریں، پھر "یہ سائن ان استعمال کریں" پر کلک کریں۔ Velocity آپ کا پاس ورڈ نہیں دیکھتا اور سائن ان صرف چلنے کے دوران رکھتا ہے۔</value></data>
+  <data name="SignIn_Use" xml:space="preserve"><value>یہ سائن ان استعمال کریں</value></data>
+  <data name="SignIn_NoRuntime" xml:space="preserve"><value>اس کے لیے Microsoft Edge WebView2 Runtime درکار ہے جو اس کمپیوٹر پر نصب نہیں۔</value></data>
+  <data name="Stat_Title" xml:space="preserve"><value>گریبر کے اعداد و شمار</value></data>
+  <data name="Stat_Explored" xml:space="preserve"><value>دیکھے گئے صفحات</value></data>
+  <data name="Stat_Waiting" xml:space="preserve"><value>منتظر صفحات</value></data>
+  <data name="Stat_Depth" xml:space="preserve"><value>پہنچی ہوئی لنک گہرائی</value></data>
+  <data name="Stat_Errors" xml:space="preserve"><value>صفحات جو پڑھے نہ جا سکے</value></data>
+  <data name="Stat_Found" xml:space="preserve"><value>ملنے والی فائلیں</value></data>
+  <data name="Stat_ReadSize" xml:space="preserve"><value>پڑھا گیا صفحاتی ڈیٹا</value></data>
+  <data name="Stat_Done" xml:space="preserve"><value>ڈاؤن لوڈ شدہ فائلیں</value></data>
+  <data name="Stat_Left" xml:space="preserve"><value>باقی فائلیں</value></data>
+  <data name="Stat_Failed" xml:space="preserve"><value>خرابی والی فائلیں</value></data>
+  <data name="Stat_Time" xml:space="preserve"><value>وقت</value></data>
 </root>

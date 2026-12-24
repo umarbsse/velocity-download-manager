@@ -14,6 +14,7 @@
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
     td.url { word-break: break-all; }
+    td.size { white-space: nowrap; }
     th { position: sticky; top: 0; background: Canvas; }
     .footer { position: sticky; bottom: 0; background: Canvas; padding: 12px 0; display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--border); margin-top: 8px; }
   </style>
@@ -25,14 +26,16 @@
     <input id="filter" type="search" placeholder="Filter by address or text" aria-label="Filter links" data-i18n-placeholder="pickerFilterPlaceholder" data-i18n-aria-label="pickerFilterLabel" />
     <button id="selectAll" data-i18n="pickerSelectShown">Select shown</button>
     <button id="selectNone" data-i18n="pickerSelectNone">Select none</button>
+    <button id="checkSizes" data-i18n="pickerCheckSizes">Check sizes</button>
   </div>
   <div class="chips" id="chips" aria-label="Filter by file type" data-i18n-aria-label="pickerChipsLabel"></div>
   <table>
-    <thead><tr><th style="width:32px"><span class="muted">✓</span></th><th data-i18n="colAddress">Address</th><th style="width:28%" data-i18n="colText">Text</th><th style="width:60px" data-i18n="colType">Type</th></tr></thead>
+    <thead><tr><th style="width:32px"><span class="muted">✓</span></th><th data-i18n="colAddress">Address</th><th style="width:28%" data-i18n="colText">Text</th><th style="width:60px" data-i18n="colType">Type</th><th style="width:80px" data-i18n="colSize">Size</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="footer">
     <button id="download" class="primary" disabled data-i18n="entryDownload">Download</button>
+    <span id="total" class="muted"></span>
     <span id="result" role="status" aria-live="polite" class="muted"></span>
   </div>
   <script type="module" src="picker.js"></script>

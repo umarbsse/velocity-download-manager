@@ -56,7 +56,7 @@ public partial class AddUrlWindow : Window
     public static List<string> ParseUrls(string text) =>
         text.Split(['\r', '\n', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .SelectMany(Velocity.Core.BatchPattern.Expand)
-            .Where(s => Uri.TryCreate(s, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "ftp" && u.Host.Length > 0)
+            .Where(Velocity.Core.ListFiles.IsWebAddress)
             .Distinct(StringComparer.Ordinal)
             .Take(Velocity.Core.BatchPattern.MaxAddresses + 1)
             .ToList();

@@ -32,6 +32,7 @@
         <CommandBinding Command="local:Commands.Properties" Executed="OnProperties" CanExecute="CanSingle" />
         <CommandBinding Command="local:Commands.Options" Executed="OnOptions" />
         <CommandBinding Command="local:Commands.Find" Executed="OnFind" />
+        <CommandBinding Command="local:Commands.FindNext" Executed="OnFindNext" />
         <CommandBinding Command="local:Commands.CloseWindow" Executed="OnCloseWindow" />
         <CommandBinding Command="local:Commands.ExitAll" Executed="OnExitAll" />
         <CommandBinding Command="local:Commands.CheckUpdates" Executed="OnCheckUpdates" />
@@ -84,6 +85,7 @@
                 <MenuItem Command="local:Commands.DeleteCompleted" />
                 <Separator />
                 <MenuItem Command="local:Commands.Find" />
+                <MenuItem Command="local:Commands.FindNext" />
                 <Separator />
                 <MenuItem Command="local:Commands.MoveUp" />
                 <MenuItem Command="local:Commands.MoveDown" />
@@ -108,6 +110,7 @@
                     <MenuItem Header="{local:T Main_Light}" Tag="light" Click="OnThemeMenu" x:Name="ThemeLight" IsCheckable="True" />
                     <MenuItem Header="{local:T Main_Dark}" Tag="dark" Click="OnThemeMenu" x:Name="ThemeDark" IsCheckable="True" />
                 </MenuItem>
+                <MenuItem Header="{local:T Main_Font}" Click="OnFont" />
                 <MenuItem Header="{local:T Main_TextSize}">
                     <MenuItem Header="{local:T Main_TextNormal}" Tag="0" Click="OnTextSize" x:Name="TextSize0" IsCheckable="True" />
                     <MenuItem Header="{local:T Main_TextLarge}" Tag="1" Click="OnTextSize" x:Name="TextSize1" IsCheckable="True" />

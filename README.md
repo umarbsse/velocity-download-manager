@@ -10,11 +10,11 @@
 
 - **Fast downloads**: splits a file over several connections, and pauses, resumes and recovers after errors or restarts.
 - **Takes over browser downloads** from Chrome, Edge, Brave, Opera, Vivaldi and Firefox. The browser's own copy is stopped.
-- **Video and audio**: a *Download this video* button on pages with a player, a choice of quality, and HLS and DASH streams.
+- **Video and audio**: a *Download this video* button on pages with a player, a choice of quality, and HLS, DASH and MMS streams.
 - **Queues and scheduler**: start and stop times, download quotas, and what to do when finished.
 - **Speed limits**, proxies, site logins (kept in Windows Credential Manager), FTP.
-- **Site grabber**, batch downloads, categories, import and export.
-- **Nine languages**, light and dark theme, toolbar skins.
+- **Site grabber** with sign-in, schedule and templates, batch downloads, categories, import and export.
+- **Nine languages** (add your own), command line, light and dark theme, toolbar skins.
 - **Private**: no telemetry and no background connections other than the ones you turn on.
 
 | Download file info | Progress |

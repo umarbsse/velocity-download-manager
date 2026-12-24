@@ -782,4 +782,64 @@
   <data name="Tool_DeleteCompleted" xml:space="preserve"><value>حذف المكتملة</value></data>
   <data name="Tool_Scheduler" xml:space="preserve"><value>المجدول</value></data>
   <data name="Tool_TellFriend" xml:space="preserve"><value>أخبر صديقًا</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>هذا الجزء من سطر الأوامر غير صحيح: {0}
+
+Velocity.exe /d address [/p folder] [/f file name] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+
+/n – بدون أسئلة
+/a – إضافة إلى قائمة الانتظار الرئيسية دون بدء
+/s – بدء قائمة الانتظار الرئيسية
+/h – قطع اتصال المودم عند الانتهاء
+/q – الخروج عند الانتهاء</value></data>
+  <data name="Cmd_FindNext" xml:space="preserve"><value>بحث عن ال_تالي</value></data>
+  <data name="Main_Font" xml:space="preserve"><value>ال_خط…</value></data>
+  <data name="Font_Title" xml:space="preserve"><value>الخط</value></data>
+  <data name="Font_Name" xml:space="preserve"><value>الخط</value></data>
+  <data name="Font_Size" xml:space="preserve"><value>الحجم (نقطة)</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>افتراضي</value></data>
+  <data name="Refresh_Text" xml:space="preserve"><value>ربما انتهت صلاحية عنوان هذا الملف. افتح صفحة الويب وابدأ التنزيل من هناك مرة أخرى: سيأخذ Velocity العنوان الجديد ويتابع من حيث توقف.</value></data>
+  <data name="Refresh_Tip" xml:space="preserve"><value>إذا احتفظ المتصفح بالملف لنفسه، فانقر بزر الماوس الأيمن على الرابط واختر التنزيل باستخدام Velocity.</value></data>
+  <data name="Refresh_OpenPage" xml:space="preserve"><value>فتح صفحة الويب</value></data>
+  <data name="Queues_Retries" xml:space="preserve"><value>المحاولات بعد حدوث خطأ</value></data>
+  <data name="Queues_RetriesName" xml:space="preserve"><value>المحاولات في قائمة الانتظار هذه</value></data>
+  <data name="Queues_RetriesHint" xml:space="preserve"><value>فارغ = كما في الخيارات</value></data>
+  <data name="Queues_ErrRetries" xml:space="preserve"><value>يجب أن تكون المحاولات بين 0 و1000، أو فارغة.</value></data>
+  <data name="Options_SelectionButton" xml:space="preserve"><value>إظهار زر تنزيل في المتصفح عند تحديد عدة روابط</value></data>
+  <data name="Options_BrowserProxy" xml:space="preserve"><value>التنزيل عبر الوكيل الذي يستخدمه المتصفح (إضافات VPN؛ لا تعمل الخوادم التي تتطلب تسجيل دخول)</value></data>
+  <data name="Options_PanelTypes" xml:space="preserve"><value>أنواع الملفات المعروضة للبث (بدون تحديد = التنسيق أعلاه)</value></data>
+  <data name="Options_PanelTypesHint" xml:space="preserve"><value>تعرض لوحة المتصفح كل جودة مرة واحدة لكل نوع محدد هنا.</value></data>
+  <data name="Options_PanelHidden" xml:space="preserve"><value>أنواع الملفات التي لا تعرضها اللوحة (مثال: ts webm)</value></data>
+  <data name="Lang_Export" xml:space="preserve"><value>حفظ النصوص للترجمة…</value></data>
+  <data name="Lang_Add" xml:space="preserve"><value>إضافة لغة…</value></data>
+  <data name="Lang_Filter" xml:space="preserve"><value>ملف لغة (*.json)|*.json</value></data>
+  <data name="Lang_ExportDone" xml:space="preserve"><value>تم الحفظ. افتح الملف في محرر نصوص، واضبط "code" و"name" على لغتك، وترجم النصوص، ثم اختر "إضافة لغة".</value></data>
+  <data name="Lang_Added" xml:space="preserve"><value>تمت إضافة {0}: تُرجم {1} من {2} نصًا، وتبقى النصوص الأخرى بالإنجليزية.</value></data>
+  <data name="Lang_Invalid" xml:space="preserve"><value>لا يمكن استخدام ملف اللغة هذا: {0}</value></data>
+  <data name="Lang_BuiltIn" xml:space="preserve"><value>يتضمن Velocity هذه اللغة بالفعل.</value></data>
+  <data name="Grabber_SaveTemplate" xml:space="preserve"><value>حفظ كقالب…</value></data>
+  <data name="Grabber_DeleteTemplate" xml:space="preserve"><value>حذف القالب</value></data>
+  <data name="Grabber_TemplateName" xml:space="preserve"><value>اسم القالب (تُحفظ جميع الإعدادات ما عدا العنوان واسم المشروع)</value></data>
+  <data name="Grabber_SignIn" xml:space="preserve"><value>تسجيل الدخول في صفحة الموقع…</value></data>
+  <data name="Grabber_SignedIn" xml:space="preserve"><value>تم تسجيل الدخول</value></data>
+  <data name="Grabber_SignOut" xml:space="preserve"><value>نسيان تسجيل الدخول</value></data>
+  <data name="Grabber_ScheduleNote" xml:space="preserve"><value>يجب أن يكون Velocity قيد التشغيل. في وقت البدء يُستكشف الموقع وتُنزَّل الملفات الجديدة، وفي وقت الإيقاف ينتظر الباقي.</value></data>
+  <data name="Grabber_Statistics" xml:space="preserve"><value>إحصائيات</value></data>
+  <data name="Grabber_Folders" xml:space="preserve"><value>مجلدات الموقع</value></data>
+  <data name="Grabber_AllFolders" xml:space="preserve"><value>كل المجلدات</value></data>
+  <data name="SignIn_Title" xml:space="preserve"><value>تسجيل الدخول إلى الموقع</value></data>
+  <data name="SignIn_Text" xml:space="preserve"><value>سجّل الدخول كالمعتاد ثم انقر "استخدام تسجيل الدخول هذا". لا يرى Velocity كلمة مرورك، ويحتفظ بتسجيل الدخول أثناء تشغيله فقط.</value></data>
+  <data name="SignIn_Use" xml:space="preserve"><value>استخدام تسجيل الدخول هذا</value></data>
+  <data name="SignIn_NoRuntime" xml:space="preserve"><value>يتطلب هذا Microsoft Edge WebView2 Runtime، وهو غير مثبت على هذا الكمبيوتر.</value></data>
+  <data name="Stat_Title" xml:space="preserve"><value>إحصائيات الملتقط</value></data>
+  <data name="Stat_Explored" xml:space="preserve"><value>الصفحات المستكشفة</value></data>
+  <data name="Stat_Waiting" xml:space="preserve"><value>الصفحات المنتظرة</value></data>
+  <data name="Stat_Depth" xml:space="preserve"><value>عمق الروابط الذي تم بلوغه</value></data>
+  <data name="Stat_Errors" xml:space="preserve"><value>صفحات تعذرت قراءتها</value></data>
+  <data name="Stat_Found" xml:space="preserve"><value>الملفات الموجودة</value></data>
+  <data name="Stat_ReadSize" xml:space="preserve"><value>بيانات الصفحات المقروءة</value></data>
+  <data name="Stat_Done" xml:space="preserve"><value>الملفات المنزّلة</value></data>
+  <data name="Stat_Left" xml:space="preserve"><value>ملفات متبقية للتنزيل</value></data>
+  <data name="Stat_Failed" xml:space="preserve"><value>ملفات بها أخطاء</value></data>
+  <data name="Stat_Time" xml:space="preserve"><value>الوقت</value></data>
 </root>

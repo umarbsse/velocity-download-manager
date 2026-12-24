@@ -39,8 +39,8 @@ $script:checked = 0
 
 # Not Velocity's text: the Windows window frame, and day and month names that
 # come from the Windows regional format.
-# Browser names are product names, the same in every language.
-$allowed = '^(Minimize|Maximize|Restore|Close|System|Google Chrome, Opera, Vivaldi|Microsoft Edge|Mozilla Firefox|Brave|Chromium)$'
+# Browser and video format names are the same in every language.
+$allowed = '^(Minimize|Maximize|Restore|Close|System|Google Chrome, Opera, Vivaldi|Microsoft Edge|Mozilla Firefox|Brave|Chromium|MP4|MKV|WEBM|TS)$'
 $days = [System.Globalization.CultureInfo]::CurrentCulture.DateTimeFormat
 $regional = @($days.AbbreviatedDayNames + $days.DayNames + $days.MonthNames + $days.AbbreviatedMonthNames | Where-Object { $_ })
 
@@ -63,7 +63,12 @@ function Wait-Window($exclude, $timeout = 15) {
     throw 'window did not open'
 }
 function Invoke-Id($r, $id) {
-    $e = $r.FindFirst($TS::Descendants, (New-Object $PC($AE::AutomationIdProperty, $id)))
+    # Controls of a window that just opened may appear a moment later.
+    for ($i = 0; $i -lt 25; $i++) {
+        $e = $r.FindFirst($TS::Descendants, (New-Object $PC($AE::AutomationIdProperty, $id)))
+        if ($e) { break }
+        Start-Sleep -Milliseconds 200
+    }
     if (-not $e) { throw "element id '$id' not found" }
     $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }

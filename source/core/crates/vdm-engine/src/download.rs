@@ -11,6 +11,7 @@
 //!
 //! The store can therefore under-report progress, never over-report it.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::fs::{File, OpenOptions};
@@ -146,16 +147,21 @@ impl Engine {
         &self.limits
     }
 
-    fn make_shared(&self, mut state: DownloadState) -> Arc<Shared> {
+    fn make_shared(&self, state: DownloadState) -> Arc<Shared> {
+        self.make_shared_with(state, self.cfg.clone())
+    }
+
+    fn make_shared_with(&self, mut state: DownloadState, cfg: EngineConfig) -> Arc<Shared> {
         state.max_connections = state.max_connections.clamp(1, 32);
         let own_rate = state.speed_limit.unwrap_or(0);
+        let min_split = cfg.min_split;
         Arc::new(Shared {
-            cfg: self.cfg.clone(),
+            cfg,
             persist: self.persist.clone(),
             limits: self.limits.clone(),
             limiter: RateLimiter::new(own_rate),
             inner: Mutex::new(Inner {
-                table: SegTable::new(Vec::new(), self.cfg.min_split, DEFAULT_ALIGN),
+                table: SegTable::new(Vec::new(), min_split, DEFAULT_ALIGN),
                 state,
                 fatal: None,
                 verify_at: HashSet::new(),
@@ -410,7 +416,16 @@ impl Engine {
 
     /// Start (or resume) a download on a background thread.
     pub fn start(&self, state: DownloadState) -> DownloadHandle {
-        let shared = self.make_shared(state);
+        self.start_with(state, None)
+    }
+
+    /// Like [`Engine::start`], with another number of retries than the engine's own.
+    pub fn start_with(&self, state: DownloadState, max_retries: Option<u32>) -> DownloadHandle {
+        let mut cfg = self.cfg.clone();
+        if let Some(n) = max_retries {
+            cfg.max_retries = n;
+        }
+        let shared = self.make_shared_with(state, cfg);
         let s2 = shared.clone();
         let thread = std::thread::Builder::new()
             .name("vdm-download".into())
@@ -547,6 +562,19 @@ pub(crate) struct Shared {
     file: Mutex<Option<Arc<File>>>,
     stop: AtomicBool,
     pub(crate) alive: AtomicUsize,
+}
+
+impl Inner {
+    /// Bytes received by a transfer the engine does not do itself (FFmpeg).
+    pub(crate) fn set_received(&mut self, bytes: u64) {
+        let segs = vec![Segment {
+            start: 0,
+            end: if bytes == 0 { UNKNOWN_END } else { bytes },
+            pos: bytes,
+        }];
+        self.table = SegTable::new(segs.clone(), 1, DEFAULT_ALIGN);
+        self.state.segments = segs;
+    }
 }
 
 impl Shared {
@@ -798,6 +826,9 @@ fn spawn_worker(sh: &Arc<Shared>, id: usize, job: Job) -> Option<JoinHandle<()>>
 fn coordinate(sh: Arc<Shared>) -> DownloadState {
     if sh.lock().state.media.is_some() {
         return crate::media::run::run(sh);
+    }
+    if crate::media::mms::is_mms(&sh.lock().state.request.url) {
+        return crate::media::mms::run(sh);
     }
     {
         let mut g = sh.lock();
@@ -1365,7 +1396,7 @@ pub(crate) fn configure(
         IpMode::V6 => IpResolve::V6,
     })?;
     easy.progress(true)?;
-    apply_proxy(easy, &cfg.proxy, url)?;
+    apply_proxy(easy, &proxy_for(&req, cfg), url)?;
     if let Some(r) = &req.referer {
         easy.referer(r)?;
     }
@@ -1576,6 +1607,19 @@ fn is_ftp(url: &str) -> bool {
     l.starts_with("ftp://") || l.starts_with("ftps://")
 }
 
+/// The download's own proxy, else the one in the settings.
+fn proxy_for<'a>(req: &crate::types::Request, cfg: &'a EngineConfig) -> Cow<'a, ProxyConfig> {
+    match req.proxy.as_deref().filter(|p| !p.is_empty()) {
+        Some(p) => Cow::Owned(ProxyConfig::Manual {
+            url: p.to_owned(),
+            username: None,
+            password: None,
+            bypass: Vec::new(),
+        }),
+        None => Cow::Borrowed(&cfg.proxy),
+    }
+}
+
 fn apply_proxy(easy: &mut Easy, cfg: &ProxyConfig, url: &str) -> Result<(), curl::Error> {
     let chosen = match cfg {
         ProxyConfig::None => None,
@@ -1631,7 +1675,7 @@ fn configure_ftp(easy: &mut Easy, sh: &Shared, url: &str) -> Result<(), curl::Er
         IpMode::V6 => IpResolve::V6,
     })?;
     easy.progress(true)?;
-    apply_proxy(easy, &cfg.proxy, url)?;
+    apply_proxy(easy, &proxy_for(&req, cfg), url)?;
     if let Some(u) = &req.username {
         easy.username(u)?;
         easy.password(req.password.as_deref().unwrap_or(""))?;

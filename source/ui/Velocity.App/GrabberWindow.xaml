@@ -36,8 +36,11 @@
                     <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NameBox" Margin="0,3" AutomationProperties.Name="{local:T Grabber_ProjectName}"
                              ToolTip="{local:T Grabber_LeaveEmptyToUseTheSite}" />
                     <Label Grid.Row="2" Content="{local:T Grabber_WhatToCollect}" Target="{Binding ElementName=TemplateBox}" VerticalAlignment="Center" />
-                    <ComboBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TemplateBox" Margin="0,3" Width="320" HorizontalAlignment="Left"
-                              AutomationProperties.Name="{local:T Grabber_WhatToCollect2}" SelectionChanged="OnTemplateChanged" />
+                    <WrapPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3">
+                        <ComboBox x:Name="TemplateBox" Width="300" AutomationProperties.Name="{local:T Grabber_WhatToCollect2}" SelectionChanged="OnTemplateChanged" />
+                        <Button Content="{local:T Grabber_SaveTemplate}" Margin="8,0,0,0" Click="OnSaveTemplate" />
+                        <Button x:Name="DeleteTemplateButton" Content="{local:T Grabber_DeleteTemplate}" Margin="8,0,0,0" Click="OnDeleteTemplate" IsEnabled="False" />
+                    </WrapPanel>
                     <Label Grid.Row="3" Content="{local:T Common_SaveTo}" Target="{Binding ElementName=FolderBox}" VerticalAlignment="Center" />
                     <TextBox Grid.Row="3" Grid.Column="1" x:Name="FolderBox" Margin="0,3" AutomationProperties.Name="{local:T Common_DestinationFolder}"
                              ToolTip="{local:T Grabber_LeaveEmptyForDownloadsGrabberProject}" />
@@ -45,8 +48,14 @@
                     <Label Grid.Row="4" Content="{local:T Common_Queue}" Target="{Binding ElementName=QueueBox}" VerticalAlignment="Center" />
                     <ComboBox Grid.Row="4" Grid.Column="1" x:Name="QueueBox" Margin="0,3" Width="220" HorizontalAlignment="Left"
                               DisplayMemberPath="DisplayName" AutomationProperties.Name="{local:T Common_Queue2}" />
-                    <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.75"
-                               Text="{local:T Grabber_OnlyExploreSitesYouAreAllowed}" />
+                    <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2">
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Content="{local:T Grabber_SignIn}" Click="OnSignIn" />
+                            <TextBlock x:Name="SignedInText" Text="{local:T Grabber_SignedIn}" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed" />
+                            <Button x:Name="SignOutButton" Content="{local:T Grabber_SignOut}" Margin="10,0,0,0" Click="OnSignOut" Visibility="Collapsed" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.75" Text="{local:T Grabber_OnlyExploreSitesYouAreAllowed}" />
+                    </StackPanel>
                 </Grid>
             </TabItem>
             <TabItem Header="{local:T Grabber_Filters}">
@@ -134,6 +143,9 @@
                     </StackPanel>
                 </StackPanel>
             </TabItem>
+            <TabItem Header="{local:T Queues_Schedule}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><local:ScheduleEditor x:Name="ScheduleBox" /></ScrollViewer>
+            </TabItem>
         </TabControl>
 
         <!-- Run bar -->
@@ -141,7 +153,8 @@
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                 <Button x:Name="ExploreButton" Content="{local:T Grabber_ExploreSite}" MinWidth="110" Click="OnExplore" Margin="0,0,8,0" IsDefault="True" />
                 <Button x:Name="ExploreAllButton" Content="{local:T Grabber_ExploreAndDownloadAll}" MinWidth="170" Click="OnExploreAll" Margin="0,0,8,0" />
-                <Button x:Name="StopButton" Content="{local:T Common_Stop}" MinWidth="80" Click="OnStop" Margin="0,0,12,0" IsEnabled="False" />
+                <Button x:Name="StopButton" Content="{local:T Common_Stop}" MinWidth="80" Click="OnStop" Margin="0,0,8,0" IsEnabled="False" />
+                <Button Content="{local:T Grabber_Statistics}" MinWidth="80" Click="OnStatistics" Margin="0,0,12,0" />
             </StackPanel>
             <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        AutomationProperties.LiveSetting="Polite" />
@@ -159,7 +172,11 @@
             </StackPanel>
             <TextBlock x:Name="SelectionText" VerticalAlignment="Center" Margin="8,0" Opacity="0.8" />
         </DockPanel>
-        <DataGrid x:Name="ResultsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="190" MinWidth="80" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" MinWidth="200" /></Grid.ColumnDefinitions>
+            <TreeView x:Name="FolderTree" SelectedItemChanged="OnFolderChanged" AutomationProperties.Name="{local:T Grabber_Folders}" />
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="Transparent" />
+        <DataGrid Grid.Column="2" x:Name="ResultsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                   HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Extended"
                   AutomationProperties.Name="{local:T Grabber_FilesFound}" KeyDown="OnGridKeyDown">
             <DataGrid.Columns>
@@ -178,5 +195,6 @@
                 <DataGridTextColumn Header="{local:T Common_Address}" Binding="{Binding Url}" Width="3*" IsReadOnly="True" />
             </DataGrid.Columns>
         </DataGrid>
+        </Grid>
     </DockPanel>
 </Window>

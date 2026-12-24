@@ -15,12 +15,15 @@
       }
     ],
     "run": {
+      "bytes": 0,
       "current": null,
+      "depth": 0,
       "errors": 0,
       "files": 1,
       "finished_at": 1796966900,
       "message": "robots.txt asked not to visit 2 addresses",
       "pages": 3,
+      "pages_waiting": 0,
       "project_id": 4,
       "started_at": 1796966866,
       "state": "ready"

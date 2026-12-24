@@ -49,7 +49,65 @@ enum Pending {
         delete_files: bool,
     },
     Restart,
-    RefreshUrl(String),
+    Refresh(Box<NewAddress>),
+}
+
+/// A fresh address for an existing download, and what the browser sent with it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct NewAddress {
+    url: String,
+    /// `None` = keep the download's own.
+    referer: Option<String>,
+    cookie: Option<String>,
+    user_agent: Option<String>,
+    proxy: Option<String>,
+}
+
+impl NewAddress {
+    fn apply(self, st: &mut DownloadState) {
+        let r = &mut st.request;
+        r.url = self.url;
+        for (to, from) in [
+            (&mut r.referer, self.referer),
+            (&mut r.cookie, self.cookie),
+            (&mut r.user_agent, self.user_agent),
+            (&mut r.proxy, self.proxy),
+        ] {
+            if from.is_some() {
+                *to = from;
+            }
+        }
+        st.final_url = None;
+        st.status = Status::Queued;
+        st.error = None;
+    }
+}
+
+/// How long "refresh address" waits for the browser.
+const CAPTURE_WAIT: Duration = Duration::from_secs(600);
+
+/// Name a download has or will get: the given one, else the end of its address.
+fn name_of(url: &str, name: Option<&str>) -> String {
+    let name = name
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+        .map(str::to_owned)
+        .or_else(|| vdm_engine::headers::url_filename(url))
+        .unwrap_or_default();
+    sanitize_filename(&name).to_lowercase()
+}
+
+/// Is `req` the file of `st` again, under a new address? The same name, or
+/// the same server and file type. Size and validators are checked on resume.
+fn same_file(st: &DownloadState, req: &AddRequest) -> bool {
+    let old = name_of(&st.request.url, st.file_name.as_deref());
+    let new = name_of(&req.url, req.file_name.as_deref());
+    if old == new {
+        return true;
+    }
+    let ext = |n: &str| n.rsplit_once('.').map(|(_, e)| e.to_owned());
+    let host = vdm_engine::limits::host_of(&st.request.url);
+    ext(&old).is_some() && ext(&old) == ext(&new) && host == vdm_engine::limits::host_of(&req.url)
 }
 
 struct Running {
@@ -108,6 +166,8 @@ pub struct Manager {
     stopping: AtomicBool,
     /// Browser downloads waiting for confirmation in the UI.
     pending: Mutex<(u64, Vec<PendingAdd>)>,
+    /// Download waiting for a new address from the browser, and since when.
+    capture: Mutex<Option<(i64, Instant)>>,
     /// Connected, subscribed UI windows.
     ui_clients: AtomicUsize,
     ui_launcher: Mutex<Option<UiLauncher>>,
@@ -353,7 +413,19 @@ fn overlay(info: &mut DownloadInfo, p: &Progress, speed: u64) {
     }
 }
 
+/// Keep only actions this version knows.
+fn clean_after(mut after: vdm_proto::AfterDownload) -> vdm_proto::AfterDownload {
+    after
+        .actions
+        .retain(|a| a.kind != "none" && crate::actions::KINDS.contains(&a.kind.as_str()));
+    after.actions.truncate(8);
+    after
+}
+
 fn is_supported_url(u: &str) -> bool {
+    if vdm_engine::media::mms::is_mms(u) {
+        return true;
+    }
     match url::Url::parse(u.trim()) {
         Ok(p) => {
             matches!(p.scheme(), "http" | "https" | "ftp")
@@ -407,6 +479,7 @@ impl Manager {
             notifier: Mutex::new(None),
             stopping: AtomicBool::new(false),
             pending: Mutex::new((1, Vec::new())),
+            capture: Mutex::new(None),
             ui_clients: AtomicUsize::new(0),
             ui_launcher: Mutex::new(None),
             exit_handler: Mutex::new(None),
@@ -503,36 +576,96 @@ impl Manager {
 
     /// A download from the browser extension. Returns `Some(info)` when it was
     /// started directly, `None` when it waits for confirmation in the UI.
-    pub fn browser_add(&self, mut req: AddRequest) -> Result<Option<DownloadInfo>, String> {
+    pub fn browser_add(
+        &self,
+        mut req: AddRequest,
+        ask: bool,
+    ) -> Result<Option<DownloadInfo>, String> {
         if !is_supported_url(&req.url) {
             return Err("only http, https and ftp URLs are supported".into());
+        }
+        if ask {
+            self.park_for_confirmation(req);
+            return Ok(None);
+        }
+        if let Some(id) = self.captured(&req) {
+            let info = self.refresh(
+                id,
+                NewAddress {
+                    url: req.url.trim().to_owned(),
+                    referer: req.referer.take().filter(|v| !v.is_empty()),
+                    cookie: req.cookie.take().filter(|v| !v.is_empty()),
+                    user_agent: req.user_agent.take().filter(|v| !v.is_empty()),
+                    proxy: self.browser_proxy(&req),
+                },
+            );
+            crate::log!("download {id}: new address from the browser");
+            info?;
+            let st = self.store.load(id).map_err(|e| e.to_string())?;
+            return Ok(st.as_ref().map(info_from_state));
         }
         if !self.st().settings.browser.confirm_dialog {
             req.allow_duplicate = true;
             req.start = true;
             return self.add(req).map(Some);
         }
-        {
-            let mut g = self.pending.lock().unwrap_or_else(|p| p.into_inner());
-            let id = g.0;
-            g.0 += 1;
-            g.1.push(PendingAdd {
-                pending_id: id,
-                add: req,
-            });
-        }
-        self.emit(Event::PendingAdd);
-        if self.ui_clients.load(Ordering::SeqCst) == 0 {
-            if let Some(f) = self
-                .ui_launcher
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .as_ref()
-            {
-                f();
+        self.park_for_confirmation(req);
+        Ok(None)
+    }
+
+    /// Wait for the browser to download this file again (`None` = stop waiting).
+    pub fn capture_refresh(&self, id: Option<i64>) -> Result<(), String> {
+        if let Some(id) = id {
+            let st = self.store.load(id).map_err(|e| e.to_string())?;
+            let st = st.ok_or("no such download")?;
+            if st.status == Status::Completed {
+                return Err("download is already complete".into());
+            }
+            if st.media.is_some() {
+                return Err("a stream's address cannot be changed; add it again instead".into());
             }
         }
-        Ok(None)
+        *self.capture.lock().unwrap_or_else(|p| p.into_inner()) = id.map(|i| (i, Instant::now()));
+        Ok(())
+    }
+
+    /// The download whose new address `req` is, if one waits for it.
+    fn captured(&self, req: &AddRequest) -> Option<i64> {
+        let mut g = self.capture.lock().unwrap_or_else(|p| p.into_inner());
+        let (id, since) = (*g)?;
+        if since.elapsed() > CAPTURE_WAIT {
+            *g = None;
+            return None;
+        }
+        let st = self.store.load(id).ok().flatten()?;
+        if st.status == Status::Completed || !same_file(&st, req) {
+            return None;
+        }
+        *g = None;
+        Some(id)
+    }
+
+    /// The browser extension's proxy for this download, if the user allows it.
+    fn browser_proxy(&self, req: &AddRequest) -> Option<String> {
+        let p = req.proxy.as_deref()?;
+        if !self.st().settings.browser.use_browser_proxy {
+            return None;
+        }
+        vdm_engine::proxy::valid_address(p)
+    }
+
+    /// Replace a download's cookies (a new sign-in on the site).
+    pub(crate) fn set_cookie(&self, id: i64, cookie: Option<String>) {
+        let _ = self.edit(id, |s| s.request.cookie = cookie.clone());
+    }
+
+    /// Waiting, downloading, or about to do so by itself.
+    pub(crate) fn is_busy(&self, id: i64) -> bool {
+        let g = self.st();
+        g.running.contains_key(&id)
+            || g.waiting.contains_key(&id)
+            || g.refreshing.contains(&id)
+            || g.folder_wait.contains_key(&id)
     }
 
     /// Bring an open window to the front, or open one.
@@ -578,11 +711,8 @@ impl Manager {
     }
 
     /// "Options on completion" of one download (also while it runs).
-    pub fn set_after(&self, id: i64, mut after: vdm_proto::AfterDownload) -> Result<(), String> {
-        after
-            .actions
-            .retain(|a| a.kind != "none" && crate::actions::KINDS.contains(&a.kind.as_str()));
-        after.actions.truncate(8);
+    pub fn set_after(&self, id: i64, after: vdm_proto::AfterDownload) -> Result<(), String> {
+        let after = clean_after(after);
         self.edit(id, |s| s.after = after.clone())
     }
 
@@ -613,6 +743,24 @@ impl Manager {
         let url = req.url.trim().to_owned();
         if !is_supported_url(&url) {
             return Err("only http, https and ftp URLs are supported".into());
+        }
+        // A Windows Media stream has no size to ask for.
+        if vdm_engine::media::mms::is_mms(&url) {
+            let file_name = vdm_engine::media::mms::file_name(&url);
+            let s = self.settings();
+            return Ok(vdm_proto::UrlInfo {
+                category: categorize_download(
+                    &url,
+                    req.referer.as_deref(),
+                    &file_name,
+                    &s.categories,
+                )
+                .map(|c| c.name.clone())
+                .unwrap_or_default(),
+                file_name,
+                size: None,
+                content_type: None,
+            });
         }
         let f = self
             .engine()
@@ -827,7 +975,7 @@ impl Manager {
                     };
                 }
                 if sel.source == "site" {
-                    let m = self.read_site(&url, false)?;
+                    let m = self.read_site(&url, false, self.browser_proxy(&req))?;
                     let (plan, source, headers) = self
                         .engine()
                         .site_plan(
@@ -994,6 +1142,8 @@ impl Manager {
                     .ok_or("invalid checksum (use sha256:<hex>, sha1:<hex> or md5:<hex>)")?,
             );
         }
+        st.request.proxy = self.browser_proxy(&req);
+        st.after = clean_after(req.after.unwrap_or_default());
         st.request.referer = req.referer.filter(|v| !v.is_empty());
         st.request.cookie = req.cookie.filter(|v| !v.is_empty());
         st.request.user_agent = req
@@ -1092,6 +1242,7 @@ impl Manager {
             headers: req.headers.clone(),
             username: req.username.clone().filter(|v| !v.is_empty()),
             password: req.password.clone().filter(|v| !v.is_empty()),
+            proxy: self.browser_proxy(req),
         };
         if r.username.is_none() {
             if let Some((u, p)) = site_login_for(&r.url, &self.settings().network.site_logins) {
@@ -1103,7 +1254,12 @@ impl Manager {
     }
 
     /// Read a video page with yt-dlp; reused for a few minutes (menu, then download).
-    fn read_site(&self, page_url: &str, fresh: bool) -> Result<Arc<SiteMedia>, String> {
+    fn read_site(
+        &self,
+        page_url: &str,
+        fresh: bool,
+        proxy: Option<String>,
+    ) -> Result<Arc<SiteMedia>, String> {
         let key = page_url.trim().to_owned();
         {
             let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
@@ -1121,10 +1277,10 @@ impl Manager {
         let exe = crate::ytdlp::find(&s.media.ytdlp_path).ok_or(
             "yt-dlp was not found: reinstall Velocity or choose yt-dlp.exe in Options → Media",
         )?;
-        let proxy = match proxy_config(&s.network) {
+        let proxy = proxy.or_else(|| match proxy_config(&s.network) {
             ProxyConfig::Manual { url, .. } => Some(url),
             _ => None,
-        };
+        });
         let json = crate::ytdlp::probe(&exe, &key, &crate::ytdlp::ProbeOptions { proxy })?;
         let m = Arc::new(site_media::parse(&json)?);
         let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
@@ -1151,7 +1307,7 @@ impl Manager {
             {
                 return Err("only http and https pages are supported".into());
             }
-            let m = self.read_site(&req.url, false)?;
+            let m = self.read_site(&req.url, false, self.browser_proxy(&req))?;
             let s = self.settings();
             let mut info = site_media::info(&m, &s.media.container);
             info.ffmpeg_available = find_ffmpeg(&s.media.ffmpeg_path).is_some();
@@ -1398,12 +1554,22 @@ impl Manager {
         if !is_supported_url(&url) {
             return Err("only http, https and ftp URLs are supported".into());
         }
+        self.refresh(
+            id,
+            NewAddress {
+                url,
+                ..Default::default()
+            },
+        )
+    }
+
+    fn refresh(&self, id: i64, new: NewAddress) -> Result<(), String> {
         if matches!(self.store.load(id), Ok(Some(ref d)) if d.media.is_some()) {
             return Err("a stream's address cannot be changed; add it again instead".into());
         }
         if self
             .with_running(id, |r| {
-                r.pending = Pending::RefreshUrl(url.clone());
+                r.pending = Pending::Refresh(Box::new(new.clone()));
                 r.handle.pause();
             })
             .is_some()
@@ -1418,10 +1584,7 @@ impl Manager {
         if s.status == Status::Completed {
             return Err("download is already complete".into());
         }
-        s.request.url = url;
-        s.final_url = None;
-        s.status = Status::Queued;
-        s.error = None;
+        new.apply(&mut s);
         self.store.save(&s).map_err(|e| e.to_string())?;
         enqueue(&mut self.st(), &s);
         self.emit_changed(&s);
@@ -1473,11 +1636,8 @@ impl Manager {
         match pending {
             Pending::Remove { delete_files } => self.finish_remove(&st, delete_files),
             Pending::Restart => self.requeue_fresh(st),
-            Pending::RefreshUrl(u) => {
-                st.request.url = u;
-                st.final_url = None;
-                st.status = Status::Queued;
-                st.error = None;
+            Pending::Refresh(new) => {
+                new.apply(&mut st);
                 if self.store.save(&st).is_ok() {
                     enqueue(&mut self.st(), &st);
                     self.emit_changed(&st);
@@ -1623,7 +1783,7 @@ impl Manager {
                 .ok_or("removed")?;
             let ms = st.media.clone().ok_or("not a media download")?;
             let src = ms.site.clone().ok_or("not a site video")?;
-            let m = self.read_site(&src.page_url, true)?;
+            let m = self.read_site(&src.page_url, true, st.request.proxy.clone())?;
             let (plan, keep, headers) = self
                 .engine()
                 .site_refresh(&st.request, &m, &ms.plan, &src, now)
@@ -1842,13 +2002,13 @@ impl Manager {
             if g.running.len() >= g.settings.max_parallel as usize {
                 break;
             }
-            let cap = g
+            let (cap, retries) = g
                 .settings
                 .queues
                 .iter()
                 .find(|q| q.id == queue)
-                .map(|q| q.max_parallel)
-                .unwrap_or(0);
+                .map(|q| (q.max_parallel, q.max_retries))
+                .unwrap_or((0, None));
             if cap > 0 && g.running.values().filter(|r| r.queue == queue).count() >= cap as usize {
                 continue;
             }
@@ -1877,7 +2037,7 @@ impl Manager {
                 st.request.password = Some(p);
             }
             st.last_try_at = Some(vdm_engine::now_unix());
-            let handle = g.engine.start(st.clone());
+            let handle = g.engine.start_with(st.clone(), retries);
             g.had_work.insert(queue.clone());
             g.running.insert(
                 id,
@@ -2182,7 +2342,7 @@ impl Manager {
     }
 
     /// Run a completion action; `done` says what finished (for notifications).
-    fn perform(&self, a: &vdm_proto::AfterAction, done: &str) {
+    pub(crate) fn perform(&self, a: &vdm_proto::AfterAction, done: &str) {
         if a.kind == "none" || a.kind.is_empty() {
             return;
         }

@@ -64,6 +64,35 @@ fn settings_from_any_json_are_normalized() {
     });
 }
 
+#[test]
+fn sign_in_cookies_never_break_a_header() {
+    use vdm_core::grabber::session;
+    let page = Url::parse("https://h.test/a/b?x=1").unwrap();
+    Fuzzer::new(
+        &[
+            br#"[{"name":"sid","value":"a b","domain":".h.test","path":"/a","secure":true,"expires":99}]"#,
+            br#"[{"name":"n","value":"v\r\nX: y","domain":"h.test","path":""}]"#,
+        ],
+        &["\\r\\n", ";", "=", "\\u0000", "{", "}", ",", "\"path\":", "\"domain\":\"h.test\"", "null"],
+    )
+    .run("cookies", |b| {
+        if let Ok(v) = serde_json::from_slice::<Vec<vdm_proto::SiteCookie>>(b) {
+            if let Some(h) = session::cookie_header(&page, &session::clean(v), 5) {
+                assert!(!h.chars().any(char::is_control), "{h:?}");
+                assert!(h.contains('='));
+            }
+        }
+        if let Ok(u) = std::str::from_utf8(b) {
+            if let Some(p) = vdm_engine::proxy::valid_address(u) {
+                assert!(!p.contains(['@', ' ', '\r', '\n']), "{p:?}");
+            }
+            if let Ok(u) = Url::parse(u) {
+                let _ = session::ends_session(&u);
+            }
+        }
+    });
+}
+
 const PAGE: &[u8] = br#"<!doctype html><html><head><base href="https://h.test/dir/">
 <meta http-equiv="refresh" content="5; url='next.html'">
 <link rel="stylesheet" href="s.css"><link rel="icon" href="/favicon.ico">

@@ -36,6 +36,44 @@ public static class Loc
         ("ru", "Русский"),
     ];
 
+    // -- languages added by the user: <data folder>\languages\<code>.json -------------
+
+    private static string UserFolder => System.IO.Path.Combine(Velocity.Core.Ipc.CoreClientOptions.DefaultDataDir(), "languages");
+    private static IReadOnlyDictionary<string, string> _own = new Dictionary<string, string>();
+    private static Dictionary<string, string>? _english;
+
+    /// <summary>All texts in English, by key.</summary>
+    public static IReadOnlyDictionary<string, string> English() => _english ??=
+        Rm.GetResourceSet(CultureInfo.InvariantCulture, true, false)!.Cast<System.Collections.DictionaryEntry>()
+            .Where(e => e.Value is string).ToDictionary(e => (string)e.Key, e => (string)e.Value!);
+
+    private static Velocity.Core.LanguageFile ReadUser(string file)
+    {
+        if (new System.IO.FileInfo(file).Length > Velocity.Core.LanguageFiles.MaxBytes) throw new FormatException("the file is too large");
+        return Velocity.Core.LanguageFiles.Parse(System.IO.File.ReadAllText(file), English());
+    }
+
+    private static Velocity.Core.LanguageFile? TryReadUser(string file)
+    {
+        try { return ReadUser(file); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or FormatException) { return null; }
+    }
+
+    /// <summary>Languages the user added (broken files are left out).</summary>
+    public static List<(string Code, string Name)> UserLanguages() =>
+        !System.IO.Directory.Exists(UserFolder) ? [] :
+        System.IO.Directory.GetFiles(UserFolder, "*.json").Select(TryReadUser).OfType<Velocity.Core.LanguageFile>()
+            .Where(f => Languages.All(l => l.Code != f.Code)).Select(f => (f.Code, f.Name)).DistinctBy(l => l.Code).ToList();
+
+    public static Velocity.Core.LanguageFile AddUserLanguage(string file)
+    {
+        var f = ReadUser(file);
+        if (Languages.Any(l => l.Code.Equals(f.Code, StringComparison.OrdinalIgnoreCase))) throw new FormatException(T("Lang_BuiltIn"));
+        System.IO.Directory.CreateDirectory(UserFolder);
+        System.IO.File.WriteAllText(System.IO.Path.Combine(UserFolder, f.Code + ".json"), Velocity.Core.LanguageFiles.Write(f.Code, f.Name, f.Texts));
+        return f;
+    }
+
     public static CultureInfo Culture { get; private set; } = CultureInfo.CurrentUICulture;
     public static bool Pseudo { get; private set; }
 
@@ -48,6 +86,9 @@ public static class Loc
         if (Pseudo) code = "en";
         try { Culture = code.Length == 0 ? CultureInfo.InstalledUICulture : CultureInfo.GetCultureInfo(code); }
         catch (CultureNotFoundException) { Culture = CultureInfo.InstalledUICulture; }
+        // The code becomes a file name: only a plain language code is looked up.
+        _own = !Pseudo && Velocity.Core.LanguageFiles.IsCode(code) && Languages.All(l => l.Code != code)
+            && TryReadUser(System.IO.Path.Combine(UserFolder, code + ".json")) is { } own ? own.Texts : new Dictionary<string, string>();
         CultureInfo.DefaultThreadCurrentUICulture = Culture;
         Thread.CurrentThread.CurrentUICulture = Culture;
         Velocity.Core.Ipc.DataNames.Translate = DataName;
@@ -70,7 +111,7 @@ public static class Loc
     /// <summary>The text for <paramref name="key"/> in the current language.</summary>
     public static string T(string key)
     {
-        string s = Rm.GetString(key, Culture) ?? $"‹{key}›";
+        string s = _own.GetValueOrDefault(key) ?? Rm.GetString(key, Culture) ?? $"‹{key}›";
         return Pseudo ? PseudoText(s) : s;
     }
 

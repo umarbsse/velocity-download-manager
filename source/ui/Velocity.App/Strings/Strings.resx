@@ -781,4 +781,64 @@ Install now?</value></data>
   <data name="Tool_DeleteCompleted" xml:space="preserve"><value>Delete Completed</value></data>
   <data name="Tool_Scheduler" xml:space="preserve"><value>Scheduler</value></data>
   <data name="Tool_TellFriend" xml:space="preserve"><value>Tell a Friend</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>This part of the command line is not right: {0}
+
+Velocity.exe /d address [/p folder] [/f file name] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+
+/n – no questions
+/a – add to the main queue without starting
+/s – start the main queue
+/h – hang up modem when done
+/q – exit when done</value></data>
+  <data name="Cmd_FindNext" xml:space="preserve"><value>Find _next</value></data>
+  <data name="Main_Font" xml:space="preserve"><value>_Font…</value></data>
+  <data name="Font_Title" xml:space="preserve"><value>Font</value></data>
+  <data name="Font_Name" xml:space="preserve"><value>Font</value></data>
+  <data name="Font_Size" xml:space="preserve"><value>Size (points)</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Refresh_Text" xml:space="preserve"><value>The address of this file may have expired. Open the web page and start the download there again: Velocity takes the new address and continues where it stopped.</value></data>
+  <data name="Refresh_Tip" xml:space="preserve"><value>If the browser keeps the file itself, right-click the link and choose “Download with Velocity”.</value></data>
+  <data name="Refresh_OpenPage" xml:space="preserve"><value>Open the web page</value></data>
+  <data name="Queues_Retries" xml:space="preserve"><value>Retries after an error</value></data>
+  <data name="Queues_RetriesName" xml:space="preserve"><value>Retries in this queue</value></data>
+  <data name="Queues_RetriesHint" xml:space="preserve"><value>empty = as in Options</value></data>
+  <data name="Queues_ErrRetries" xml:space="preserve"><value>Retries must be 0–1000, or empty.</value></data>
+  <data name="Options_SelectionButton" xml:space="preserve"><value>Show a Download button in the browser when several links are selected</value></data>
+  <data name="Options_BrowserProxy" xml:space="preserve"><value>Download through the proxy the browser uses (VPN extensions; proxies that need a login do not work)</value></data>
+  <data name="Options_PanelTypes" xml:space="preserve"><value>File types to offer for streams (none checked = the format above)</value></data>
+  <data name="Options_PanelTypesHint" xml:space="preserve"><value>The browser panel shows each quality once for every type checked here.</value></data>
+  <data name="Options_PanelHidden" xml:space="preserve"><value>File types the panel does not offer (for example: ts webm)</value></data>
+  <data name="Lang_Export" xml:space="preserve"><value>Save texts to translate…</value></data>
+  <data name="Lang_Add" xml:space="preserve"><value>Add a language…</value></data>
+  <data name="Lang_Filter" xml:space="preserve"><value>Language file (*.json)|*.json</value></data>
+  <data name="Lang_ExportDone" xml:space="preserve"><value>Saved. Open the file in a text editor, set “code” and “name” to your language, translate the texts, then choose “Add a language”.</value></data>
+  <data name="Lang_Added" xml:space="preserve"><value>{0} was added: {1} of {2} texts are translated, the others stay in English.</value></data>
+  <data name="Lang_Invalid" xml:space="preserve"><value>This language file cannot be used: {0}</value></data>
+  <data name="Lang_BuiltIn" xml:space="preserve"><value>Velocity already includes this language.</value></data>
+  <data name="Grabber_SaveTemplate" xml:space="preserve"><value>Save as template…</value></data>
+  <data name="Grabber_DeleteTemplate" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Grabber_TemplateName" xml:space="preserve"><value>Name of the template (all settings except the address and the project name are saved)</value></data>
+  <data name="Grabber_SignIn" xml:space="preserve"><value>Sign in on the site's page…</value></data>
+  <data name="Grabber_SignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Grabber_SignOut" xml:space="preserve"><value>Forget the sign-in</value></data>
+  <data name="Grabber_ScheduleNote" xml:space="preserve"><value>Velocity must be running. At the start time the site is explored and new files are downloaded; at the stop time the rest waits.</value></data>
+  <data name="Grabber_Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Grabber_Folders" xml:space="preserve"><value>Folders of the site</value></data>
+  <data name="Grabber_AllFolders" xml:space="preserve"><value>All folders</value></data>
+  <data name="SignIn_Title" xml:space="preserve"><value>Sign in to the site</value></data>
+  <data name="SignIn_Text" xml:space="preserve"><value>Sign in as usual, then click “Use this sign-in”. Velocity does not see your password; it keeps the sign-in only while it is running.</value></data>
+  <data name="SignIn_Use" xml:space="preserve"><value>Use this sign-in</value></data>
+  <data name="SignIn_NoRuntime" xml:space="preserve"><value>This needs the Microsoft Edge WebView2 Runtime, which is not installed on this computer.</value></data>
+  <data name="Stat_Title" xml:space="preserve"><value>Grabber statistics</value></data>
+  <data name="Stat_Explored" xml:space="preserve"><value>Pages explored</value></data>
+  <data name="Stat_Waiting" xml:space="preserve"><value>Pages waiting</value></data>
+  <data name="Stat_Depth" xml:space="preserve"><value>Link depth reached</value></data>
+  <data name="Stat_Errors" xml:space="preserve"><value>Pages that could not be read</value></data>
+  <data name="Stat_Found" xml:space="preserve"><value>Files found</value></data>
+  <data name="Stat_ReadSize" xml:space="preserve"><value>Page data read</value></data>
+  <data name="Stat_Done" xml:space="preserve"><value>Files downloaded</value></data>
+  <data name="Stat_Left" xml:space="preserve"><value>Files still to download</value></data>
+  <data name="Stat_Failed" xml:space="preserve"><value>Files with errors</value></data>
+  <data name="Stat_Time" xml:space="preserve"><value>Time</value></data>
 </root>

@@ -67,6 +67,7 @@ public partial class QueuesWindow : Window
         var q = _current;
         NameBox.Text = q.DisplayName;
         ParallelBox.Text = q.MaxParallel.ToString();
+        RetriesBox.Text = q.MaxRetries?.ToString() ?? "";
         LaunchBox.IsChecked = q.StartAtLaunch;
         bool on = q.Schedule.Enabled;
         StartAtBox.IsChecked = on && q.Schedule.StartTime.Length > 0;
@@ -121,6 +122,9 @@ public partial class QueuesWindow : Window
         if (!uint.TryParse(ParallelBox.Text.Trim(), out uint par) || par > 32) { ErrorText.Text = Loc.T("Queues_ErrParallel"); return false; }
         if (!ValidTime(start) || !ValidTime(stop) || (StartAtBox.IsChecked == true && start.Length == 0) || (StopAtBox.IsChecked == true && stop.Length == 0))
         { ErrorText.Text = Loc.T("Queues_ErrTime"); return false; }
+        uint retries = 0;
+        bool ownRetries = RetriesBox.Text.Trim().Length > 0;
+        if (ownRetries && (!uint.TryParse(RetriesBox.Text.Trim(), out retries) || retries > 1000)) { ErrorText.Text = Loc.T("Queues_ErrRetries"); return false; }
         uint sync = 0;
         if (SyncOnBox.IsChecked == true && (!uint.TryParse(SyncBox.Text.Trim(), out sync) || sync is 0 or > 10080)) { ErrorText.Text = Loc.T("Queues_ErrSync"); return false; }
         string program = ProgramBox.Text.Trim().Trim('"');
@@ -130,6 +134,7 @@ public partial class QueuesWindow : Window
         string name = NameBox.Text.Trim();
         if (name.Length > 0 && name != q.DisplayName) q.Name = name; // built-in names are shown translated
         q.MaxParallel = par;
+        q.MaxRetries = ownRetries ? retries : null;
         q.StartAtLaunch = LaunchBox.IsChecked == true;
         var days = Enumerable.Range(0, 7).Where(d => _days[d].IsChecked == true).ToList();
         q.Schedule = new Schedule

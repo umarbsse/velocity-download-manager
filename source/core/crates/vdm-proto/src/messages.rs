@@ -60,6 +60,13 @@ pub enum RequestBody {
         download_id: i64,
         url: String,
     },
+    /// Wait for the browser to download the same file again and take its new
+    /// address (expired links); `None` stops waiting. A `Changed` event tells
+    /// when it arrived.
+    CaptureRefresh {
+        #[serde(default)]
+        download_id: Option<i64>,
+    },
     /// Move and/or rename a finished download's file (never overwrites).
     /// Result: the updated `DownloadInfo`.
     MoveDownload {
@@ -82,6 +89,9 @@ pub enum RequestBody {
     /// the confirm dialog is enabled) parks it and asks the UI to confirm.
     BrowserAdd {
         add: AddRequest,
+        /// Ask the user in any case (command line, `vdm:` links).
+        #[serde(default)]
+        ask: bool,
     },
     /// Browser-integration settings only (what the extension may see).
     GetBrowserConfig,
@@ -162,6 +172,12 @@ pub enum RequestBody {
     GrabberStop {
         project_id: i64,
     },
+    /// Cookies of a sign-in on the site's own page, used for this project until
+    /// vdmcore stops (never written to disk with the project). Empty = signed out.
+    GrabberSignIn {
+        project_id: i64,
+        cookies: Vec<crate::grabber::SiteCookie>,
+    },
     /// Files found by the latest run. Result: `GrabberResults`.
     GrabberResults {
         project_id: i64,
@@ -220,6 +236,11 @@ pub struct AddRequest {
     pub category: Option<String>,
     /// The user's own note about the download.
     pub description: Option<String>,
+    /// Proxy for this download only, `scheme://host:port` (the browser's proxy
+    /// extension); used only while the user allows it in the options.
+    pub proxy: Option<String>,
+    /// What to do when it completes ("Options on completion").
+    pub after: Option<AfterDownload>,
 }
 
 /// A browser download waiting for the user's confirmation.
@@ -256,6 +277,11 @@ pub struct BrowserSettings {
     /// Browser context-menu items the user turned off: `link`, `media`,
     /// `selection`, `all`.
     pub hidden_menus: Vec<String>,
+    /// Show a "Download" button when several links are selected on a page.
+    pub selection_button: bool,
+    /// Download through the proxy a browser extension (VPN) has set. Off until
+    /// the user opts in.
+    pub use_browser_proxy: bool,
 }
 
 pub const DEFAULT_CAPTURE_EXTENSIONS: &[&str] = &[
@@ -356,6 +382,8 @@ impl Default for BrowserSettings {
             bypass_key: "alt".into(),
             force_key: String::new(),
             hidden_menus: Vec::new(),
+            selection_button: true,
+            use_browser_proxy: false,
         }
     }
 }
@@ -733,6 +761,8 @@ pub struct QueueConfig {
     pub start_at_launch: bool,
     /// Re-check finished files every N minutes and download changed ones again; 0 = off.
     pub sync_minutes: u32,
+    /// Retries after a connection error; `None` = the number in the options.
+    pub max_retries: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

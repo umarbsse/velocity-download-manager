@@ -97,6 +97,11 @@
                         <TextBox x:Name="ParallelBox" Width="45" Margin="8,0" AutomationProperties.Name="{local:T Queues_DownloadsAtTheSameTimeIn}" />
                         <TextBlock Text="{local:T Queues_0NoLimitBesidesTheGlobal}" VerticalAlignment="Center" Opacity="0.75" />
                     </StackPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Label Content="{local:T Queues_Retries}" Target="{Binding ElementName=RetriesBox}" VerticalAlignment="Center" />
+                        <TextBox x:Name="RetriesBox" Width="45" Margin="8,0" AutomationProperties.Name="{local:T Queues_RetriesName}" />
+                        <TextBlock Text="{local:T Queues_RetriesHint}" VerticalAlignment="Center" Opacity="0.75" />
+                    </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
                         <Button Content="{local:T Cmd_MoveUp}" MinWidth="82" Click="OnFileUp" />
                         <Button Content="{local:T Cmd_MoveDown}" MinWidth="82" Margin="6,0,0,0" Click="OnFileDown" />

@@ -782,4 +782,64 @@
   <data name="Tool_DeleteCompleted" xml:space="preserve"><value>Удалить завершённые</value></data>
   <data name="Tool_Scheduler" xml:space="preserve"><value>Планировщик</value></data>
   <data name="Tool_TellFriend" xml:space="preserve"><value>Рассказать другу</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>Эта часть командной строки неверна: {0}
+
+Velocity.exe /d адрес [/p папка] [/f имя] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+
+/n – без вопросов
+/a – добавить в главную очередь без запуска
+/s – запустить главную очередь
+/h – отключить модем по завершении
+/q – выйти по завершении</value></data>
+  <data name="Cmd_FindNext" xml:space="preserve"><value>Найти _далее</value></data>
+  <data name="Main_Font" xml:space="preserve"><value>_Шрифт…</value></data>
+  <data name="Font_Title" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="Font_Name" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="Font_Size" xml:space="preserve"><value>Размер (пт)</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="Refresh_Text" xml:space="preserve"><value>Возможно, срок действия адреса этого файла истёк. Откройте веб-страницу и начните загрузку там снова: Velocity возьмёт новый адрес и продолжит с места остановки.</value></data>
+  <data name="Refresh_Tip" xml:space="preserve"><value>Если браузер загружает файл сам, щёлкните ссылку правой кнопкой мыши и выберите загрузку с помощью Velocity.</value></data>
+  <data name="Refresh_OpenPage" xml:space="preserve"><value>Открыть веб-страницу</value></data>
+  <data name="Queues_Retries" xml:space="preserve"><value>Повторы после ошибки</value></data>
+  <data name="Queues_RetriesName" xml:space="preserve"><value>Повторы в этой очереди</value></data>
+  <data name="Queues_RetriesHint" xml:space="preserve"><value>пусто = как в настройках</value></data>
+  <data name="Queues_ErrRetries" xml:space="preserve"><value>Число повторов должно быть от 0 до 1000 или пустым.</value></data>
+  <data name="Options_SelectionButton" xml:space="preserve"><value>Показывать в браузере кнопку загрузки, когда выделено несколько ссылок</value></data>
+  <data name="Options_BrowserProxy" xml:space="preserve"><value>Загружать через прокси, который использует браузер (расширения VPN; прокси с входом не поддерживаются)</value></data>
+  <data name="Options_PanelTypes" xml:space="preserve"><value>Типы файлов, предлагаемые для потоков (ничего не отмечено = формат выше)</value></data>
+  <data name="Options_PanelTypesHint" xml:space="preserve"><value>Панель в браузере показывает каждое качество по одному разу для каждого отмеченного здесь типа.</value></data>
+  <data name="Options_PanelHidden" xml:space="preserve"><value>Типы файлов, которые панель не предлагает (например: ts webm)</value></data>
+  <data name="Lang_Export" xml:space="preserve"><value>Сохранить тексты для перевода…</value></data>
+  <data name="Lang_Add" xml:space="preserve"><value>Добавить язык…</value></data>
+  <data name="Lang_Filter" xml:space="preserve"><value>Файл языка (*.json)|*.json</value></data>
+  <data name="Lang_ExportDone" xml:space="preserve"><value>Сохранено. Откройте файл в текстовом редакторе, укажите свой язык в «code» и «name», переведите тексты и выберите «Добавить язык».</value></data>
+  <data name="Lang_Added" xml:space="preserve"><value>Добавлен язык {0}: переведено {1} из {2} текстов, остальные останутся на английском.</value></data>
+  <data name="Lang_Invalid" xml:space="preserve"><value>Этот файл языка нельзя использовать: {0}</value></data>
+  <data name="Lang_BuiltIn" xml:space="preserve"><value>Этот язык уже есть в Velocity.</value></data>
+  <data name="Grabber_SaveTemplate" xml:space="preserve"><value>Сохранить как шаблон…</value></data>
+  <data name="Grabber_DeleteTemplate" xml:space="preserve"><value>Удалить шаблон</value></data>
+  <data name="Grabber_TemplateName" xml:space="preserve"><value>Имя шаблона (сохраняются все параметры, кроме адреса и имени проекта)</value></data>
+  <data name="Grabber_SignIn" xml:space="preserve"><value>Войти на странице сайта…</value></data>
+  <data name="Grabber_SignedIn" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="Grabber_SignOut" xml:space="preserve"><value>Забыть вход</value></data>
+  <data name="Grabber_ScheduleNote" xml:space="preserve"><value>Velocity должен быть запущен. Во время начала сайт просматривается и загружаются новые файлы; во время остановки остальное ждёт.</value></data>
+  <data name="Grabber_Statistics" xml:space="preserve"><value>Статистика</value></data>
+  <data name="Grabber_Folders" xml:space="preserve"><value>Папки сайта</value></data>
+  <data name="Grabber_AllFolders" xml:space="preserve"><value>Все папки</value></data>
+  <data name="SignIn_Title" xml:space="preserve"><value>Вход на сайт</value></data>
+  <data name="SignIn_Text" xml:space="preserve"><value>Войдите как обычно и нажмите «Использовать этот вход». Velocity не видит ваш пароль и хранит вход только во время работы.</value></data>
+  <data name="SignIn_Use" xml:space="preserve"><value>Использовать этот вход</value></data>
+  <data name="SignIn_NoRuntime" xml:space="preserve"><value>Для этого нужна среда Microsoft Edge WebView2 Runtime, которая не установлена на этом компьютере.</value></data>
+  <data name="Stat_Title" xml:space="preserve"><value>Статистика граббера</value></data>
+  <data name="Stat_Explored" xml:space="preserve"><value>Просмотрено страниц</value></data>
+  <data name="Stat_Waiting" xml:space="preserve"><value>Страниц в ожидании</value></data>
+  <data name="Stat_Depth" xml:space="preserve"><value>Достигнутая глубина ссылок</value></data>
+  <data name="Stat_Errors" xml:space="preserve"><value>Страниц не удалось прочитать</value></data>
+  <data name="Stat_Found" xml:space="preserve"><value>Найдено файлов</value></data>
+  <data name="Stat_ReadSize" xml:space="preserve"><value>Прочитано данных страниц</value></data>
+  <data name="Stat_Done" xml:space="preserve"><value>Загружено файлов</value></data>
+  <data name="Stat_Left" xml:space="preserve"><value>Осталось загрузить</value></data>
+  <data name="Stat_Failed" xml:space="preserve"><value>Файлов с ошибками</value></data>
+  <data name="Stat_Time" xml:space="preserve"><value>Время</value></data>
 </root>

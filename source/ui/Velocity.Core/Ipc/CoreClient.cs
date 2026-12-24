@@ -211,6 +211,11 @@ public sealed class CoreClient : IAsyncDisposable
     public Task RemoveAsync(IEnumerable<long> ids, bool deleteFiles) => CallAsync("remove", new { ids = ids.ToArray(), delete_files = deleteFiles });
     public Task RestartAsync(long id) => CallAsync("restart", new { download_id = id });
     public Task RefreshUrlAsync(long id, string url) => CallAsync("refresh_url", new { download_id = id, url });
+    /// <summary>Wait for the browser to download this file again and take its address; null = stop waiting.</summary>
+    public Task CaptureRefreshAsync(long? id) => CallAsync("capture_refresh", new { download_id = id });
+    /// <summary>Let the user confirm this download in the main window.</summary>
+    public Task AskToAddAsync(AddRequest req) => CallAsync("browser_add", new { add = req, ask = true });
+    public Task GrabberSignInAsync(long id, IEnumerable<SiteCookie> cookies) => CallAsync("grabber_sign_in", new { project_id = id, cookies = cookies.ToArray() });
     public Task<DownloadInfo> MoveDownloadAsync(long id, string? destDir, string? fileName) =>
         CallAsync<DownloadInfo>("move_download", new { download_id = id, dest_dir = destDir, file_name = fileName });
     public Task<Settings> GetSettingsAsync() => CallAsync<Settings>("get_settings");

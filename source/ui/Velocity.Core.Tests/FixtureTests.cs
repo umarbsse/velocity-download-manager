@@ -117,12 +117,33 @@ public class FixtureTests
         Assert.True(s.PreventSleep);
         Assert.False(s.ClipboardMonitor);
         Assert.Equal(1024UL, s.Quota.Megabytes);
+        Assert.True(s.Browser.SelectionButton);
+        Assert.False(s.Browser.UseBrowserProxy);
+        Assert.Null(s.Queues[0].MaxRetries);
+        Assert.Empty(s.Media.PanelTypes);
+        Assert.Empty(s.Media.PanelHidden);
+        // Everything Rust sends in the settings has a place in the C# classes,
+        // or saving Options would lose it.
+        AssertCovers(Load("response_settings").GetProperty("result"), JsonSerializer.SerializeToElement(s, Json.Options), "settings");
 
         var p = Assert.Single(Load("response_pending").GetProperty("result").Deserialize<List<PendingAdd>>(Json.Options)!);
         Assert.Equal(3UL, p.PendingId);
         Assert.Equal("sid=abc", p.Add.Cookie);
         Assert.Equal("Downloads page", p.Add.PageTitle);
         Assert.IsType<PendingAddEvent>(ServerMessages.ParseEvent(Load("event_pending_add")));
+    }
+
+    private static void AssertCovers(JsonElement rust, JsonElement cs, string path)
+    {
+        if (rust.ValueKind == JsonValueKind.Object)
+            foreach (var p in rust.EnumerateObject())
+            {
+                if (p.Value.ValueKind == JsonValueKind.Null) continue;
+                Assert.True(cs.TryGetProperty(p.Name, out var v), $"{path}.{p.Name} is missing in C#");
+                AssertCovers(p.Value, v, $"{path}.{p.Name}");
+            }
+        else if (rust.ValueKind == JsonValueKind.Array)
+            foreach (var (a, b) in rust.EnumerateArray().Zip(cs.EnumerateArray())) AssertCovers(a, b, path + "[]");
     }
 
     [Fact]
@@ -145,6 +166,9 @@ public class FixtureTests
         Assert.Equal(4, ev.Run.ProjectId);
         Assert.Equal("crawling", ev.Run.State);
         Assert.Equal(40u, ev.Run.Files);
+        Assert.Equal(9u, ev.Run.PagesWaiting);
+        Assert.Equal(2u, ev.Run.Depth);
+        Assert.Equal(345_678UL, ev.Run.Bytes);
         Assert.Equal("https://site.example.test/gallery/", ev.Run.Current);
 
         var r = Load("response_grabber_results").GetProperty("result").Deserialize<GrabberResults>(Json.Options)!;
@@ -172,7 +196,7 @@ public class FixtureTests
             // Nulls are left out by the UI, which Rust reads as None.
             if (v is null) { Assert.False(sent.ContainsKey(k) && sent[k] is not null, k); continue; }
             Assert.True(sent.ContainsKey(k), $"missing {k}");
-            Assert.Equal(v.ToJsonString(), sent[k]!.ToJsonString());
+            Assert.True(JsonNode.DeepEquals(v, sent[k]), $"{k}: {sent[k]}");
         }
         Assert.All(sent, kv => Assert.True(expected.ContainsKey(kv.Key), $"unknown field {kv.Key}"));
     }

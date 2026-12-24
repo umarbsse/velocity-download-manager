@@ -22,6 +22,14 @@ export interface BrowserConfig {
   media_min_kb?: number;
   /** Offer "Audio only" entries in the panel's menu. */
   media_audio_entries?: boolean;
+  /** File types offered for a stream ("mp4", "mkv", …; empty: the one set in Velocity). */
+  media_types?: string[];
+  /** Types of direct media files that are not offered ("ts", "flv", …). */
+  media_hidden?: string[];
+  /** Show a button when several links are selected. */
+  selection_button?: boolean;
+  /** Download through the proxy another extension set in the browser. */
+  use_browser_proxy?: boolean;
 }
 
 /** One download handed to the native host. */
@@ -32,6 +40,8 @@ export interface HostDownload {
   file_name?: string;
   user_agent?: string;
   page_title?: string;
+  /** Proxy another extension set, as "scheme://host:port". */
+  proxy?: string;
 }
 
 /** Combine the desktop app's settings with the extension's own on/off switch. */

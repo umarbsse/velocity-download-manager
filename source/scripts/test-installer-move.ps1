@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Force "$stage\browser-extension" | Out-Null
 # Stand-ins that do nothing (no vdmcore.exe: nothing is asked to stop).
 foreach ($n in 'Velocity.exe', 'vdm-nmhost.exe') { Copy-Item "$env:WINDIR\System32\whoami.exe" "$stage\$n" }
 try {
-    $common = '/Q', "/DStage=$stage", "/DOutDir=$work", "/DRunName=$runName"
+    $common = '/Q', "/DStage=$stage", "/DOutDir=$work", "/DRunName=$runName", "/DLinkScheme=$runName", "/DAppName=$runName"
     & $iscc @common /DAppVersion=0.6.2 "/DAppGuid=$idA" /DSetupName=old $iss; Check ($LASTEXITCODE -eq 0) 'old test installer compiled'
     & $iscc @common /DAppVersion=0.6.3 "/DAppGuid=$idB" "/DOldGuid=$idA" /DTestMove /DSetupName=new $iss; Check ($LASTEXITCODE -eq 0) 'new test installer compiled'
     $silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER'

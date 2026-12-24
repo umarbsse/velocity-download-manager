@@ -166,9 +166,7 @@ public partial class OptionsWindow : Window
     private void FillMore()
     {
         Pick(ThemeBox, _s.Theme);
-        foreach (var (code, name) in Loc.Languages)
-            LanguageBox.Items.Add(new ComboBoxItem { Content = code.Length == 0 ? Loc.T("Options_LanguageWindows") : name, Tag = code });
-        Pick(LanguageBox, _s.Language);
+        FillLanguages(_s.Language);
         Pick(DoubleClickBox, _s.DoubleClick);
         NotifyBox.IsChecked = _s.NotifyOnComplete;
         MotwBox.IsChecked = _s.MarkOfTheWeb;
@@ -180,6 +178,8 @@ public partial class OptionsWindow : Window
         BrowserEnabledBox.IsChecked = _s.Browser.Enabled;
         CookiesBox.IsChecked = _s.Browser.SendCookies;
         MinSizeBox.Text = _s.Browser.MinSizeKb.ToString();
+        SelectionButtonBox.IsChecked = _s.Browser.SelectionButton;
+        BrowserProxyBox.IsChecked = _s.Browser.UseBrowserProxy;
         FfmpegBox.Text = _s.Media.FfmpegPath;
         FfmpegBox.TextChanged += (_, _) => UpdateFfmpegState();
         UpdateFfmpegState();
@@ -188,6 +188,9 @@ public partial class OptionsWindow : Window
         YtdlpUseBox.IsChecked = _s.Media.UseYtdlp;
         PanelMinBox.Text = _s.Media.PanelMinKb.ToString();
         PanelAudioBox.IsChecked = _s.Media.PanelAudio;
+        foreach (var type in new[] { "mp4", "mkv", "webm", "ts" })
+            PanelTypesPanel.Children.Add(new CheckBox { Content = type.ToUpperInvariant(), Tag = type, Margin = new Thickness(0, 2, 14, 2), IsChecked = _s.Media.PanelTypes.Contains(type) });
+        PanelHiddenBox.Text = string.Join(" ", _s.Media.PanelHidden);
         YtdlpBox.Text = _s.Media.YtdlpPath;
         Loaded += async (_, _) => await LoadYtdlpState();
         ScanBox.IsChecked = _s.Scan.Enabled;
@@ -302,6 +305,8 @@ public partial class OptionsWindow : Window
         s.Browser.Enabled = BrowserEnabledBox.IsChecked == true;
         s.Browser.SendCookies = CookiesBox.IsChecked == true;
         s.Browser.MinSizeKb = minKb;
+        s.Browser.SelectionButton = SelectionButtonBox.IsChecked == true;
+        s.Browser.UseBrowserProxy = BrowserProxyBox.IsChecked == true;
 
         string ff = FfmpegBox.Text.Trim().Trim('"');
         if (ff.Length > 0 && !File.Exists(ff) && !File.Exists(Path.Combine(ff, "ffmpeg.exe"))) throw new InputError(Loc.T("Options_ErrFfmpeg"), MediaTab);
@@ -310,6 +315,8 @@ public partial class OptionsWindow : Window
         {
             PanelMinKb = panelMin,
             PanelAudio = PanelAudioBox.IsChecked == true,
+            PanelTypes = PanelTypesPanel.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (string)b.Tag).ToList(),
+            PanelHidden = CategoryWindow.Words(PanelHiddenBox.Text).Select(x => x.TrimStart('.')).ToList(),
             FfmpegPath = ff,
             Container = Picked(MediaFormatBox),
             ShowPanel = MediaPanelBox.IsChecked == true,
@@ -733,6 +740,40 @@ public partial class OptionsWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFileDialog { Title = Loc.T("Options_PickFfmpeg"), Filter = Loc.T("Options_FfmpegFilter") };
         if (dlg.ShowDialog(this) == true) FfmpegBox.Text = dlg.FileName;
+    }
+
+    private void FillLanguages(string select)
+    {
+        LanguageBox.Items.Clear();
+        foreach (var (code, name) in Loc.Languages.Concat(Loc.UserLanguages()))
+            LanguageBox.Items.Add(new ComboBoxItem { Content = code.Length == 0 ? Loc.T("Options_LanguageWindows") : name, Tag = code });
+        Pick(LanguageBox, select);
+    }
+
+    private void OnExportLanguage(object sender, RoutedEventArgs e)
+    {
+        var dlg = new SaveFileDialog { Filter = Loc.T("Lang_Filter"), FileName = "velocity-language.json" };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dlg.FileName, Velocity.Core.LanguageFiles.Write("xx", "", Loc.English()));
+            MessageBox.Show(this, Loc.T("Lang_ExportDone"), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorText.Text = ex.Message; }
+    }
+
+    private void OnAddLanguage(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Filter = Loc.T("Lang_Filter") };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var f = Loc.AddUserLanguage(dlg.FileName);
+            FillLanguages(f.Code);
+            MessageBox.Show(this, Loc.F("Lang_Added", f.Name, f.Texts.Count, Loc.English().Count), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
+        { MessageBox.Show(this, Loc.F("Lang_Invalid", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)

@@ -107,6 +107,20 @@ export function sizeFromHeaders(headers: { name: string; value?: string }[] | un
   return len;
 }
 
+const TYPE_NAMES: Record<string, string> = {
+  "video/mp4": "mp4", "video/webm": "webm", "video/x-matroska": "mkv", "video/mp2t": "ts", "video/x-flv": "flv", "video/quicktime": "mov",
+  "video/3gpp": "3gp", "video/x-msvideo": "avi", "video/x-ms-wmv": "wmv", "video/ogg": "ogv", "audio/mpeg": "mp3", "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/opus": "opus", "audio/webm": "webm", "audio/wav": "wav",
+  "audio/x-wav": "wav", "audio/flac": "flac",
+};
+
+/** File type of a direct media file: from its address, else from what the server says it is. */
+export function fileType(url: string, contentType: string | undefined): string {
+  const ext = /\.([a-z0-9]{2,5})$/.exec(pathOf(url))?.[1];
+  const known = TYPE_NAMES[(contentType ?? "").split(";")[0]!.trim().toLowerCase()];
+  return ext && (Object.values(TYPE_NAMES).includes(ext) || !known) ? ext : (known ?? "");
+}
+
 export function headerValue(headers: { name: string; value?: string }[] | undefined, name: string): string | undefined {
   return headers?.find((h) => h.name.toLowerCase() === name)?.value;
 }
@@ -157,17 +171,23 @@ export interface MenuEntry {
 }
 
 /** What the download menu shows for a probed stream. */
-export function menuFor(info: MediaInfo, container = "mp4", audioEntries = true): { entries: MenuEntry[]; message?: string } {
+export function menuFor(info: MediaInfo, containers: string | readonly string[] = "mp4", audioEntries = true): { entries: MenuEntry[]; message?: string } {
   if (info.drm) return { entries: [], message: t("mediaDrm") };
   if (info.live) return { entries: [], message: t("mediaLive") };
   const site = info.kind === "site";
   const source = site ? { source: "site" } : {};
-  const entries: MenuEntry[] = info.variants.map((v) => ({
-    label: site ? v.label : v.height ? `${v.height}p` : v.label,
-    detail: v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : undefined,
-    selection: { video: v.id, container, ...source },
-  }));
-  if (entries.length === 0) entries.push({ label: t("mediaVideo"), selection: { container, ...source } });
+  // One row per quality and file type.
+  const types = typeof containers === "string" ? [containers] : containers.length ? containers : [""];
+  const entries: MenuEntry[] = info.variants.flatMap((v) =>
+    types.map((container) => ({
+      label: site ? v.label : v.height ? `${v.height}p` : v.label,
+      detail: v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : undefined,
+      selection: { video: v.id, container, ...source },
+    })),
+  );
+  if (entries.length === 0)
+    for (const container of types)
+      entries.push({ label: t("mediaVideo"), detail: types.length > 1 ? container.toUpperCase() : undefined, selection: { container, ...source } });
   if (audioEntries) {
     entries.push({ label: t("mediaAudioOnly"), detail: "M4A", selection: { audio_only: true, container: "m4a", ...source } });
     if (site) entries.push({ label: t("mediaAudioOnly"), detail: "MP3", selection: { audio_only: true, container: "mp3", ...source } });

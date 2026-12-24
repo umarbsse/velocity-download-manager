@@ -42,6 +42,10 @@ pub struct Request {
     pub cookie: Option<String>,
     #[serde(default)]
     pub username: Option<String>,
+    /// Proxy for this download only (`scheme://host:port`), instead of the
+    /// one in the settings: the browser's proxy extension uses it.
+    #[serde(default)]
+    pub proxy: Option<String>,
     /// Never persisted.
     #[serde(skip)]
     pub password: Option<String>,

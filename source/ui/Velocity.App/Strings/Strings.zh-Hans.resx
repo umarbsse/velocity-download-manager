@@ -782,4 +782,64 @@
   <data name="Tool_DeleteCompleted" xml:space="preserve"><value>删除已完成</value></data>
   <data name="Tool_Scheduler" xml:space="preserve"><value>计划任务</value></data>
   <data name="Tool_TellFriend" xml:space="preserve"><value>告诉朋友</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>命令行的这一部分不正确：{0}
+
+Velocity.exe /d 地址 [/p 文件夹] [/f 文件名] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+
+/n – 不询问
+/a – 添加到主队列但不开始
+/s – 启动主队列
+/h – 完成后断开调制解调器
+/q – 完成后退出</value></data>
+  <data name="Cmd_FindNext" xml:space="preserve"><value>查找下一个(_N)</value></data>
+  <data name="Main_Font" xml:space="preserve"><value>字体(_F)…</value></data>
+  <data name="Font_Title" xml:space="preserve"><value>字体</value></data>
+  <data name="Font_Name" xml:space="preserve"><value>字体</value></data>
+  <data name="Font_Size" xml:space="preserve"><value>大小（磅）</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>默认</value></data>
+  <data name="Refresh_Text" xml:space="preserve"><value>此文件的地址可能已过期。打开网页并在那里重新开始下载：Velocity 会采用新地址，并从停止处继续。</value></data>
+  <data name="Refresh_Tip" xml:space="preserve"><value>如果浏览器自行下载该文件，请右键单击链接并选择使用 Velocity 下载。</value></data>
+  <data name="Refresh_OpenPage" xml:space="preserve"><value>打开网页</value></data>
+  <data name="Queues_Retries" xml:space="preserve"><value>出错后的重试次数</value></data>
+  <data name="Queues_RetriesName" xml:space="preserve"><value>此队列的重试次数</value></data>
+  <data name="Queues_RetriesHint" xml:space="preserve"><value>留空 = 与选项相同</value></data>
+  <data name="Queues_ErrRetries" xml:space="preserve"><value>重试次数必须为 0–1000，或留空。</value></data>
+  <data name="Options_SelectionButton" xml:space="preserve"><value>选中多个链接时在浏览器中显示下载按钮</value></data>
+  <data name="Options_BrowserProxy" xml:space="preserve"><value>通过浏览器使用的代理下载（VPN 扩展；需要登录的代理不可用）</value></data>
+  <data name="Options_PanelTypes" xml:space="preserve"><value>为流媒体提供的文件类型（均未选中 = 上面的格式）</value></data>
+  <data name="Options_PanelTypesHint" xml:space="preserve"><value>浏览器面板会为此处选中的每种类型各显示一次每个画质。</value></data>
+  <data name="Options_PanelHidden" xml:space="preserve"><value>面板不提供的文件类型（例如：ts webm）</value></data>
+  <data name="Lang_Export" xml:space="preserve"><value>保存待翻译文本…</value></data>
+  <data name="Lang_Add" xml:space="preserve"><value>添加语言…</value></data>
+  <data name="Lang_Filter" xml:space="preserve"><value>语言文件 (*.json)|*.json</value></data>
+  <data name="Lang_ExportDone" xml:space="preserve"><value>已保存。请用文本编辑器打开该文件，将“code”和“name”设为您的语言，翻译文本，然后选择“添加语言”。</value></data>
+  <data name="Lang_Added" xml:space="preserve"><value>已添加 {0}：共 {2} 条文本，已翻译 {1} 条，其余保持英文。</value></data>
+  <data name="Lang_Invalid" xml:space="preserve"><value>无法使用此语言文件：{0}</value></data>
+  <data name="Lang_BuiltIn" xml:space="preserve"><value>Velocity 已包含此语言。</value></data>
+  <data name="Grabber_SaveTemplate" xml:space="preserve"><value>另存为模板…</value></data>
+  <data name="Grabber_DeleteTemplate" xml:space="preserve"><value>删除模板</value></data>
+  <data name="Grabber_TemplateName" xml:space="preserve"><value>模板名称（保存除地址和项目名称外的所有设置）</value></data>
+  <data name="Grabber_SignIn" xml:space="preserve"><value>在网站页面上登录…</value></data>
+  <data name="Grabber_SignedIn" xml:space="preserve"><value>已登录</value></data>
+  <data name="Grabber_SignOut" xml:space="preserve"><value>清除登录</value></data>
+  <data name="Grabber_ScheduleNote" xml:space="preserve"><value>Velocity 必须正在运行。到开始时间会浏览网站并下载新文件；到停止时间，其余文件等待。</value></data>
+  <data name="Grabber_Statistics" xml:space="preserve"><value>统计</value></data>
+  <data name="Grabber_Folders" xml:space="preserve"><value>网站文件夹</value></data>
+  <data name="Grabber_AllFolders" xml:space="preserve"><value>所有文件夹</value></data>
+  <data name="SignIn_Title" xml:space="preserve"><value>登录网站</value></data>
+  <data name="SignIn_Text" xml:space="preserve"><value>照常登录，然后单击“使用此登录”。Velocity 看不到您的密码，并且仅在运行期间保留登录。</value></data>
+  <data name="SignIn_Use" xml:space="preserve"><value>使用此登录</value></data>
+  <data name="SignIn_NoRuntime" xml:space="preserve"><value>此功能需要 Microsoft Edge WebView2 Runtime，但此计算机上未安装。</value></data>
+  <data name="Stat_Title" xml:space="preserve"><value>抓取统计</value></data>
+  <data name="Stat_Explored" xml:space="preserve"><value>已浏览页面</value></data>
+  <data name="Stat_Waiting" xml:space="preserve"><value>等待的页面</value></data>
+  <data name="Stat_Depth" xml:space="preserve"><value>已达到的链接深度</value></data>
+  <data name="Stat_Errors" xml:space="preserve"><value>无法读取的页面</value></data>
+  <data name="Stat_Found" xml:space="preserve"><value>找到的文件</value></data>
+  <data name="Stat_ReadSize" xml:space="preserve"><value>已读取的页面数据</value></data>
+  <data name="Stat_Done" xml:space="preserve"><value>已下载文件</value></data>
+  <data name="Stat_Left" xml:space="preserve"><value>待下载文件</value></data>
+  <data name="Stat_Failed" xml:space="preserve"><value>出错的文件</value></data>
+  <data name="Stat_Time" xml:space="preserve"><value>时间</value></data>
 </root>

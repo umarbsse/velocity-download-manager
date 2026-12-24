@@ -25,7 +25,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | E4 | HTTP/1.1 | ✔ | libcurl | curl | 1 | Done | Passing | |
 | E5 | HTTP/2 | ~ | libcurl + nghttp2 (one connection per thread, no multiplexing; ADR 0004) | curl | 1 | Done | Planned | Built with nghttp2; no HTTP/2 test server yet |
 | E6 | HTTP/3 | — | Optional curl build with ngtcp2 | curl | 7 | Planned | Planned | Schannel lacks QUIC; may remain unsupported |
-| E7 | MMS / legacy protocols | ✔ | Not implemented: MMS is obsolete and has no maintained library | — | — | Won't do | — | Documented limitation |
+| E7 | MMS / legacy protocols | ✔ | `mms://`, `mmsh://`, `mmst://` read by FFmpeg | ff | 10 | Done | Passing | MMS over HTTP tested against the test server; MMST untested. Cannot be resumed |
 | E8 | Multi-connection downloading | ✔ | N connections per download, configurable (1–32) | curl | 1 | Done | Passing | |
 | E9 | Dynamic segmentation (split largest remaining) | ✔ | `segment` module work-stealing, see ARCHITECTURE | — | 1 | Done | Passing | |
 | E10 | Adaptive re-splitting during download | ✔ | Idle conns steal from largest/slowest segment | — | 1 | Done | Passing | |
@@ -61,7 +61,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | R5 | Partial file recovery + segment table persistence | ✔ | `segments` table | sqlite | 1 | Done | Passing | |
 | R6 | ETag / Last-Modified validation (If-Range) | ~ | Store validators, compare on resume | — | 1 | Done | Passing | |
 | R7 | Changed-remote-file detection without validators | — | 16 KiB overlap re-download compare | — | 1 | Done | Passing | Cannot detect changes beyond the overlap if size is equal and no validators |
-| R8 | Expired URL refresh ("Refresh download address") | ✔ | Replace URL; must match size + validators | — | 3 | Unverified | Planned | Downloads → Refresh download address (new address typed or pasted; the resume checks then compare size and validators). Not for streams: refused (tested). Not covered: a test of a successful refresh; catching the fresh link in the browser is not implemented |
+| R8 | Expired URL refresh ("Refresh download address") | ✔ | Replace URL; must match size + validators | — | 3 | Done | Passing | File → Refresh download address opens the page and takes the address the browser sends for the same file (service test, real Chrome, ui-menus); an address can also be pasted. Not for streams |
 | R9 | Insufficient disk space handling | ~ | Preflight `GetDiskFreeSpaceEx`, pause with error on ENOSPC | win | 2 | Done | Planned | Preflight free-space check + disk-full error mapping; no low-space test volume yet |
 | R10 | Temporary storage unavailable (USB/network drive) | — | Pause + auto-retry when path returns | win | 4 | Done | Passing | A download whose folder drive is missing (USB disk, network share) waits with a note and continues by itself when the drive returns (service test with a subst drive). Not kept across a service restart: then it stays paused for the user to resume |
 | R11 | Checksum verification (MD5/SHA-1/SHA-256) | ~ | Post-download hashing against a user-supplied value | sha2, md-5, sha1 | 2 | Done | Passing | Add dialog, service and CLI |
@@ -89,8 +89,11 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | B14 | Integration health monitoring | — | Popup status + badge; registration status in Options (no heartbeat) | — | 3 | Done | Partial | Popup status + badge; Options shows registration status and can re-register |
 | B15 | Cookie/referrer/UA/header handoff with consent | ✔ | `cookies` API, per-origin consent setting | — | 3 | Done | Passing | Referrer and user agent always; cookies only when the user enables it, sent as a header that libcurl drops on cross-host redirects |
 | B16 | Download confirmation dialog ("Download File Info") | ✔ | WPF dialog with name/category/folder/queue | wpf | 3 | Done | Passing | UI smoke test confirms a hand-off through the real dialog |
-| B17 | Catch downloads from any application | ✔ | Clipboard monitor + floating drop target | win | 4 | Partial | Partial | Clipboard monitor (F9) and drop target (U18) built and tested; no `vdm:` link protocol. No API-hooking of other processes (security) |
+| B17 | Catch downloads from any application | ✔ | Clipboard monitor, drop target, `vdm:` links, command line | win | 4 | Partial | Passing | Clipboard monitor (F9), drop target (U18), `vdm:` links that always ask, IDM-like command line (tests, ui-smoke). Downloads of other programs are not intercepted: no API hooking of other processes (security) |
 | B18 | Drag and drop links into app / drop target window | ✔ | WPF drop target + floating drop basket | wpf | 2 | Done | Passing | Links dropped on the main window or on the floating drop target (U18) |
+| B19 | Download button for selected links | ✔ | Content script | — | 10 | Done | Passing | Real Chrome (e2e-capture `selection`); can be turned off in Options |
+| B20 | Use the browser's proxy (VPN extensions) | ✔ | `proxy` settings read by the extension | — | 10 | Done | Passing | Off by default; real Chrome with a second extension's proxy; proxies that need a login do not work |
+| B21 | Extension in the stores | ✔ | `npm run pack`, STORE_GUIDE.md | — | 10 | In progress | Partial | Packages build; the listing needs the publisher's store accounts |
 
 ## 4. Video & audio
 
@@ -124,7 +127,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | Q5 | Start/stop at date/time | ✔ | Scheduler tick (1 s), Windows local time | win | 4 | Done | Passing | Start/stop times; one-time date |
 | Q6 | Daily / weekly recurrence | ✔ | Weekday mask | — | 4 | Done | Passing | Days of the week (empty = every day) |
 | Q7 | Periodic synchronization (re-check changed files) | ✔ | Header check (FTP: size/MDTM) every N minutes per queue | — | 4 | Done | Passing | Changed files (size/ETag/Last-Modified; FTP size/MDTM) are downloaded again, replacing the file |
-| Q8 | Retry failed downloads N times in queue | ✔ | Global setting (Options → Connection → retries), not per queue | — | 4 | Done | Passing | Retries handled by the engine (max retries setting) |
+| Q8 | Retry failed downloads N times in queue | ✔ | Setting per queue, else Options → Connection | — | 4 | Done | Passing | Scheduler → Files in the queue → Retries after an error (service test) |
 | Q9 | Reorder via drag & drop; move between queues | ✔ | `position` column; UI drag | wpf | 4 | Done | Planned | Move to queue menu, Ctrl+Up/Down, drag rows to reorder or onto a queue (core tested; UI gestures need a manual check) |
 | Q10 | Queue recovery after restart | — | Persisted running state | — | 4 | Done | Passing | Running/stopped state and waiting downloads restored after restart |
 | Q11 | Post-queue actions: sound, notification, exit | ✔ | Action enum | win | 4 | Done | Passing | Notification, sound, exit |
@@ -132,7 +135,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | Q13 | Sleep / hibernate / shut down | ✔ | `SetSuspendState`; `shutdown.exe` with a 60 s cancellable countdown | win | 4 | Done | Partial | Off by default; shutdown has a 60 s cancellable warning; tested via the action log test mode, not by really shutting down |
 | Q14 | Run program on completion | ✔ | User-configured exe + args, no shell | — | 4 | Done | Passing | Program + arguments as a vector (no shell) |
 | Q15 | Prevent sleep while downloading | ✔ | `SetThreadExecutionState` | win | 4 | Done | Planned | SetThreadExecutionState while downloads run (setting, default on); needs a manual check |
-| Q16 | Scheduled grabber projects | ✔ | Project option: run again every N hours (projects are not queue items) | — | 6 | Done | Unit | Grabber projects re-run every N hours and download only new or changed files (Grabber → project options; unit test rerun_due). No clock-time start/stop for projects |
+| Q16 | Scheduled grabber projects | ✔ | Schedule tab: start and stop time, days, actions when done; run again every N hours | — | 6 | Done | Passing | Service test covers a clock start, stop and completion action. Velocity must be running |
 | Q17 | Turn off computer when done (per-download) | ✔ | Same action engine | win | 4 | Done | Passing | Per queue (put the download in its own queue) |
 
 ## 6. Website grabber
@@ -140,7 +143,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | ID | Feature | IDM | Approach | Deps | M | Impl | Test | Known limitations |
 |---|---|---|---|---|---|---|---|---|
 | G1 | Project wizard (start page, auth, filters) | ✔ | WPF project window (Start / Filters / Limits / Saving tabs) | wpf | 6 | Done | Passing | A tabbed editor rather than a step-by-step wizard; logins come from Options → Logins; UI smoke test drives it |
-| G2 | Templates: all images / all audio / all video / whole site / custom | ✔ | Preset filter sets | — | 6 | Done | Passing | Images, audio, video files, documents, whole site, custom; a template only presets the filters; whole-site copy tested end to end |
+| G2 | Templates: all images / all audio / all video / whole site / custom | ✔ | Preset filter sets | — | 6 | Done | Passing | Images, audio, video files, documents, whole site, custom; own settings can be saved as templates (ui-smoke); a template only presets the filters; whole-site copy tested end to end |
 | G3 | Recursive discovery, depth limit | ✔ | BFS crawler, `lol_html` link extraction | lol_html | 6 | Done | Passing | No JavaScript execution: links built by scripts are not found; frames, srcset, CSS `url()` and meta refresh are followed |
 | G4 | Extension / URL pattern / regex filters, include/exclude | ✔ | Filter chain | regex | 6 | Done | Passing | `*`/`?` wildcards or `re:` regular expressions (size-limited); invalid patterns are refused when saving |
 | G5 | Domain restriction (same site / list) | ✔ | eTLD+1 via `psl` | psl | 6 | Done | Unit | Same site (incl. subdomains), same host, or a domain list; files on other sites optional (CDNs), their pages never explored |
@@ -152,6 +155,8 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | G11 | Save/load/edit/resume projects | ✔ | `grabber_projects` table + export file | sqlite | 6 | Done | Partial | Projects, last run and results survive restarts (tested); a crawl interrupted by closing Velocity is shown as stopped and must be started again; export/import (`.vdmgrab.json`) not covered by an automated test |
 | G12 | Download only new/changed files | ✔ | ETag/Last-Modified/size check | — | 6 | Done | Passing | Changed files are re-downloaded in place; locally deleted files are downloaded again; scheduled re-runs every N hours (schedule unit-tested, not run end to end) |
 | G13 | Crawl limits, rate limiting, robots.txt respect | — | Max pages/files/depth, delay, robots.txt (on by default) | — | 6 | Done | Passing | One request at a time; robots.txt (RFC 9309: groups, wildcards, longest match, Crawl-delay up to 30 s; unreachable robots.txt = nothing allowed); turning it off shows a warning |
+| G14 | Sign in on the site's own page | ✔ | WebView2 with a temporary profile; cookies kept in memory | WebView2 | 10 | Done | Passing | ui-smoke and service test. Uses the Edge runtime of Windows; the sign-in is gone when Velocity's service ends |
+| G15 | Folder tree and statistics window | ✔ | Tree filters the list; window stays on top | wpf | 10 | Done | Passing | ui-smoke |
 
 ## 7. User interface
 
@@ -170,11 +175,13 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | U11 | Customizable toolbar / skins | ✔ | Button visibility/order; icon themes | — | 2 | Done | Passing | Columns (incl. hidden "Web page" column), View → Toolbar: show/hide each button, icons and text / icons only / text only / large buttons (also on the toolbar's right-click menu); View → Text size; Options → double-click action; follows Windows "Make text bigger". Default skin "Classic"; toolbar buttons Delete Completed and Tell a Friend. Colour themes: system/light/dark. Icon skins: View → Toolbar → Skin — 4 built-in (Standard, Colorful, Ocean, Sunset) and downloadable `.vdmskin` files (ZIP: skin.json + PNGs; checked: names, sizes, PNG signatures; docs/SKINS.md); sample "Badges" skin shipped (SkinsTests; ui-smoke shows the Badges pictures) (ui-smoke checks a customized toolbar and the Web page column) |
 | U12 | High-DPI, PerMonitorV2 | ~ | App manifest | — | 2 | Done | Planned | PerMonitorV2 manifests for both executables |
 | U13 | Keyboard shortcuts | ~ | Command key gestures | — | 2 | Done | Planned | Ctrl+N, Ctrl+G, Ctrl+Q, Ctrl+R/P, Ctrl+Up/Down, Del, Shift+Del, Enter, Alt+Enter, Ctrl+C, Ctrl+E, Ctrl+F, Ctrl+, … |
-| U14 | Multilingual (resx, ~30 languages target) | ✔ | .resx (UI), `_locales` (extension), table (vdmcore tray/notifications); Options → General → Language | — | 7 | In progress | Passing | 9 languages: English, German, Spanish, French, Portuguese (Brazil), Arabic (RTL), Chinese (Simplified), Russian, Urdu (RTL); machine-assisted, need native review. Urdu: the browser extension and installer wizard stay English (no Chrome/Inno Urdu locale). Follows the Windows language by default; ~30 like IDM not yet |
+| U14 | Multilingual (resx, ~30 languages target) | ✔ | .resx (UI), `_locales` (extension), table (vdmcore tray/notifications); Options → General → Language | — | 7 | In progress | Passing | 9 languages: English, German, Spanish, French, Portuguese (Brazil), Arabic (RTL), Chinese (Simplified), Russian, Urdu (RTL); machine-assisted, need native review. Urdu: the browser extension and installer wizard stay English (no Chrome/Inno Urdu locale). Follows the Windows language by default. Users can add languages from a file (tested); ~30 built in like IDM not yet |
 | U15 | Accessibility (UIA names, keyboard nav, text scaling) | ✔ | AutomationProperties, readable row names, `scripts/ui-a11y.ps1` audit | — | 7 | Done | Passing | `ui-a11y.ps1`: every control in the main, Add, Options (all tabs), Site grabber and Queues windows has a name and is keyboard-reachable (565 controls after the classic layout). Text size follows Windows "Make text bigger" and View → Text size. Progress, stream and About windows not audited; no screen-reader session recorded |
 | U16 | Options dialog (all settings) | ✔ | Tabs: General, Save to (categories), Browser, Connection (incl. proxy, quota), Logins, Media, Security, Updates | — | 2–4 | In progress | Passing | IDM's nine tabs (General, File types, Save to, Downloads, Connection, Proxy / Socks, Sites Logins, Dial Up / VPN, Sounds); Velocity's own options (theme, language, media, security, updates) in a second window. The site include list (B11), TLS and IPv4/IPv6 options are not shown |
 | U17 | Add URL / batch download (wildcard `*`, numeric ranges) | ✔ | Batch dialog with pattern expansion | — | 2 | Done | Passing | Several URLs at once; `[1-20]`, `[001-120]` (zero-padded), `[a-z]`, several ranges combined, at most 10,000 (BatchPatternTests; ui-smoke counts a pattern) |
 | U18 | Drop target floating window | ✔ | Small topmost window | wpf | 2 | Done | Passing | View → Drop target: small always-on-top window; drop links from any program → add dialog; drag to move, double-click opens Velocity, position remembered (ui-smoke checks it opens on top). Lives while Velocity is open |
+| U19 | Program font, Find next (F3) | ✔ | View → Font; Downloads → Find next | wpf | 10 | Done | Passing | ui-menus |
+| U20 | Drag finished files out of the list | ✔ | FileDrop data, copy only | wpf | 10 | Done | Planned | The mouse gesture needs a manual check |
 
 ## 8. File organization
 
@@ -241,7 +248,7 @@ Libraries shorthand: **curl** = libcurl via `curl` crate (Schannel, SSPI, nghttp
 | I2 | Runtime dependencies bundled | ✔ | .NET 10 self-contained (ReadyToRun); Rust with static CRT | — | 8 | Done | Passing | Build checks with dumpbin that no Visual C++ runtime DLL is needed. FFmpeg (LGPL) and yt-dlp are bundled since 0.2.0; the installer test runs both. Not tried on a clean Windows install |
 | I3 | NM host registration for all browsers | ✔ | Installer runs `vdm-nmhost --register` (HKCU); uninstall unregisters | — | 8 | Done | Passing | Per user (also in all-users installs: registered for the installing user) |
 | I4 | Upgrade preserving settings | ✔ | Same AppId; data in %LOCALAPPDATA%; `vdmcore --shutdown` before files are replaced | — | 8 | Done | Passing | Tested over a running service; `/LAUNCH` reopens Velocity after silent (update) installs |
-| I5 | Uninstall with optional data keep | ~ | Question at uninstall (default: keep); `/DELETEDATA` | — | 8 | Done | Passing | Removes program, shortcuts, sign-in entry, browser registration; downloaded files are never touched |
+| I5 | Uninstall with optional data keep | ~ | Question at uninstall (default: keep); `/DELETEDATA` | — | 8 | Done | Passing | Removes program, shortcuts, sign-in entry, browser registration; closes Velocity and the browser bridge first; Start menu shortcut and Programs and Features entry (`test-uninstall.ps1`); downloaded files are never touched |
 | I6 | Code signing | ✔ | signtool if certificate supplied (`-SignCertThumbprint`) | — | 8 | Done | Planned | No certificate available: the release is unsigned (SmartScreen warns); the signing step is untested |
 | I7 | ARM64 build | ~ | Rust + .NET support ARM64 | — | 8 | Planned | Planned | Not built: no ARM64 toolchain or hardware here |
 

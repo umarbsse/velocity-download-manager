@@ -81,6 +81,11 @@ pub struct MediaSettings {
     pub panel_min_kb: u64,
     /// The panel's menu offers "Audio only" (M4A/MP3) entries.
     pub panel_audio: bool,
+    /// File types the panel's menu offers for each quality (`mp4`, `mkv`,
+    /// `webm`, `ts`); empty = only the default container.
+    pub panel_types: Vec<String>,
+    /// Types of media files (by extension) the panel does not offer.
+    pub panel_hidden: Vec<String>,
 }
 
 impl Default for MediaSettings {
@@ -93,6 +98,8 @@ impl Default for MediaSettings {
             use_ytdlp: true,
             panel_min_kb: 512,
             panel_audio: true,
+            panel_types: Vec::new(),
+            panel_hidden: Vec::new(),
         }
     }
 }

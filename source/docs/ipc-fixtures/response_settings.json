@@ -92,7 +92,9 @@
       "hidden_menus": [],
       "included_sites": [],
       "min_size_kb": 0,
-      "send_cookies": false
+      "selection_button": true,
+      "send_cookies": false,
+      "use_browser_proxy": false
     },
     "categories": [
       {
@@ -127,7 +129,9 @@
       "container": "mp4",
       "ffmpeg_path": "",
       "panel_audio": true,
+      "panel_hidden": [],
       "panel_min_kb": 512,
+      "panel_types": [],
       "show_panel": true,
       "use_ytdlp": true,
       "ytdlp_path": ""
@@ -157,6 +161,7 @@
         "after_more": [],
         "id": "main",
         "max_parallel": 0,
+        "max_retries": null,
         "name": "Main",
         "schedule": {
           "date": "",
@@ -177,6 +182,7 @@
         "after_more": [],
         "id": "sync",
         "max_parallel": 0,
+        "max_retries": null,
         "name": "Synchronization",
         "schedule": {
           "date": "",

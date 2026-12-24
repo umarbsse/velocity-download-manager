@@ -21,9 +21,13 @@
 #ifndef OutDir
   #define OutDir "..\..\installer"
 #endif
-#define AppName "Velocity Download Manager"
+; The project page, shown by Windows in the program's details (nothing connects to it).
+#define AppUrl "https://github.com/umarbsse/velocity-download-manager"
+; The test scripts pass their own name, ids and run name to stay clear of a real installation.
+#ifndef AppName
+  #define AppName "Velocity Download Manager"
+#endif
 ; Never change AppId: upgrades find the existing installation through it.
-; (scripts\test-installer-move.ps1 passes its own ids to stay clear of a real installation.)
 #ifndef AppGuid
   #define AppGuid "{6C1B8E52-3F0A-4F6B-9B7E-6E2D0C4A9F31}"
 #endif
@@ -32,6 +36,10 @@
 #endif
 #ifndef RunName
   #define RunName "VelocityDM"
+#endif
+; Links such as vdm:https://… open Velocity, which always asks first.
+#ifndef LinkScheme
+  #define LinkScheme "vdm"
 #endif
 #ifndef SetupName
   #define SetupName "DownloadManager_Setup_x64"
@@ -43,6 +51,9 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Velocity Download Manager contributors
+AppPublisherURL={#AppUrl}
+AppSupportURL={#AppUrl}/issues
+AppUpdatesURL={#AppUrl}/releases
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 DefaultDirName={autopf}\Velocity Download Manager
@@ -59,6 +70,9 @@ MinVersion=10.0.17763
 OutputDir={#OutDir}
 OutputBaseFilename={#SetupName}
 SetupIconFile=..\assets\velocity.ico
+; The entry in Settings > Apps and Control Panel > Programs and Features.
+Uninstallable=yes
+CreateUninstallRegKey=yes
 UninstallDisplayIcon={app}\Velocity.exe
 UninstallDisplayName={#AppName}
 LicenseFile=..\..\LICENSE
@@ -127,10 +141,15 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs crea
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Velocity.exe"
+Name: "{autoprograms}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Velocity.exe"; Tasks: desktopicon
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Velocity.exe"; Check: HadDesktopIcon
 
 [Registry]
+Root: HKA; Subkey: "Software\Classes\{#LinkScheme}"; ValueType: string; ValueData: "URL:{#AppName}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\{#LinkScheme}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\{#LinkScheme}\DefaultIcon"; ValueType: string; ValueData: "{app}\Velocity.exe,0"
+Root: HKA; Subkey: "Software\Classes\{#LinkScheme}\shell\open\command"; ValueType: string; ValueData: """{app}\Velocity.exe"" ""%1"""
 ; Same value vdmcore writes for Options → General → "Start Velocity when I sign in".
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#RunName}"; ValueData: """{app}\vdmcore.exe"" --background"; Tasks: startup
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#RunName}"; ValueData: """{app}\vdmcore.exe"" --background"; Check: HadStartup
@@ -186,6 +205,50 @@ begin
     Exec(Dir + '\vdmcore.exe', '--shutdown', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
+{ End programs running from Dir (the program folder), so that no file stays
+  locked. OnlyName = '' means every program except the uninstaller. Programs with
+  the same name in other folders are left alone. }
+procedure EndPrograms(const Dir, OnlyName: String);
+var
+  Locator, Service, Found, Process: Variant;
+  Prefix, Path, Name: String;
+  I, Round, Left: Integer;
+begin
+  Prefix := Lowercase(AddBackslash(Dir));
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
+    for Round := 1 to 20 do
+    begin
+      Left := 0;
+      Found := Service.ExecQuery('SELECT * FROM Win32_Process WHERE ExecutablePath IS NOT NULL');
+      for I := 0 to Found.Count - 1 do
+      begin
+        try
+          Process := Found.ItemIndex(I);
+          Path := Process.ExecutablePath;
+          Path := Lowercase(Path);
+          Name := ExtractFileName(Path);
+          if (Pos(Prefix, Path) = 1) and (Pos('unins', Name) <> 1) and
+             ((OnlyName = '') or (CompareText(Name, OnlyName) = 0)) then
+          begin
+            Left := Left + 1;
+            Log('Ending ' + Path);
+            Process.Terminate;
+          end;
+        except
+          { It ended by itself in the meantime. }
+        end;
+      end;
+      if Left = 0 then
+        Break;
+      Sleep(250);
+    end;
+  except
+    Log('Could not list running programs: ' + GetExceptionMessage);
+  end;
+end;
+
 { Versions up to 0.6.2 were installed per user. Remove that copy, so there are
   not two; settings and the download list stay. It runs as the signed-in user:
   its folder is writable without administrator rights. }
@@ -235,9 +298,14 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
-    StopService(ExpandConstant('{app}'));
+    { Browsers must not start the bridge again, and neither the bridge nor the
+      window may start vdmcore again after it was stopped. }
     if FileExists(ExpandConstant('{app}\vdm-nmhost.exe')) then
       Exec(ExpandConstant('{app}\vdm-nmhost.exe'), '--unregister', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    EndPrograms(ExpandConstant('{app}'), 'vdm-nmhost.exe');
+    EndPrograms(ExpandConstant('{app}'), 'Velocity.exe');
+    StopService(ExpandConstant('{app}'));
+    EndPrograms(ExpandConstant('{app}'), '');
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunName}');
   end;
   if CurUninstallStep = usPostUninstall then

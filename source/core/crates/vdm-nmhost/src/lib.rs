@@ -106,6 +106,9 @@ struct BrowserDownload {
     page_title: Option<String>,
     #[serde(default)]
     headers: Vec<(String, String)>,
+    /// Proxy the browser uses (its VPN extension); vdmcore checks it.
+    #[serde(default)]
+    proxy: Option<String>,
 }
 
 impl BrowserDownload {
@@ -118,6 +121,7 @@ impl BrowserDownload {
             cookie: header_safe(&self.cookie),
             user_agent: header_safe(&self.user_agent),
             page_title: self.page_title.clone(),
+            proxy: header_safe(&self.proxy),
             headers: self
                 .headers
                 .iter()
@@ -145,7 +149,12 @@ fn header_safe(v: &Option<String>) -> Option<String> {
 
 fn url_ok(u: &str) -> bool {
     url::Url::parse(u)
-        .map(|p| matches!(p.scheme(), "http" | "https" | "ftp") && p.host_str().is_some())
+        .map(|p| {
+            matches!(
+                p.scheme(),
+                "http" | "https" | "ftp" | "mms" | "mmsh" | "mmst"
+            ) && p.host_str().is_some()
+        })
         .unwrap_or(false)
 }
 

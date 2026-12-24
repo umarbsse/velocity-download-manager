@@ -59,14 +59,22 @@ public partial class GrabberWindow : Window
     private GrabberRun _run = new();
     private bool _loading;
 
-    public GrabberWindow()
+    private readonly IReadOnlyCollection<DownloadItem> _downloads;
+    private readonly ICollectionView _shown;
+    private string _folder = "";
+    private bool _signedIn;
+    private GrabberStatsWindow? _stats;
+    private readonly System.Windows.Threading.DispatcherTimer _statsTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    public GrabberWindow(IReadOnlyCollection<DownloadItem> downloads)
     {
+        _downloads = downloads;
         InitializeComponent();
-        TemplateBox.ItemsSource = new List<Choice>
-        {
-            new("images", Loc.T("Grabber_TplImages")), new("audio", Loc.T("Grabber_TplAudio")), new("video", Loc.T("Grabber_TplVideo")),
-            new("documents", Loc.T("Grabber_TplDocuments")), new("site", Loc.T("Grabber_TplSite")), new("custom", Loc.T("Grabber_TplCustom")),
-        };
+        FillTemplates();
+        _shown = System.Windows.Data.CollectionViewSource.GetDefaultView(_rows);
+        _shown.Filter = o => o is ResultRow r && (_folder.Length == 0 || Parts(r.File).StartsWith(_folder + "/", StringComparison.OrdinalIgnoreCase));
+        _statsTimer.Tick += (_, _) => UpdateStats();
+        Closed += (_, _) => { _statsTimer.Stop(); _stats?.Close(); };
         ScopeBox.ItemsSource = new List<Choice>
         {
             new("site", Loc.T("Grabber_ScopeSite")), new("host", Loc.T("Grabber_ScopeHost")), new("list", Loc.T("Grabber_ScopeList")),
@@ -95,12 +103,14 @@ public partial class GrabberWindow : Window
             ApplyTemplate(_project.Template);
         }
         else await Open(pick.Info);
+        ShowSignedIn(pick?.Info.SignedIn == true);
     }
 
     private async void OnProjectChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || ProjectBox.SelectedItem is not ProjectItem p) return;
         await Open(p.Info);
+        ShowSignedIn(p.Info.SignedIn);
     }
 
     private async Task Open(GrabberProjectInfo info)
@@ -117,7 +127,8 @@ public partial class GrabberWindow : Window
         UrlBox.Text = p.StartUrl;
         NameBox.Text = p.Name;
         TemplateBox.SelectedItem = ((List<Choice>)TemplateBox.ItemsSource).FirstOrDefault(c => c.Id == p.Template)
-            ?? ((List<Choice>)TemplateBox.ItemsSource).Last();
+            ?? ((List<Choice>)TemplateBox.ItemsSource).First(c => c.Id == "custom");
+        DeleteTemplateButton.IsEnabled = false;
         FolderBox.Text = p.DestDir;
         QueueBox.SelectedItem = App.Settings.Queues.FirstOrDefault(q => q.Id == p.QueueId) ?? App.Settings.Queues.FirstOrDefault();
         TypesBox.Text = string.Join(" ", p.FileTypes);
@@ -138,11 +149,13 @@ public partial class GrabberWindow : Window
         RewriteBox.IsChecked = p.RewriteLinks;
         OnlyNewBox.IsChecked = p.OnlyNew;
         RerunBox.Text = p.RerunHours.ToString();
+        ScheduleBox.Load(p.Schedule, p.After);
         _loading = false;
         DeleteButton.IsEnabled = ExportButton.IsEnabled = p.Id != 0;
         UpdateScope();
         UpdateRobots();
         _rows.Clear();
+        BuildFolders();
         ShowRun(run);
     }
 
@@ -169,12 +182,15 @@ public partial class GrabberWindow : Window
         }
         try
         {
+            var (schedule, after) = ScheduleBox.Read();
             return new GrabberProject
             {
+                Schedule = schedule,
+                After = after,
                 Id = _project.Id,
                 Name = NameBox.Text.Trim(),
                 StartUrl = UrlBox.Text.Trim(),
-                Template = (TemplateBox.SelectedItem as Choice)?.Id ?? "custom",
+                Template = (TemplateBox.SelectedItem as Choice)?.Id is { } t && !t.StartsWith(OwnTemplate, StringComparison.Ordinal) ? t : "custom",
                 FileTypes = Words(TypesBox.Text),
                 Include = Lines(IncludeBox.Text),
                 Exclude = Lines(ExcludeBox.Text),
@@ -228,6 +244,7 @@ public partial class GrabberWindow : Window
         ProjectBox.SelectedItem = null;
         _loading = false;
         ShowProject(new GrabberProject(), new GrabberRun());
+        ShowSignedIn(false);
         ApplyTemplate("images");
         Tabs.SelectedIndex = 0;
         UrlBox.Focus();
@@ -281,6 +298,7 @@ public partial class GrabberWindow : Window
         ProjectBox.SelectedItem = null;
         _loading = false;
         ShowProject(p, new GrabberRun());
+        ShowSignedIn(false);
         StatusText.Text = Loc.T("Grabber_Imported");
     }
 
@@ -288,7 +306,143 @@ public partial class GrabberWindow : Window
 
     private void OnTemplateChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_loading && TemplateBox.SelectedItem is Choice c) ApplyTemplate(c.Id);
+        if (_loading || TemplateBox.SelectedItem is not Choice c) return;
+        DeleteTemplateButton.IsEnabled = c.Id.StartsWith(OwnTemplate, StringComparison.Ordinal);
+        if (!DeleteTemplateButton.IsEnabled) { ApplyTemplate(c.Id); return; }
+        if (UiState.Current.GrabberTemplates.FirstOrDefault(t => t.Name == c.Label) is not { } own) return;
+        // Everything but the site: address, name and results stay.
+        var p = Copy(own.Project);
+        (p.Id, p.StartUrl, p.Name) = (_project.Id, UrlBox.Text, NameBox.Text);
+        var (run, rows, signedIn) = (_run, _rows.ToList(), _signedIn);
+        ShowProject(p, run);
+        foreach (var r in rows) _rows.Add(r);
+        BuildFolders();
+        ShowSignedIn(signedIn);
+        _loading = true;
+        TemplateBox.SelectedItem = c;
+        _loading = false;
+        DeleteTemplateButton.IsEnabled = true;
+    }
+
+    private const string OwnTemplate = "own:";
+
+    private static GrabberProject Copy(GrabberProject p) => JsonSerializer.Deserialize<GrabberProject>(JsonSerializer.Serialize(p, Json.Options), Json.Options)!;
+
+    private void FillTemplates(string? select = null)
+    {
+        _loading = true;
+        TemplateBox.ItemsSource = new List<Choice>
+        {
+            new("images", Loc.T("Grabber_TplImages")), new("audio", Loc.T("Grabber_TplAudio")), new("video", Loc.T("Grabber_TplVideo")),
+            new("documents", Loc.T("Grabber_TplDocuments")), new("site", Loc.T("Grabber_TplSite")), new("custom", Loc.T("Grabber_TplCustom")),
+        }.Concat(UiState.Current.GrabberTemplates.Select(t => new Choice(OwnTemplate + t.Name, t.Name))).ToList();
+        if (select is not null) TemplateBox.SelectedItem = ((List<Choice>)TemplateBox.ItemsSource).First(c => c.Id == select);
+        DeleteTemplateButton.IsEnabled = select?.StartsWith(OwnTemplate, StringComparison.Ordinal) == true;
+        _loading = false;
+    }
+
+    private void OnSaveTemplate(object sender, RoutedEventArgs e)
+    {
+        if (FromForm() is not { } p) return;
+        string old = TemplateBox.SelectedItem is Choice { Id: var id, Label: var label } && id.StartsWith(OwnTemplate, StringComparison.Ordinal) ? label : "";
+        var dlg = new InputDialog(Loc.T("Grabber_SaveTemplate").Replace("_", ""), Loc.T("Grabber_TemplateName"), old) { Owner = this };
+        if (dlg.ShowDialog() != true || dlg.Value.Trim() is not { Length: > 0 } name) return;
+        (p.Id, p.StartUrl, p.Name) = (0, "", "");
+        var list = UiState.Current.GrabberTemplates;
+        list.RemoveAll(t => t.Name == name);
+        list.Add(new UiState.GrabberTemplate { Name = name, Project = p });
+        UiState.Current.Save();
+        FillTemplates(OwnTemplate + name);
+    }
+
+    private void OnDeleteTemplate(object sender, RoutedEventArgs e)
+    {
+        if (TemplateBox.SelectedItem is not Choice c) return;
+        UiState.Current.GrabberTemplates.RemoveAll(t => OwnTemplate + t.Name == c.Id);
+        UiState.Current.Save();
+        FillTemplates("custom");
+    }
+
+    // -- signing in on the site ------------------------------------------------
+
+    private void ShowSignedIn(bool on)
+    {
+        _signedIn = on;
+        SignedInText.Visibility = SignOutButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void OnSignIn(object sender, RoutedEventArgs e)
+    {
+        if (!SignInWindow.Available) { ShowError(Loc.T("SignIn_NoRuntime")); return; }
+        if (await SaveForm() is not { } id || !Uri.TryCreate(_project.StartUrl, UriKind.Absolute, out var start)) return;
+        var w = new SignInWindow(start) { Owner = this };
+        if (w.ShowDialog() == true) await SignIn(id, w.Cookies);
+    }
+
+    private async void OnSignOut(object sender, RoutedEventArgs e) => await SignIn(_project.Id, []);
+
+    private async Task SignIn(long id, List<SiteCookie> cookies)
+    {
+        try
+        {
+            await App.Client.GrabberSignInAsync(id, cookies);
+            ShowSignedIn((await App.Client.GrabberListAsync()).Any(p => p.Project.Id == id && p.SignedIn));
+        }
+        catch (CoreException ex) { ShowError(ex.Message); }
+    }
+
+    // -- folders of the site and statistics --------------------------------------
+
+    private static string Parts(string path) => path.Replace('\\', '/');
+
+    private void BuildFolders()
+    {
+        string keep = _folder;
+        _folder = "";
+        FolderTree.Items.Clear();
+        var root = new TreeViewItem { Header = Loc.T("Grabber_AllFolders"), Tag = "", IsExpanded = true };
+        System.Windows.Automation.AutomationProperties.SetName(root, Loc.T("Grabber_AllFolders"));
+        var nodes = new Dictionary<string, TreeViewItem>(StringComparer.OrdinalIgnoreCase) { [""] = root };
+        TreeViewItem Node(string path)
+        {
+            if (nodes.TryGetValue(path, out var n)) return n;
+            int cut = path.LastIndexOf('/');
+            n = new TreeViewItem { Header = new TextBlock { Text = path[(cut + 1)..] }, Tag = path, IsExpanded = cut < 0 };
+            System.Windows.Automation.AutomationProperties.SetName(n, path[(cut + 1)..]);
+            nodes[path] = n;
+            Node(cut < 0 ? "" : path[..cut]).Items.Add(n);
+            return n;
+        }
+        foreach (var dir in _rows.Select(r => Parts(r.File)).Select(f => f.LastIndexOf('/') is var i and > 0 ? f[..i] : "").Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+            if (dir.Length > 0) Node(dir);
+        FolderTree.Items.Add(root);
+        if (keep.Length > 0 && nodes.TryGetValue(keep, out var again)) again.IsSelected = true;
+        _shown.Refresh();
+    }
+
+    private void OnFolderChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        _folder = (e.NewValue as TreeViewItem)?.Tag as string ?? "";
+        _shown.Refresh();
+    }
+
+    private void OnStatistics(object sender, RoutedEventArgs e)
+    {
+        if (_stats is null)
+        {
+            _stats = new GrabberStatsWindow { Owner = this };
+            _stats.Closed += (_, _) => { _stats = null; _statsTimer.Stop(); };
+            UpdateStats();
+            _stats.Show();
+            _statsTimer.Start();
+        }
+        else _stats.Activate();
+    }
+
+    private void UpdateStats()
+    {
+        var ids = _rows.Select(r => r.File0.DownloadId).OfType<long>().ToHashSet();
+        _stats?.Show(_project.Name, _run, _downloads.Where(d => ids.Contains(d.Id)).Select(d => d.Info).ToList());
     }
 
     private void ApplyTemplate(string id)
@@ -327,6 +481,7 @@ public partial class GrabberWindow : Window
         try { await App.Client.GrabberStartAsync(id, downloadAll); }
         catch (CoreException ex) { ShowError(ex.Message); return; }
         _rows.Clear();
+        BuildFolders();
         UpdateSelection();
     }
 
@@ -341,7 +496,7 @@ public partial class GrabberWindow : Window
     public async void OnGrabber(GrabberRun run)
     {
         if (run.ProjectId != _project.Id) return;
-        bool finished = _run.State == "crawling" && run.State != "crawling";
+        bool finished = _run.State != run.State && run.State != "crawling";
         ShowRun(run);
         if (finished) await LoadResults();
     }
@@ -377,6 +532,7 @@ public partial class GrabberWindow : Window
         _rows.Clear();
         foreach (var f in r.Files)
             _rows.Add(new ResultRow { File0 = f, Selected = f.Status is "found" or "changed" });
+        BuildFolders();
         ShowRun(r.Run);
         UpdateSelection();
     }
@@ -391,8 +547,8 @@ public partial class GrabberWindow : Window
 
     private void OnCheckClick(object sender, RoutedEventArgs e) => UpdateSelection();
 
-    private void OnSelectAll(object sender, RoutedEventArgs e) { foreach (var r in _rows) r.Selected = true; UpdateSelection(); }
-    private void OnSelectNone(object sender, RoutedEventArgs e) { foreach (var r in _rows) r.Selected = false; UpdateSelection(); }
+    private void OnSelectAll(object sender, RoutedEventArgs e) { foreach (ResultRow r in _shown) r.Selected = true; UpdateSelection(); }
+    private void OnSelectNone(object sender, RoutedEventArgs e) { foreach (ResultRow r in _shown) r.Selected = false; UpdateSelection(); }
 
     private void OnGridKeyDown(object sender, KeyEventArgs e)
     {

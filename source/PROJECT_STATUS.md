@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-24
 
 The repository was split into `source/` (this folder) and `installer/` (built
 installer and user instructions; formerly `release/`) on 2026-12-22. Older
@@ -14,12 +14,29 @@ entries below use the old paths.
   (R8), NTLM/Kerberos logins (N7).
 - Not in the code although older text suggested it: per-site request profiles
   (N10), sign-in with the current Windows account (N7), update rollback (UP4),
-  restoring a damaged database from a backup (ADR 0003), a `vdm:` link protocol
-  (B17), the site include list in Options (B11).
+  restoring a damaged database from a backup (ADR 0003), the site include list in Options (B11).
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.6.3 — one copy, gliding values, Program Files (2026-12-22)
+## Last verified change: 0.7.0 — remaining IDM features (2026-12-24)
+
+- The features missing against IDM 6.43 (see CHANGELOG 0.7.0). Tests: Rust 270,
+  .NET 83, extension 39, clippy, fmt, check-source, audit-deps, network-audit,
+  ui-smoke, ui-menus (new), ui-a11y (645 controls), ui-l10n (1494 texts), all
+  e2e-capture cases in Chrome 159, test-uninstall, test-installer-move.
+- Not tested: dragging files out of the list with the mouse, a real MMS server, Firefox with the new extension, a real VPN extension.
+- Not done: catching downloads inside other programs (would need hooking them),
+  30+ built-in languages (users can add their own), the store listings.
+
+## Earlier change: uninstaller (2026-12-24)
+
+- Start menu uninstall shortcut, project links in the Programs and Features
+  entry, and open programs in the program folder are ended before removal
+  (vdmcore is still stopped cleanly).
+- `scripts/test-uninstall.ps1` (new; debug vdmcore plus stand-ins, own ids) and
+  `scripts/test-installer-move.ps1` pass. First released with 0.7.0.
+
+## Earlier change: 0.6.3 — one copy, gliding values, Program Files (2026-12-22)
 
 - Browser hand-off (`extension/src/handoff.ts`): a late bridge (over the
   browser's 15 s limit) made Chrome and Velocity both keep the file; reproduced

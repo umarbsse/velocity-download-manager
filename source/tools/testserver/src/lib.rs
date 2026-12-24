@@ -877,6 +877,17 @@ async fn h_static(
 }
 
 /// `<static folder>/robots.txt` at the server root, when it exists.
+/// A page that signs its visitor in at once (sets a session cookie).
+async fn h_login() -> impl axum::response::IntoResponse {
+    (
+        [
+            (header::CONTENT_TYPE, "text/html"),
+            (header::SET_COOKIE, "sid=test; Path=/; HttpOnly"),
+        ],
+        "<!DOCTYPE html><title>Members</title><h1>Signed in</h1>",
+    )
+}
+
 async fn h_robots(
     State(app): State<AppState>,
     method: Method,
@@ -897,6 +908,80 @@ async fn h_robots(
             .unwrap_or_default(),
         None => simple(StatusCode::NOT_FOUND, "no robots.txt"),
     }
+}
+
+/// A Windows Media file of the static folder as an MMS-over-HTTP stream: the
+/// first request gets the header, the one with `xPlayStrm=1` also the packets.
+async fn h_mms(
+    State(app): State<AppState>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+) -> Response<Body> {
+    app.record(&method, &uri, &headers);
+    let root = app
+        .0
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .static_root
+        .clone();
+    let data = match root {
+        Some(r) if !name.contains(['/', '\\', ':']) && name != ".." => {
+            std::fs::read(r.join(&name)).ok()
+        }
+        _ => None,
+    };
+    let play = headers
+        .get_all("pragma")
+        .iter()
+        .any(|v| v.as_bytes().windows(11).any(|w| w == b"xPlayStrm=1"));
+    let Some(body) = data.as_deref().and_then(|d| mms_chunks(d, play)) else {
+        return simple(StatusCode::NOT_FOUND, "no such stream");
+    };
+    Response::builder()
+        .header(header::CONTENT_TYPE, "application/x-mms-framed")
+        .header(header::PRAGMA, "no-cache,client-id=1")
+        .body(Body::from(body))
+        .unwrap_or_default()
+}
+
+/// Frame an ASF file as `$H` (header), `$D` (packets) and `$E` (end) chunks.
+fn mms_chunks(asf: &[u8], play: bool) -> Option<Vec<u8>> {
+    const FILE_PROPERTIES: [u8; 16] = [
+        0xA1, 0xDC, 0xAB, 0x8C, 0x47, 0xA9, 0xCF, 0x11, 0x8E, 0xE4, 0x00, 0xC0, 0x0C, 0x20, 0x53,
+        0x65,
+    ];
+    let u64_at = |o: usize| -> Option<usize> {
+        let b: [u8; 8] = asf.get(o..o + 8)?.try_into().ok()?;
+        usize::try_from(u64::from_le_bytes(b)).ok()
+    };
+    let head = u64_at(16)?;
+    let start = head.checked_add(50)?;
+    let props = asf
+        .get(..head)?
+        .windows(16)
+        .position(|w| w == FILE_PROPERTIES)?;
+    let packet = u32::from_le_bytes(asf.get(props + 92..props + 96)?.try_into().ok()?) as usize;
+    let end = head.checked_add(u64_at(head + 16)?)?.min(asf.len());
+    let mut out = Vec::new();
+    let mut chunk = |kind: u8, seq: u32, body: &[u8]| {
+        let len = (body.len() + 8) as u16;
+        out.extend_from_slice(&[b'$', kind]);
+        out.extend_from_slice(&len.to_le_bytes());
+        out.extend_from_slice(&seq.to_le_bytes());
+        out.extend_from_slice(&[0, 0x0C]);
+        out.extend_from_slice(&len.to_le_bytes());
+        out.extend_from_slice(body);
+    };
+    chunk(b'H', 0, asf.get(..start)?);
+    if play && packet > 0 {
+        for (i, p) in asf.get(start..end)?.chunks(packet).enumerate() {
+            chunk(b'D', i as u32, p);
+        }
+        out.extend_from_slice(&[b'$', b'E', 4, 0, 0, 0, 0, 0]);
+    }
+    Some(out)
 }
 
 async fn h_count(State(app): State<AppState>) -> Result<String, Infallible> {
@@ -920,6 +1005,8 @@ fn router(state: AppState) -> Router {
         .route("/hls/page", get(h_hls_page))
         .route("/static/{*path}", get(h_static))
         .route("/robots.txt", get(h_robots))
+        .route("/mms/{name}", get(h_mms))
+        .route("/login", get(h_login))
         .with_state(state)
 }
 

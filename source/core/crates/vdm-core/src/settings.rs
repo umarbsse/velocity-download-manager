@@ -90,7 +90,9 @@ pub fn normalize(mut s: Settings) -> Settings {
     if !matches!(s.theme.as_str(), "system" | "light" | "dark") {
         s.theme = "system".into();
     }
-    if !crate::i18n::LANGUAGES.contains(&s.language.as_str()) {
+    // Languages the user added (files in the data folder) have other codes;
+    // vdmcore's own few texts are then English.
+    if !crate::i18n::valid_code(&s.language) {
         s.language = String::new();
     }
     s.media.container = s.media.container.trim().to_ascii_lowercase();
@@ -99,6 +101,18 @@ pub fn normalize(mut s: Settings) -> Settings {
     {
         s.media.container = "mp4".into();
     }
+    let mut types = std::mem::take(&mut s.media.panel_types);
+    types.iter_mut().for_each(|t| t.make_ascii_lowercase());
+    types.retain(|t| matches!(t.as_str(), "mp4" | "mkv" | "webm" | "ts"));
+    let mut seen = std::collections::HashSet::new();
+    types.retain(|t| seen.insert(t.clone()));
+    s.media.panel_types = types;
+    s.media.panel_hidden = std::mem::take(&mut s.media.panel_hidden)
+        .iter()
+        .map(|t| t.trim().trim_start_matches('.').to_ascii_lowercase())
+        .filter(|t| !t.is_empty() && t.len() <= 16)
+        .take(100)
+        .collect();
     s.media.ffmpeg_path = s.media.ffmpeg_path.trim().to_owned();
     if s.default_dir.trim().is_empty() || !Path::new(&s.default_dir).is_absolute() {
         s.default_dir = crate::winutil::downloads_folder()
@@ -209,6 +223,23 @@ pub fn normalize(mut s: Settings) -> Settings {
     s
 }
 
+/// Values in range; an invalid schedule is switched off rather than guessed.
+pub fn normalize_schedule(sc: &mut vdm_proto::Schedule) {
+    sc.start_time = sc.start_time.trim().to_owned();
+    sc.stop_time = sc.stop_time.trim().to_owned();
+    sc.days.retain(|d| *d < 7);
+    sc.days.sort_unstable();
+    sc.days.dedup();
+    let date_ok = sc.date.is_empty()
+        || (sc.date.len() == 10 && sc.date.as_bytes()[4] == b'-' && sc.date.as_bytes()[7] == b'-');
+    if !crate::schedule::valid_hhmm(&sc.start_time)
+        || !crate::schedule::valid_hhmm(&sc.stop_time)
+        || !date_ok
+    {
+        sc.enabled = false;
+    }
+}
+
 /// Queues: Main always exists (first), ids are unique, values in range,
 /// invalid schedules are switched off rather than guessed.
 fn normalize_queues(s: &mut Settings) {
@@ -243,22 +274,8 @@ fn normalize_queues(s: &mut Settings) {
         }
         q.max_parallel = q.max_parallel.min(32);
         q.sync_minutes = q.sync_minutes.min(7 * 24 * 60);
-        let sc = &mut q.schedule;
-        sc.start_time = sc.start_time.trim().to_owned();
-        sc.stop_time = sc.stop_time.trim().to_owned();
-        sc.days.retain(|d| *d < 7);
-        sc.days.sort_unstable();
-        sc.days.dedup();
-        let date_ok = sc.date.is_empty()
-            || (sc.date.len() == 10
-                && sc.date.as_bytes()[4] == b'-'
-                && sc.date.as_bytes()[7] == b'-');
-        if !crate::schedule::valid_hhmm(&sc.start_time)
-            || !crate::schedule::valid_hhmm(&sc.stop_time)
-            || !date_ok
-        {
-            sc.enabled = false;
-        }
+        q.max_retries = q.max_retries.map(|n| n.min(1000));
+        normalize_schedule(&mut q.schedule);
         if !crate::actions::KINDS.contains(&q.after.kind.as_str()) {
             q.after.kind = "none".into();
         }

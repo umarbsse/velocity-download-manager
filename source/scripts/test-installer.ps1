@@ -33,7 +33,7 @@ function Start-AndWait($file, $argList) {
 }
 function RunValue { (Get-ItemProperty $runKey -ErrorAction SilentlyContinue).VelocityDM }
 
-if (Test-Path $uninstKey) { throw 'Velocity is already installed for this user; uninstall it before running this test.' }
+if ((Test-Path $uninstKey) -or (Test-Path ($uninstKey -replace '^HKCU', 'HKLM'))) { throw 'Velocity is already installed; uninstall it before running this test.' }
 if (RunValue) { throw 'A VelocityDM sign-in entry already exists; not touching it.' }
 if (-not (Test-Path $Setup)) { throw "missing $Setup" }
 Remove-Item $Work -Recurse -Force -ErrorAction SilentlyContinue
@@ -42,7 +42,7 @@ New-Item -ItemType Directory -Force $Work | Out-Null
 $dataExisted = Test-Path $realData
 try {
     # 1. Install.
-    $p = Start-AndWait $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$app`"", '/TASKS="browser,startup"', "/LOG=`"$Work\install.log`""
+    $p = Start-AndWait $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/LANG=english', "/DIR=`"$app`"", '/TASKS="browser,startup"', "/LOG=`"$Work\install.log`""
     Check ($p.ExitCode -eq 0) "installer exit code 0 (got $($p.ExitCode))"
     foreach ($f in 'Velocity.exe', 'vdmcore.exe', 'vdm-nmhost.exe', 'vdm.exe', 'LICENSE.txt', 'README.txt', 'THIRD-PARTY-NOTICES.txt', 'browser-extension\chromium\manifest.json', 'de\Velocity.resources.dll', 'unins000.exe',
                'yt-dlp.exe', 'yt-dlp-THIRD-PARTY-LICENSES.txt', 'ffmpeg\ffmpeg.exe', 'ffmpeg\LICENSE.txt', 'nodejs\node.exe', 'nodejs\LICENSE.txt', 'skins\Badges.vdmskin') {
@@ -56,6 +56,8 @@ try {
     Check ((Get-ItemProperty $uninstKey).DisplayVersion -match '^\d') "version $((Get-ItemProperty $uninstKey).DisplayVersion)"
     $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Velocity Download Manager.lnk'
     Check (Test-Path $lnk) 'Start menu shortcut'
+    $unLnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Uninstall Velocity Download Manager.lnk'
+    Check (Test-Path $unLnk) 'Start menu uninstall shortcut'
     Check ((RunValue) -eq "`"$app\vdmcore.exe`" --background") "sign-in entry: $(RunValue)"
     foreach ($k in $hostKeys) { Check (Test-Path $k) "browser registration $k" }
     $chromium = Get-Content (Join-Path $realData 'nmhost\chromium.json') -Raw -ErrorAction SilentlyContinue
@@ -106,7 +108,7 @@ try {
     Start-Sleep -Seconds 1
     Check (-not (Test-Path (Join-Path $app 'Velocity.exe'))) 'program files removed'
     Check (-not (Test-Path $uninstKey)) 'uninstall entry removed'
-    Check (-not (Test-Path $lnk)) 'shortcut removed'
+    Check (-not ((Test-Path $lnk) -or (Test-Path $unLnk))) 'shortcuts removed'
     Check (-not (RunValue)) 'sign-in entry removed'
     foreach ($k in $hostKeys) { Check (-not (Test-Path $k)) "browser registration removed $k" }
     if ($markerTest) {

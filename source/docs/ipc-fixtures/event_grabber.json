@@ -1,12 +1,15 @@
 {
   "event": "grabber",
   "run": {
+    "bytes": 345678,
     "current": "https://site.example.test/gallery/",
+    "depth": 2,
     "errors": 1,
     "files": 40,
     "finished_at": null,
     "message": null,
     "pages": 12,
+    "pages_waiting": 9,
     "project_id": 4,
     "started_at": 1796966866,
     "state": "crawling"

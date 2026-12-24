@@ -58,6 +58,17 @@ user adds:
 
 Velocity → Options → General lists the browsers whose bridge is registered.
 
+## Command line
+
+```
+Velocity.exe /d <address> [/p <folder>] [/f <file name>] [/n] [/a] [/h] [/q]
+Velocity.exe /s
+```
+
+`/n` no questions, `/a` add to the main queue without starting, `/s` start the
+main queue, `/h` hang up the modem when done, `/q` exit when done. Other programs
+can also open `vdm:<address>`; Velocity then always asks before downloading.
+
 ## Toolbar skins
 
 View → Toolbar → Skin changes the toolbar icons. To try a downloadable skin,
@@ -75,7 +86,9 @@ program folder (or the copy next to the installer). How to make your own:
 - Running a newer installer upgrades in place; settings and the download list
   (`%LOCALAPPDATA%\Velocity`) are kept. Velocity's background service is
   stopped cleanly first (running downloads resume afterwards).
-- Uninstall from Windows Settings → Apps. You are asked whether to delete your
+- Uninstall from Windows Settings → Apps, from Control Panel → Programs and
+  Features, or (0.7.0 and newer) with "Uninstall Velocity Download Manager"
+  in the Start menu. You are asked whether to delete your
   settings and download list too; downloaded files are never deleted.
 - Silent use: `/VERYSILENT /TASKS="browser"` (add `/CURRENTUSER` to install
   without administrator rights to `%LOCALAPPDATA%\Programs`); the uninstaller

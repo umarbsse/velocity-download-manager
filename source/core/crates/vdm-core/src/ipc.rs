@@ -402,12 +402,16 @@ pub fn dispatch(m: &Manager, id: u64, body: RequestBody) -> Response {
             Ok(()) => Response::ok(id, unit),
             Err(e) => Response::err(id, e),
         },
+        RequestBody::CaptureRefresh { download_id } => match m.capture_refresh(download_id) {
+            Ok(()) => Response::ok(id, unit),
+            Err(e) => Response::err(id, e),
+        },
         RequestBody::GetSettings => Response::ok(id, m.settings()),
         RequestBody::SetSettings { settings } => match m.set_settings(*settings) {
             Ok(s) => Response::ok(id, s),
             Err(e) => Response::err(id, e),
         },
-        RequestBody::BrowserAdd { add } => match m.browser_add(add) {
+        RequestBody::BrowserAdd { add, ask } => match m.browser_add(add, ask) {
             Ok(Some(info)) => {
                 Response::ok(id, serde_json::json!({ "started": true, "download": info }))
             }
@@ -428,6 +432,8 @@ pub fn dispatch(m: &Manager, id: u64, body: RequestBody) -> Response {
             v["show_media_panel"] = serde_json::Value::Bool(media.show_panel);
             v["media_min_kb"] = serde_json::json!(media.panel_min_kb);
             v["media_audio_entries"] = serde_json::Value::Bool(media.panel_audio);
+            v["media_types"] = serde_json::json!(media.panel_types);
+            v["media_hidden"] = serde_json::json!(media.panel_hidden);
             Response::ok(id, v)
         }
         RequestBody::TakePendingAdds => Response::ok(id, m.take_pending()),
@@ -501,6 +507,13 @@ pub fn dispatch(m: &Manager, id: u64, body: RequestBody) -> Response {
             Err(e) => Response::err(id, e),
         },
         RequestBody::GrabberStop { project_id } => match m.grabber().stop(project_id) {
+            Ok(()) => Response::ok(id, unit),
+            Err(e) => Response::err(id, e),
+        },
+        RequestBody::GrabberSignIn {
+            project_id,
+            cookies,
+        } => match m.grabber().sign_in(project_id, cookies) {
             Ok(()) => Response::ok(id, unit),
             Err(e) => Response::err(id, e),
         },

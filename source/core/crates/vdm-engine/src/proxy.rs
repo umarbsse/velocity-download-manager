@@ -29,6 +29,34 @@ pub enum ProxyConfig {
     },
 }
 
+/// A proxy address from outside (the browser): `scheme://host:port` of a known
+/// scheme, without a user name or path. Returns it in normal form.
+pub fn valid_address(s: &str) -> Option<String> {
+    let s = s.trim();
+    let (scheme, rest) = s.split_once("://")?;
+    let scheme = scheme.to_ascii_lowercase();
+    if !matches!(
+        scheme.as_str(),
+        "http" | "https" | "socks4" | "socks4a" | "socks5" | "socks5h"
+    ) {
+        return None;
+    }
+    let rest = rest.trim_end_matches('/');
+    let (host, port) = rest.rsplit_once(':')?;
+    let port: u16 = port.parse().ok().filter(|p| *p > 0)?;
+    let ok = match host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) {
+        Some(v6) => v6.parse::<std::net::Ipv6Addr>().is_ok(),
+        None => {
+            !host.is_empty()
+                && host.len() <= 253
+                && host
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))
+        }
+    };
+    ok.then(|| format!("{scheme}://{host}:{port}"))
+}
+
 /// Does `host` match a bypass entry? Supports `*.example.com`, `example.com`
 /// (also subdomains), and `<local>` (names without a dot).
 pub fn bypassed(host: &str, bypass: &[String]) -> bool {
@@ -232,6 +260,35 @@ fn autoproxy(url: &str, config_url: Option<&str>, detect: bool) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn addresses_from_the_browser() {
+        let ok = |s: &str| valid_address(s);
+        assert_eq!(
+            ok("SOCKS5h://127.0.0.1:1080").as_deref(),
+            Some("socks5h://127.0.0.1:1080")
+        );
+        assert_eq!(
+            ok("https://p.example.test:443/").as_deref(),
+            Some("https://p.example.test:443")
+        );
+        assert_eq!(ok("http://[::1]:80").as_deref(), Some("http://[::1]:80"));
+        for bad in [
+            "",
+            "p:80",
+            "file://x:1",
+            "http://user:pw@p:80",
+            "http://p",
+            "http://p:0",
+            "http://p:99999",
+            "http://p/x:80",
+            "http://a b:80",
+            "http://[zz]:80",
+            "http://p\r\n:80",
+        ] {
+            assert_eq!(ok(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn proxy_list_parsing() {

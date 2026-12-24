@@ -30,6 +30,7 @@ public static class Commands
     public static readonly RoutedUICommand Properties = Make(Loc.T("Cmd_Properties"), nameof(Properties), new KeyGesture(Key.Enter, ModifierKeys.Alt));
     public static readonly RoutedUICommand Options = Make(Loc.T("Cmd_Options"), nameof(Options), new KeyGesture(Key.OemComma, ModifierKeys.Control));
     public static readonly RoutedUICommand Find = Make(Loc.T("Cmd_Find"), nameof(Find), new KeyGesture(Key.F, ModifierKeys.Control));
+    public static readonly RoutedUICommand FindNext = Make(Loc.T("Cmd_FindNext"), nameof(FindNext), new KeyGesture(Key.F3));
     public static readonly RoutedUICommand CloseWindow = Make(Loc.T("Cmd_CloseWindow"), nameof(CloseWindow));
     public static readonly RoutedUICommand ExitAll = Make(Loc.T("Cmd_ExitAll"), nameof(ExitAll));
     public static readonly RoutedUICommand CheckUpdates = Make(Loc.T("Cmd_CheckUpdates"), nameof(CheckUpdates));

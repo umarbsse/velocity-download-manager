@@ -6,3 +6,4 @@ pub mod filter;
 pub mod links;
 pub mod robots;
 pub mod service;
+pub mod session;

@@ -19,7 +19,15 @@ public static class Theme
     public static bool IsClassic { get; private set; }
 
     /// <summary>Base size of text before Windows' text scaling.</summary>
-    public static double BaseFontSize => IsClassic ? 11 : SystemFonts.MessageFontSize;
+    public static double BaseFontSize => UiState.Current.FontSize is >= 6 and <= 24 and var pt ? pt * 96 / 72
+        : IsClassic ? 11 : SystemFonts.MessageFontSize;
+
+    /// <summary>Another font was chosen: apply it to all open windows.</summary>
+    public static void FontChanged()
+    {
+        foreach (Window w in Application.Current.Windows) if (w.IsLoaded) Style(w);
+        Changed?.Invoke();
+    }
 
     public static void Init()
     {
@@ -104,6 +112,7 @@ public static class Theme
             w.ClearValue(System.Windows.Controls.Control.FontFamilyProperty);
             w.ClearValue(TextOptions.TextFormattingModeProperty);
         }
+        if (UiState.Current.FontName is { Length: > 0 } font) w.FontFamily = new FontFamily(font + ", Tahoma, Segoe UI");
         w.UseLayoutRounding = true;
         TextScale.Apply(w);
     }

@@ -127,6 +127,44 @@ public sealed class CoreClientTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Command_line_downloads_ask_or_start_at_once()
+    {
+        string url = $"http://127.0.0.1:{_port}/file/1000?seed=9&name=cli.zip";
+        // From a link: parked for the user, even with the confirmation turned off.
+        var s = await _client!.GetSettingsAsync();
+        s.Browser.ConfirmDialog = false;
+        await _client.SetSettingsAsync(s);
+        var link = CommandLine.Parse(["vdm:" + url], _data);
+        Assert.True(link.NeedsWindow);
+        await _client.AskToAddAsync(link.ToRequest()!);
+        Assert.Equal(url, Assert.Single(await _client.TakePendingAddsAsync()).Add.Url);
+        Assert.Empty(await _client.ListAsync());
+
+        // /a: added to the queue, not started, with what to do when done.
+        var added = await _client.AddAsync(CommandLine.Parse(["/d", url, "/p", _data, "/f", "mine.zip", "/a", "/n", "/h"], _data).ToRequest()!);
+        Assert.Equal(DownloadStatus.Paused, added.Status);
+        Assert.Equal("hangup", Assert.Single(added.After.Actions).Kind);
+        Assert.True(added.After.HideDialog);
+
+        // /n: at once, to the given folder and name.
+        var run = await _client.AddAsync(CommandLine.Parse(["/d", url, "/p", _data, "/f", "now.zip", "/n"], _data).ToRequest()!);
+        var done = await WaitFor<ChangedEvent>(c => c.Download.Id == run.Id && c.Download.Status == DownloadStatus.Completed);
+        Assert.Equal(Path.Combine(_data, "now.zip"), done.Download.FinalPath);
+    }
+
+    [Fact]
+    public async Task Grabber_sign_in_and_refresh_wait()
+    {
+        long id = (await _client!.GrabberSaveAsync(new GrabberProject { Name = "x", StartUrl = $"http://127.0.0.1:{_port}/static/" })).Id;
+        await _client.GrabberSignInAsync(id, [new SiteCookie { Name = "sid", Value = "1", Domain = "127.0.0.1" }]);
+        Assert.True(Assert.Single(await _client.GrabberListAsync()).SignedIn);
+        await _client.GrabberSignInAsync(id, []);
+        Assert.False(Assert.Single(await _client.GrabberListAsync()).SignedIn);
+        await _client.CaptureRefreshAsync(null);
+        await Assert.ThrowsAsync<CoreException>(() => _client.CaptureRefreshAsync(999_999));
+    }
+
+    [Fact]
     public async Task Errors_come_back_as_exceptions()
     {
         var ex = await Assert.ThrowsAsync<CoreException>(() => _client!.AddAsync(new AddRequest { Url = "file:///C:/x" }));

@@ -4,6 +4,7 @@
   "result": [
     {
       "add": {
+        "after": null,
         "allow_duplicate": false,
         "category": null,
         "checksum": null,
@@ -16,6 +17,7 @@
         "media": null,
         "page_title": "Downloads page",
         "password": null,
+        "proxy": null,
         "queue_id": null,
         "referer": "https://page.example.test/",
         "start": true,
