@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Checks the uninstaller without building the release installer: the entry
+  Checks installing over a running Velocity, and the uninstaller, without building the release installer: the entry
   Windows shows under Programs and Features, the Start menu shortcut, and that
   uninstalling while Velocity is open leaves nothing behind. Uses the debug
   vdmcore.exe, stand-ins for the other programs, and its own name, ids, pipe
@@ -43,13 +43,35 @@ try {
     $lnk = "$menu\Uninstall $name.lnk"
     Check ((Test-Path $lnk) -and (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath -eq "$app\unins000.exe") 'Start menu shortcut opens the uninstaller'
 
+    function Start-Core {
+        Remove-Item "$work\data\*token*" -ErrorAction SilentlyContinue
+        $p = Start-Process "$app\vdmcore.exe" '--background' -PassThru -WindowStyle Hidden
+        $until = (Get-Date).AddSeconds(15)
+        while (-not (Get-ChildItem "$work\data" -Filter *token* -ErrorAction SilentlyContinue) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 100 }
+        Start-Sleep -Milliseconds 500
+        $p
+    }
+    # Install again while everything is open, with a "browser" that keeps starting the bridge.
+    $open = @(); foreach ($f in "$app\Velocity.exe", "$app\vdm-nmhost.exe", "$app\nodejs\node.exe") { $open += Start-Process $f '-n 300 127.0.0.1' -PassThru -WindowStyle Hidden }
+    $far = Start-Process "$other\Velocity.exe" '-n 300 127.0.0.1' -PassThru -WindowStyle Hidden
+    $open += Start-Core; $started += $open; $started += $far
+    $loop = Start-Process powershell -ArgumentList '-NoProfile', '-Command', "while (`$true) { try { Start-Process '$app\vdm-nmhost.exe' '-n 2 127.0.0.1' -WindowStyle Hidden -ErrorAction Stop } catch {}; Start-Sleep -Milliseconds 200 }" -PassThru -WindowStyle Hidden
+    $started += $loop
+    Start-Sleep -Seconds 1
+    Check (-not ($open | Where-Object HasExited)) 'programs are running before the second installation'
+    Check ((Go "$work\setup.exe" @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/LANG=english', '/TASKS="startup"', "/LOG=`"$work\again.log`"")) -eq 0) 'installed again over the running programs'
+    Stop-Process -Id $loop.Id -Force; Start-Sleep -Milliseconds 300
+    $again = Get-Content "$work\again.log" -Raw
+    Check (-not ($open | Where-Object { -not $_.HasExited })) 'the old programs were closed'
+    Check (-not $far.HasExited) 'same-named program in another folder left alone while installing'
+    Check ($again -notmatch 'Ending .*vdmcore\.exe' -and $again -notmatch 'Could not list' -and $again -notmatch 'Need to restart Windows\? Yes') 'vdmcore stopped cleanly, no restart needed'
+    foreach ($f in 'Velocity.exe', 'vdmcore.exe', 'vdm-nmhost.exe', 'nodejs\node.exe') { Check ((Get-FileHash "$app\$f").Hash -eq (Get-FileHash "$stage\$f").Hash) "$f in place" }
+    Check (-not (Test-Path "$app\vdm-nmhost.exe.old")) 'no old bridge left'
+
     foreach ($f in "$app\Velocity.exe", "$app\vdm-nmhost.exe", "$app\nodejs\node.exe") { $started += Start-Process $f '-n 300 127.0.0.1' -PassThru -WindowStyle Hidden }
     $outside = Start-Process "$other\Velocity.exe" '-n 300 127.0.0.1' -PassThru -WindowStyle Hidden; $started += $outside
-    $core = Start-Process "$app\vdmcore.exe" '--background' -PassThru -WindowStyle Hidden; $started += $core
-    $until = (Get-Date).AddSeconds(15)
-    while (-not (Get-ChildItem "$work\data" -Filter *token* -ErrorAction SilentlyContinue) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 100 }
-    Start-Sleep -Milliseconds 500
-    Check (-not ($started | Where-Object HasExited)) 'programs are running'
+    $core = Start-Core; $started += $core
+    Check (-not ($started | Where-Object { $_.HasExited -and $open -notcontains $_ -and $_ -ne $loop })) 'programs are running'
 
     Check ((Go "$app\unins000.exe" @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$work\uninstall.log`"")) -eq 0) 'uninstalled while the programs were open'
     $until = (Get-Date).AddSeconds(20)

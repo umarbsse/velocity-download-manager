@@ -79,8 +79,9 @@ LicenseFile=..\..\LICENSE
 WizardStyle=modern
 Compression=lzma2/ultra64
 SolidCompression=yes
-; Velocity.exe is closed through the Restart Manager; vdmcore.exe is stopped
-; cleanly in PrepareToInstall (it saves download progress first).
+; Everything running from the program folder is closed in PrepareToInstall
+; (CloseVelocity); vdmcore.exe saves download progress first. The Restart
+; Manager handles other programs that hold a file.
 CloseApplications=yes
 RestartApplications=no
 ShowLanguageDialog=auto
@@ -163,12 +164,14 @@ Filename: "{app}\Velocity.exe"; Flags: nowait runasoriginaluser; Check: LaunchAf
 ; Files vdmcore may have created in the program folder.
 Type: filesandordirs; Name: "{app}\browser-extension"
 ; Left behind when yt-dlp updates itself ("Update yt-dlp" in Options).
+Type: files; Name: "{app}\vdm-nmhost.exe.old"
 Type: files; Name: "{app}\yt-dlp.exe.old"
 Type: files; Name: "{app}\yt-dlp.exe.new"
 
 [Code]
 var
   OldStartup, OldDesktopIcon: Boolean;
+  MovedBridges: TStringList;
 
 { Choices taken over from the per-user installation that is being replaced. }
 function HadStartup: Boolean;
@@ -211,14 +214,14 @@ end;
 procedure EndPrograms(const Dir, OnlyName: String);
 var
   Locator, Service, Found, Process: Variant;
-  Prefix, Path, Name: String;
-  I, Round, Left: Integer;
+  Prefix, Path, Name, Id: String;
+  I, Round, Left, Code: Integer;
 begin
   Prefix := Lowercase(AddBackslash(Dir));
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
-    for Round := 1 to 20 do
+    for Round := 1 to 28 do
     begin
       Left := 0;
       Found := Service.ExecQuery('SELECT * FROM Win32_Process WHERE ExecutablePath IS NOT NULL');
@@ -233,8 +236,18 @@ begin
              ((OnlyName = '') or (CompareText(Name, OnlyName) = 0)) then
           begin
             Left := Left + 1;
-            Log('Ending ' + Path);
-            Process.Terminate;
+            Id := Process.ProcessId;
+            { The window is asked to close first, so it can save its layout. }
+            if (CompareText(Name, 'Velocity.exe') = 0) and (Round <= 8) then
+            begin
+              if Round = 1 then
+                Exec(ExpandConstant('{sys}\taskkill.exe'), '/PID ' + Id, '', SW_HIDE, ewWaitUntilTerminated, Code);
+            end
+            else
+            begin
+              Log('Ending ' + Path);
+              Process.Terminate;
+            end;
           end;
         except
           { It ended by itself in the meantime. }
@@ -247,6 +260,57 @@ begin
   except
     Log('Could not list running programs: ' + GetExceptionMessage);
   end;
+end;
+
+{ Close all of Velocity in Dir before its files are replaced. Browsers start the
+  bridge again at once when it ends, and the bridge and the window start vdmcore:
+  so the bridge is moved out of the way first (possible while it runs) and
+  vdmcore is stopped last. }
+procedure CloseVelocity(const Dir: String);
+var
+  Bridge: String;
+begin
+  if (Dir = '') or not DirExists(Dir) then
+    Exit;
+  Bridge := AddBackslash(Dir) + 'vdm-nmhost.exe';
+  if FileExists(Bridge) then
+  begin
+    DeleteFile(Bridge + '.old');
+    if RenameFile(Bridge, Bridge + '.old') then
+      MovedBridges.Add(Bridge);
+  end;
+  EndPrograms(Dir, 'vdm-nmhost.exe');
+  EndPrograms(Dir, 'vdm-nmhost.exe.old');
+  EndPrograms(Dir, 'Velocity.exe');
+  StopService(Dir);
+  EndPrograms(Dir, '');
+end;
+
+{ Folder of the installation this one replaces ('' = none). }
+function InstalledDir: String;
+begin
+  Result := '';
+  if not RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1', 'InstallLocation', Result) then
+    Result := '';
+  Result := RemoveBackslash(Result);
+end;
+
+function InitializeSetup: Boolean;
+begin
+  MovedBridges := TStringList.Create;
+  Result := True;
+end;
+
+{ Put the bridge back where no new one was installed (Setup was cancelled or failed). }
+procedure DeinitializeSetup;
+var
+  I: Integer;
+begin
+  if MovedBridges = nil then
+    Exit;
+  for I := 0 to MovedBridges.Count - 1 do
+    if FileExists(MovedBridges[I]) or not RenameFile(MovedBridges[I] + '.old', MovedBridges[I]) then
+      DeleteFile(MovedBridges[I] + '.old');
 end;
 
 { Versions up to 0.6.2 were installed per user. Remove that copy, so there are
@@ -273,6 +337,9 @@ begin
   Log('Removing the per-user installation in ' + OldDir);
   OldStartup := RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunName}');
   OldDesktopIcon := FileExists(ExpandConstant('{userdesktop}\{#AppName}.lnk'));
+  { The bridge stays in place here: the old uninstaller runs it to unregister. }
+  EndPrograms(OldDir, 'vdm-nmhost.exe');
+  EndPrograms(OldDir, 'Velocity.exe');
   if not ExecAsOriginalUser(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code) then
     Exit;
   { The uninstaller goes on from a temporary copy of itself: wait for its end. }
@@ -287,7 +354,9 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   MoveOldInstall;
-  StopService(WizardDirValue);
+  if CompareText(InstalledDir, RemoveBackslash(WizardDirValue)) <> 0 then
+    CloseVelocity(InstalledDir);
+  CloseVelocity(RemoveBackslash(WizardDirValue));
   Result := '';
 end;
 

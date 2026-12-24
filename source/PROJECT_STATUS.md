@@ -18,7 +18,14 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.0 — remaining IDM features (2026-12-24)
+## Last verified change: 0.7.1 — installing over a running Velocity (2026-12-24)
+
+- `CloseVelocity` in `installer/velocity.iss`: moves the bridge aside, closes the
+  window, stops vdmcore cleanly, ends the rest; only programs in the program
+  folder. `test-uninstall.ps1` installs over running programs while a loop keeps
+  starting the bridge (stand-ins, except the debug vdmcore); passes.
+
+## Earlier change: 0.7.0 — remaining IDM features (2026-12-24)
 
 - The features missing against IDM 6.43 (see CHANGELOG 0.7.0). Tests: Rust 270,
   .NET 83, extension 39, clippy, fmt, check-source, audit-deps, network-audit,

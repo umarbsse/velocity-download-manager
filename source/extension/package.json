@@ -1,6 +1,6 @@
 {
   "name": "velocity-browser-extension",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "Velocity Download Manager browser integration",
   "license": "MIT",

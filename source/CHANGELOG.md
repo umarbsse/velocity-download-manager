@@ -4,6 +4,13 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-24
+
+### Fixed
+- Installing over a running Velocity closes its window, browser bridge and
+  background service by itself. Before, an open browser could start them again
+  and keep files locked during the installation.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

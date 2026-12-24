@@ -84,8 +84,9 @@ program folder (or the copy next to the installer). How to make your own:
   `C:\Program Files`: the old copy is removed, settings and downloads are kept.
   Load the browser extension again from the new folder (see above).
 - Running a newer installer upgrades in place; settings and the download list
-  (`%LOCALAPPDATA%\Velocity`) are kept. Velocity's background service is
-  stopped cleanly first (running downloads resume afterwards).
+  (`%LOCALAPPDATA%\Velocity`) are kept. Velocity does not have
+  to be closed or uninstalled first: the installer closes it, and running
+  downloads resume afterwards.
 - Uninstall from Windows Settings → Apps, from Control Panel → Programs and
   Features, or (0.7.0 and newer) with "Uninstall Velocity Download Manager"
   in the Start menu. You are asked whether to delete your
