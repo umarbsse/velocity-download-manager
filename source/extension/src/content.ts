@@ -75,7 +75,7 @@ const check = () => {
 };
 document.addEventListener("play", check, true);
 document.addEventListener("loadedmetadata", check, true);
-setInterval(check, 2000);
+const checking = setInterval(() => (chrome.runtime?.id ? check() : clearInterval(checking)), 2000); // ends when the extension was reloaded
 
 if (window.top === window) {
   chrome.runtime.onMessage.addListener((msg: { type?: string; kind?: string }, sender) => {

@@ -56,8 +56,6 @@
  "popupAllLinks": "تنزيل كل الروابط في هذه الصفحة…",
  "popupOpen": "فتح Velocity",
  "popupHint": "اضغط Alt مع النقر على رابط لتنزيله بالمتصفح بدلاً من ذلك. اختصار تشغيل الالتقاط أو إيقافه: Alt+Shift+V.",
- "popupStream": "بث $1",
- "popupStreamNamed": "بث $1 ($2)",
  "popupDownload": "تنزيل…",
  "popupReadingQualities": "جارٍ قراءة الجودات…",
  "panelDownloadVideo": "تنزيل الفيديو",
@@ -66,5 +64,6 @@
  "panelAll": "تنزيل الكل",
  "panelHelpTitle": "مساعدة",
  "panelHelp": "انقر «تنزيل الفيديو» واختر الجودة، ثم ينزّل Velocity الملف. يخفي ✕ هذا الشريط في هذه الصفحة. لإيقافه في كل المواقع: Velocity ← الخيارات ← عام ← لوحات التنزيل.",
- "rowQuality": "ملف $1، الجودة $2"
+ "rowStream": "البث $1",
+ "errReloadPage": "تم تحديث Velocity. أعد تحميل هذه الصفحة."
 }

@@ -3,7 +3,7 @@
 // and acts only on trusted (real user) clicks.
 import { t } from "./i18n.ts";
 
-import { displayName, formatBytes, rowDetail, type DetectedMedia, type MenuEntry, type MediaSelection } from "./media.ts";
+import { fileType, formatBytes, itemName, richest, rowDetail, type DetectedMedia, type MenuEntry, type MediaSelection } from "./media.ts";
 
 interface Reply<T> {
   ok: boolean;
@@ -11,9 +11,17 @@ interface Reply<T> {
   error?: string;
 }
 
+// Read now: after an update of the extension its texts can no longer be read in open pages.
+const RELOAD_PAGE = t("errReloadPage");
+
+/** The background script does not know the question: it is older than this panel. */
+class NoAnswer extends Error {}
+
 async function send<T>(msg: unknown): Promise<T> {
+  if (!chrome.runtime?.id) throw new Error(RELOAD_PAGE);
   const r = (await chrome.runtime.sendMessage(msg)) as Reply<T>;
-  if (!r?.ok) throw new Error(r?.error ?? t("errNoAnswer"));
+  if (r === undefined || r === null) throw new NoAnswer(t("errNoAnswer"));
+  if (!r.ok) throw new Error(r.error ?? t("errNoAnswer"));
   return r.result as T;
 }
 
@@ -161,18 +169,45 @@ function playing(): { seconds?: number; src?: string } {
   return { seconds, src: best?.currentSrc || undefined };
 }
 
-type BestEntry = MenuEntry & { id: number; kind: DetectedMedia["kind"]; size?: number };
+type BestEntry = MenuEntry & { id: number; kind: DetectedMedia["kind"]; size?: number; type?: string };
+
+interface BestMenu {
+  entries: BestEntry[];
+  message?: string;
+  more?: number;
+}
+
+const pageTitle = () => document.title.trim() || location.hostname;
+
+/**
+ * After an update the browser may still run the old background script, which
+ * does not know "media-best": the streams are read one by one instead.
+ */
+async function bestOfOlder(items: DetectedMedia[], cause: unknown): Promise<BestMenu> {
+  const read = async (m: DetectedMedia): Promise<BestMenu> => {
+    const menu = await send<{ entries: MenuEntry[]; message?: string }>({ type: "media-menu", id: m.id });
+    return { ...menu, entries: menu.entries.map((e) => ({ ...e, id: m.id, kind: m.kind, size: m.size, type: fileType(m.url, m.contentType) })) };
+  };
+  const streams = items.filter((m) => m.kind === "hls" || m.kind === "dash").slice(0, 4);
+  const menus = (await Promise.allSettled(streams.map(read))).flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const page = items.find((m) => m.kind === "page");
+  const best = richest(menus) ?? (page && (await read(page))) ?? menus[0];
+  if (!best) throw cause;
+  return best;
+}
 
 /** The video on screen, from the best source the background script finds. */
 async function showBest(items: DetectedMedia[]): Promise<void> {
   const list = listArea();
   message(list, t("readingQualities"));
   try {
-    const menu = await send<{ entries: BestEntry[]; message?: string; more?: number }>({ type: "media-best", ...playing() });
+    const menu = await send<BestMenu>({ type: "media-best", ...playing() }).catch((e: unknown) => {
+      if (e instanceof NoAnswer) return bestOfOlder(items, e);
+      throw e;
+    });
     list.replaceChildren();
     allRow(list, menu.entries.map((e) => ({ id: e.id, selection: e.selection })));
-    const title = document.title.trim() || location.hostname;
-    menu.entries.forEach((e, i) => row(list, i + 1, title, rowDetail(e, e), () => void download([{ id: e.id, selection: e.selection }])));
+    menu.entries.forEach((e, i) => row(list, i + 1, pageTitle(), rowDetail(e, e), () => void download([{ id: e.id, selection: e.selection }])));
     const page = items.find((m) => m.id === menu.more);
     if (page) row(list, menu.entries.length + 1, t("moreQualities"), "", () => void showMenu(page));
     if (menu.message) message(list, menu.message, menu.entries.length === 0);
@@ -194,9 +229,8 @@ async function showMenu(item: DetectedMedia): Promise<void> {
     const menu = await send<{ entries: MenuEntry[]; message?: string }>({ type: "media-menu", id: item.id });
     list.replaceChildren();
     allRow(list, menu.entries.map((e) => ({ id: item.id, selection: e.selection })));
-    const title = document.title.trim() || location.hostname;
     menu.entries.forEach((entry, i) =>
-      row(list, i + 1, title, rowDetail(entry, item), () => void download([{ id: item.id, selection: entry.selection }])),
+      row(list, i + 1, pageTitle(), rowDetail(entry, { ...item, type: fileType(item.url, item.contentType) }), () => void download([{ id: item.id, selection: entry.selection }])),
     );
     if (menu.message) message(list, menu.message, menu.entries.length === 0);
   } catch (e) {
@@ -209,7 +243,7 @@ function listItems(list: HTMLElement, items: DetectedMedia[]): void {
   const shown = items.slice(0, 10);
   // Without a choice of quality Velocity takes the best one.
   allRow(list, shown.map((m) => ({ id: m.id, selection: {} })));
-  shown.forEach((m, i) => row(list, i + 1, displayName(m), m.kind === "file" ? formatBytes(m.size) : new URL(m.url).hostname, () => void showMenu(m)));
+  shown.forEach((m, i) => row(list, i + 1, itemName(m, items, pageTitle()), m.kind === "file" ? formatBytes(m.size) : "MP4", () => void showMenu(m)));
 }
 
 async function choose(): Promise<void> {

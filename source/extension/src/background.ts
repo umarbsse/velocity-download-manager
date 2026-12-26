@@ -32,6 +32,7 @@ import {
   type MenuEntry,
   type ProbedStream,
 } from "./media.ts";
+import { reloadIfReplaced } from "./updated.ts";
 import { objectAfter, pageMedia, readableSite, readPlayer, vimeoPlayer, vimeoStreams, type PageMedia } from "./pagemedia.ts";
 
 import { proxyFromRequest, proxyFromSettings, type FirefoxProxyInfo, type ProxyValue } from "./proxy.ts";
@@ -616,7 +617,7 @@ async function bestMenu(tabId: number, seconds: number | undefined, src: string 
     if (c.menu && (c.sure || !pages.length)) return c.menu;
   }
   const file = playingFile(items, src);
-  const fileEntry = (m: DetectedMedia) => ({ id: m.id, kind: m.kind, size: m.size, label: t("entryDownload"), selection: {} });
+  const fileEntry = (m: DetectedMedia) => ({ id: m.id, kind: m.kind, size: m.size, type: fileType(m.url, m.contentType), label: t("entryDownload"), selection: {} });
   if (file) return { entries: [fileEntry(file)], more: pages[0]?.id };
   let failure: unknown;
   for (const p of pages) {
@@ -704,6 +705,7 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
       return false;
     }
     if (msg?.type === "page-video" && tab && sender.frameId !== undefined) {
+      void reloadIfReplaced();
       void pageVideo(tab, { id: sender.frameId, url: sender.url }, positive(msg.seconds));
       return false;
     }
@@ -766,6 +768,9 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
       return false;
   }
 });
+
+// Velocity was updated while the browser kept this script.
+void reloadIfReplaced();
 
 const positive = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
 

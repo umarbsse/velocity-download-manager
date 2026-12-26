@@ -256,11 +256,13 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
   const source = site ? { source: "site" } : {};
   // One row per quality and file type.
   const types = typeof containers === "string" ? [containers] : containers.length ? containers : [""];
+  // Streams do not tell their size: worked out from length and data rate.
+  const about = (v: MediaInfo["variants"][number]) => (info.duration && v.bandwidth ? `≈ ${formatBytes((v.bandwidth * info.duration) / 8)}` : "");
   const entries: MenuEntry[] = info.variants.flatMap((v) =>
     types.map((container) => ({
       label: site ? v.label : v.height ? `${v.height}p` : v.label,
       detail:
-        [v.size ? formatBytes(v.size) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : "", site ? newerCodec(v.codecs) : ""]
+        [v.size ? formatBytes(v.size) : about(v) ? about(v) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : "", site ? newerCodec(v.codecs) : ""]
           .filter(Boolean)
           .join(", ") || undefined,
       selection: { video: v.id, container, ...source },
@@ -286,15 +288,29 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
   return { entries, message };
 }
 
-/** Right part of a menu row: "MP4 file, quality 720p HD, 50.0 MB". */
-export function rowDetail(entry: MenuEntry, item: { kind: MediaKind; size?: number }): string {
-  if (item.kind === "file") return entry.detail ?? formatBytes(item.size);
-  if (entry.selection.audio_only) return [entry.label, entry.detail].filter(Boolean).join(", ");
+/** Right part of a menu row, after the title: "720p HD · MP4 · 50.0 MB". */
+export function rowDetail(entry: MenuEntry, item: { kind: MediaKind; size?: number; type?: string }): string {
+  const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
+  if (item.kind === "file") return join(item.type?.toUpperCase(), entry.detail ?? formatBytes(item.size));
+  if (entry.selection.audio_only) return join(entry.label, entry.detail);
   const height = /^(\d{3,4})p/.exec(entry.label);
   const quality = height && Number(height[1]) >= 720 ? `${entry.label} HD` : entry.label;
   const type = (entry.selection.container || "mp4").toUpperCase();
-  const text = height ? t("rowQuality", type, quality) : entry.label;
-  return entry.detail ? `${text}, ${entry.detail}` : text;
+  return join(quality, type, entry.detail === type ? undefined : entry.detail);
+}
+
+/** Name of one detection in a list: files by their own name, streams by the title of the page. */
+export function itemName(m: DetectedMedia, all: DetectedMedia[], title: string): string {
+  if (m.kind === "file" || !title) return displayName(m);
+  if (m.kind === "page") return title;
+  const streams = all.filter((x) => x.kind === "hls" || x.kind === "dash");
+  return streams.length > 1 ? `${title} · ${t("rowStream", String(streams.indexOf(m) + 1))}` : title;
+}
+
+/** Of the menus read one by one, the one with the most qualities (a main playlist rather than one of its parts). */
+export function richest<T extends { entries: MenuEntry[] }>(menus: T[]): T | undefined {
+  const count = (m: T) => m.entries.filter((e) => e.selection.video).length;
+  return [...menus].filter((m) => m.entries.length).sort((a, b) => count(b) - count(a))[0];
 }
 
 export function formatBytes(n: number | undefined): string {

@@ -56,8 +56,6 @@
  "popupAllLinks": "Descargar todos los enlaces de esta página…",
  "popupOpen": "Abrir Velocity",
  "popupHint": "Mantenga pulsada Alt al hacer clic en un enlace para descargarlo con el navegador. Atajo para activar o desactivar la captura: Alt+Mayús+V.",
- "popupStream": "Secuencia $1",
- "popupStreamNamed": "Secuencia $1 ($2)",
  "popupDownload": "Descargar…",
  "popupReadingQualities": "Leyendo calidades…",
  "panelDownloadVideo": "Descargar vídeo",
@@ -66,5 +64,6 @@
  "panelAll": "Descargar todo",
  "panelHelpTitle": "Ayuda",
  "panelHelp": "Haga clic en «Descargar vídeo» y elija una calidad; Velocity descargará el archivo. ✕ oculta esta barra en esta página. Para desactivarla siempre: Velocity → Opciones → General → Paneles de descarga.",
- "rowQuality": "Archivo $1, calidad $2"
+ "rowStream": "Transmisión $1",
+ "errReloadPage": "Velocity se ha actualizado. Vuelva a cargar esta página."
 }

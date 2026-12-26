@@ -3,7 +3,7 @@
 // throwaway profile, an isolated vdmcore and vdm-testserver.
 //
 //   node scripts/e2e-capture.mjs [--browser <exe>] [--only <case,case>] [--port <n>] [--log]
-//   node scripts/e2e-capture.mjs --sites <address> [<address> ...] [--quality 360] [--parallel 4]
+//   node scripts/e2e-capture.mjs --sites <address> [<address> ...] [--quality 360] [--parallel 4] [--panel]
 //     real video pages (network): what the panel offers and how fast, then the whole
 //     video is downloaded ("embed:<address>": shown in a frame of a local page), decoded, and compared with the length of the page's video
 //
@@ -106,17 +106,20 @@ try {
   s.default_dir = dirs.velocity; for (const c of s.categories) c.folder = dirs.velocity;
   mkdirSync(join(dirs.profile, "Default"));
   writeFileSync(join(dirs.profile, "Default", "Preferences"), JSON.stringify({ download: { default_directory: dirs.browser, prompt_for_download: false } }));
-  br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync",
+  const launch = async () => {
+  cdpBuf = ""; const b = br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync",
     ...(sites.length ? ["--autoplay-policy=no-user-gesture-required", "--mute-audio", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"] : []), "about:blank"],
     { env, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   // Someone closed the browser window: end the run instead of waiting for answers.
-  br.on("exit", () => { for (const f of cdpWait.values()) f({ error: { message: "the browser was closed" } }); cdpWait.clear(); });
+  b.on("exit", () => { if (b !== br) return; for (const f of cdpWait.values()) f({ error: { message: "the browser was closed" } }); cdpWait.clear(); });
   br.stdio[3].on("error", () => {});
   br.stdio[4].on("data", (d) => {
     cdpBuf += d; let i;
     while ((i = cdpBuf.indexOf("\0")) >= 0) { const m = JSON.parse(cdpBuf.slice(0, i)); cdpBuf = cdpBuf.slice(i + 1); if (m.id) { cdpWait.get(m.id)?.(m); cdpWait.delete(m.id); } }
   });
-  console.log((await cdp("Browser.getVersion")).product, "extension", manifest.version);
+  return (await cdp("Browser.getVersion")).product;
+  };
+  console.log((await launch(), await cdp("Browser.getVersion")).product, "extension", manifest.version);
   await cdp("Extensions.loadUnpacked", { path: dirs.ext });
   await sleep(1500);
   await worker(`(() => { globalThis.__log = []; chrome.downloads.onCreated.addListener(i => __log.push("created " + i.id + " " + i.state));
@@ -217,6 +220,27 @@ try {
     await p.close();
   }
 
+  /** What the video panel of the page says after a click on it (it lives in a closed shadow root). */
+  const panelRows = async (p, streams) => {
+    await cdp("Target.activateTarget", { targetId: p.targetId });
+    const inPanel = async () => {
+      const { root } = await cdp("DOM.getDocument", { depth: -1, pierce: true }, p.sessionId);
+      const find = (n) => (n.nodeName === "VELOCITY-DM-PANEL" ? n : [...(n.children ?? []), ...(n.shadowRoots ?? [])].map(find).find(Boolean));
+      const host = find(root); if (!host) return undefined;
+      const cls = (n) => { const i = (n.attributes ?? []).indexOf("class"); return i < 0 ? "" : n.attributes[i + 1]; };
+      const text = (n) => n.nodeValue || (n.children ?? []).map(text).filter(Boolean).join(" ");
+      const all = (n) => [n, ...[...(n.children ?? []), ...(n.shadowRoots ?? [])].flatMap(all)];
+      const nodes = all(host);
+      return { main: nodes.find((n) => cls(n) === "main"), rows: nodes.filter((n) => /^(item|msg.*)$/.test(cls(n))).map(text) };
+    };
+    const panel = await until(async () => { await p.run(`Promise.all(${JSON.stringify([streams].flat())}.map((u) => fetch(u).then((r) => r.text()))).then(() => 1)`); await sleep(300); return (await inPanel())?.main ? inPanel() : undefined; }, 10000, "video panel");
+    const { model } = await cdp("DOM.getBoxModel", { backendNodeId: panel.main.backendNodeId }, p.sessionId);
+    const [x, y] = [(model.content[0] + model.content[2]) / 2, (model.content[1] + model.content[5]) / 2];
+    for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }, p.sessionId);
+    await sleep(500);
+    return until(async () => { const r = (await inPanel())?.rows; return r?.length && !r.some((x) => x.endsWith("\u2026")) ? r : undefined; }, 15000);
+  };
+
   if (wants("selection")) {
     const p = await page(`${base}/hls/page`);
     await p.run(`document.body.innerHTML = '<p id=x>one <a href="/file/2048?name=a.zip">a</a> <a href="/file/5000?name=b.zip">b</a> <a href="/file/70/c.zip">c</a></p>'`);
@@ -268,6 +292,33 @@ try {
     await p.close();
   }
 
+  if (wants("update")) {
+    // After an update the browser may run the old background script beside the new panel.
+    const install = (change) => { for (const f of ["background.js", "manifest.json"]) writeFileSync(join(dirs.ext, f), change(readFileSync(join(root, "extension", "dist", "chromium", f), "utf8").replaceAll(NAME, TEST_NAME))); };
+    const running = () => worker("chrome.runtime.getManifest().version").catch(() => "");
+    // Like for everyone who loads the extension from Velocity's folder: Chrome turns it off at a reload otherwise.
+    const settings = await page("chrome://extensions/");
+    await settings.run("chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true })");
+    await settings.close();
+    install((t) => t.replaceAll('"media-best"', '"not-known"').replace(/"version": "[^"]+"/, '"version": "0.0.1"'));
+    await cdp("Extensions.loadUnpacked", { path: dirs.ext });
+    await sleep(1500);
+    const p = await page(`${base}/hls/page`); // wakes the worker
+    check("update: the old background script runs", await until(async () => (await running()) === "0.0.1", 10000), await running());
+    const rows = await panelRows(p, [`${base}/hls/media.m3u8?segs=6&size=9000&seed=5`, `${base}/hls/master.m3u8?segs=6&size=9000&seed=5`]);
+    check("update: qualities with title, quality and type, also from an older background script",
+      rows?.some((r) => /1\. Stream test page 1080p HD · MP4 · /.test(r)) && rows.some((r) => /360p · MP4/.test(r)) && !rows.some((r) => /m3u8|did not/.test(r)), JSON.stringify(rows));
+    install((t) => t);
+    await restartWorker();
+    await page(`${base}/hls/page`); // wakes the worker
+    check("update: the extension loads its new files by itself", await until(async () => (await running()) === manifest.version, 25000), await running());
+    const q = await page(`${base}/hls/page`);
+    const now = await panelRows(q, `${base}/hls/master.m3u8?segs=6&size=9000&seed=5`);
+    check("update: the panel works after that", now?.some((r) => /1080p HD · MP4/.test(r)), JSON.stringify(now));
+    if (process.argv.includes("--log")) console.log(rows, now);
+    await p.close(); await q.close();
+  }
+
   if (sites.length) {
     s.media.ytdlp_path = join(root, "third_party", "yt-dlp", "yt-dlp.exe"); s.browser.confirm_dialog = false; await coreCall({ type: "set_settings", settings: s });
     await restartWorker();
@@ -307,6 +358,11 @@ try {
         const t0 = Date.now(); const src = (await inTab(`() => [...document.querySelectorAll("video")].sort((a, b) => b.clientWidth - a.clientWidth)[0]?.currentSrc`))[0];
         const menu = await say({ type: "media-best", seconds: seconds || undefined, src: src || undefined }); const ms = Date.now() - t0;
         const rows = menu?.result?.entries ?? [];
+        if (process.argv.includes("--panel")) {
+          const { targetId } = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "page" && x.url === url);
+          const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
+          lines.push(...((await panelRows({ targetId, sessionId, run: async () => 1 }, []).catch((e) => [e.message])) ?? ["no rows"]).map((r) => "  panel: " + r));
+        }
         lines.push(`menu after ${ms} ms from ${rows[0]?.kind}: ` + (rows.map((r) => `${r.label} ${r.detail ?? ""}`.trim()).join(" | ") || JSON.stringify(menu)));
         const pick = rows.find((r) => r.label.startsWith(height + "p")) ?? rows.filter((r) => /^\d+p/.test(r.label)).at(-1) ?? rows[0];
         if (!pick) throw new Error(menu?.error ?? menu?.result?.message ?? "no qualities");

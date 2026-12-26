@@ -56,8 +56,6 @@
  "popupAllLinks": "Alle Links dieser Seite herunterladen…",
  "popupOpen": "Velocity öffnen",
  "popupHint": "Halten Sie beim Klicken auf einen Link Alt gedrückt, um ihn stattdessen mit dem Browser herunterzuladen. Tastenkürzel zum Ein- oder Ausschalten der Übernahme: Alt+Umschalt+V.",
- "popupStream": "$1-Stream",
- "popupStreamNamed": "$1-Stream ($2)",
  "popupDownload": "Herunterladen…",
  "popupReadingQualities": "Qualitäten werden gelesen…",
  "panelDownloadVideo": "Video herunterladen",
@@ -66,5 +64,6 @@
  "panelAll": "Alle herunterladen",
  "panelHelpTitle": "Hilfe",
  "panelHelp": "Klicken Sie auf „Video herunterladen“ und wählen Sie eine Qualität; Velocity lädt die Datei dann herunter. ✕ blendet diese Leiste auf dieser Seite aus. Überall ausschalten: Velocity → Optionen → Allgemein → Download-Leisten.",
- "rowQuality": "$1-Datei, Qualität $2"
+ "rowStream": "Stream $1",
+ "errReloadPage": "Velocity wurde aktualisiert. Bitte diese Seite neu laden."
 }

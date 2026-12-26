@@ -36,7 +36,8 @@ export const EN = {
   panelAll: "Download all",
   panelHelpTitle: "Help",
   panelHelp: "Click “Download this video” and choose a quality; Velocity then downloads the file. ✕ hides this bar on this page. To turn it off everywhere: Velocity → Options → General → Download panels.",
-  rowQuality: "$1 file, quality $2",
+  rowStream: "Stream $1",
+  errReloadPage: "Velocity was updated. Reload this page.",
   mediaPageVideo: "Video on this page (all qualities)",
   mediaOtherStreams: "Other media found on this page:",
   pickerTitle: "Download links with Velocity",
@@ -69,8 +70,6 @@ export const EN = {
   popupAllLinks: "Download all links on this page…",
   popupOpen: "Open Velocity",
   popupHint: "Hold Alt while clicking a link to download it with the browser instead. Shortcut to turn catching on or off: Alt+Shift+V.",
-  popupStream: "$1 stream",
-  popupStreamNamed: "$1 stream ($2)",
   popupDownload: "Download…",
   popupReadingQualities: "Reading qualities…",
 } as const;

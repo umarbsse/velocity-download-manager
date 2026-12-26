@@ -1,5 +1,7 @@
 // Toolbar popup: connection status, on/off switch, quick actions.
 import { localizePage, t } from "./i18n.ts";
+import { fileType, itemName, rowDetail, type DetectedMedia, type MenuEntry } from "./media.ts";
+import { reloadIfReplaced } from "./updated.ts";
 
 interface StatusResult {
   connected: boolean;
@@ -73,14 +75,8 @@ $("all").addEventListener("click", async () => {
 
 // -- media the page played ------------------------------------------------------
 
-interface Detected {
-  id: number;
-  url: string;
-  kind: "hls" | "dash" | "file";
-  size?: number;
-}
 interface Menu {
-  entries: { label: string; detail?: string; selection: unknown }[];
+  entries: MenuEntry[];
   message?: string;
 }
 
@@ -91,23 +87,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
-function nameOf(m: Detected): string {
-  let last = "";
-  try {
-    last = decodeURIComponent(new URL(m.url).pathname.split("/").pop() ?? "");
-  } catch {
-    /* keep empty */
-  }
-  return m.kind === "file" ? last || m.url : last ? t("popupStreamNamed", m.kind.toUpperCase(), last) : t("popupStream", m.kind.toUpperCase());
-}
-
 async function showMedia(): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return;
   const tabId = tab.id;
-  let items: Detected[] = [];
+  let items: DetectedMedia[] = [];
   try {
-    items = await send<Detected[]>({ type: "media-list", tabId });
+    items = await send<DetectedMedia[]>({ type: "media-list", tabId });
   } catch {
     return;
   }
@@ -116,7 +102,7 @@ async function showMedia(): Promise<void> {
   const list = $("media-list");
   for (const m of items) {
     const box = el("div", "media-item");
-    const name = el("div", "name", nameOf(m));
+    const name = el("div", "name", itemName(m, items, tab.title ?? ""));
     name.title = m.url;
     const choices = el("div", "choices");
     const pick = el("button", "", t("popupDownload"));
@@ -126,7 +112,7 @@ async function showMedia(): Promise<void> {
         const menu = await send<Menu>({ type: "media-menu", tabId, id: m.id });
         choices.replaceChildren();
         for (const entry of menu.entries) {
-          const b = el("button", "", entry.detail ? `${entry.label} · ${entry.detail}` : entry.label);
+          const b = el("button", "", rowDetail(entry, { ...m, type: fileType(m.url, m.contentType) }) || entry.label);
           b.addEventListener("click", async () => {
             try {
               const r = await send<{ awaiting_confirmation?: boolean } | null>({ type: "media-download", tabId, id: m.id, selection: entry.selection });
@@ -149,5 +135,9 @@ async function showMedia(): Promise<void> {
   }
 }
 
-void refresh();
-void showMedia();
+// This page is always the new one; the background script may still be the old one.
+void reloadIfReplaced(0).then((reloading) => {
+  if (reloading) return;
+  void refresh();
+  void showMedia();
+});

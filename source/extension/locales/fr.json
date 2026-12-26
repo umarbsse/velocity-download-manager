@@ -56,8 +56,6 @@
  "popupAllLinks": "Télécharger tous les liens de cette page…",
  "popupOpen": "Ouvrir Velocity",
  "popupHint": "Maintenez Alt en cliquant sur un lien pour le télécharger plutôt avec le navigateur. Raccourci pour activer ou désactiver l'interception : Alt+Maj+V.",
- "popupStream": "Flux $1",
- "popupStreamNamed": "Flux $1 ($2)",
  "popupDownload": "Télécharger…",
  "popupReadingQualities": "Lecture des qualités…",
  "panelDownloadVideo": "Télécharger la vidéo",
@@ -66,5 +64,6 @@
  "panelAll": "Tout télécharger",
  "panelHelpTitle": "Aide",
  "panelHelp": "Cliquez sur « Télécharger la vidéo » et choisissez une qualité ; Velocity télécharge alors le fichier. ✕ masque cette barre sur cette page. Pour la désactiver partout : Velocity → Options → Général → Panneaux de téléchargement.",
- "rowQuality": "Fichier $1, qualité $2"
+ "rowStream": "Flux $1",
+ "errReloadPage": "Velocity a été mis à jour. Rechargez cette page."
 }

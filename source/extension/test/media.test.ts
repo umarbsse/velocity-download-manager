@@ -5,6 +5,8 @@ import {
   bestStream,
   classify,
   displayName,
+  itemName,
+  richest,
   menuFor,
   playingFile,
   rowDetail,
@@ -77,7 +79,8 @@ test("menu offers qualities and audio only; refuses DRM and live", () => {
   const m = menuFor(info, "mkv");
   assert.deepEqual(m.entries.map((e) => e.label), ["1080p", "360p", "Audio only"]);
   assert.deepEqual(m.entries[0]!.selection, { video: "v1", container: "mkv" });
-  assert.equal(m.entries[0]!.detail, "5.0 Mbit/s");
+  assert.equal(m.entries[0]!.detail, "≈ 35.8 MB");
+  assert.equal(menuFor({ ...info, duration: null }).entries[0]!.detail, "5.0 Mbit/s");
   assert.deepEqual(m.entries[2]!.selection, { audio_only: true, container: "m4a" });
   assert.equal(m.message, undefined);
   assert.match(menuFor({ ...info, ffmpeg_available: false }).message ?? "", /FFmpeg/);
@@ -138,10 +141,22 @@ test("panel options: minimum file size and audio entries", () => {
 });
 
 test("menu rows read like a file list", () => {
-  assert.equal(rowDetail({ label: "480p", selection: { container: "" } }, { kind: "hls" }), "MP4 file, quality 480p");
-  assert.equal(rowDetail({ label: "1080p60", detail: "50.0 MB", selection: { container: "mkv" } }, { kind: "page" }), "MKV file, quality 1080p60 HD, 50.0 MB");
-  assert.equal(rowDetail({ label: "Audio only", detail: "MP3", selection: { audio_only: true } }, { kind: "page" }), "Audio only, MP3");
-  assert.equal(rowDetail({ label: "Download", selection: {} }, { kind: "file", size: 2048 }), "2.0 KB");
+  assert.equal(rowDetail({ label: "480p", selection: { container: "" } }, { kind: "hls" }), "480p · MP4");
+  assert.equal(rowDetail({ label: "1080p60", detail: "50.0 MB", selection: { container: "mkv" } }, { kind: "page" }), "1080p60 HD · MKV · 50.0 MB");
+  assert.equal(rowDetail({ label: "Audio only", detail: "MP3", selection: { audio_only: true } }, { kind: "page" }), "Audio only · MP3");
+  assert.equal(rowDetail({ label: "Download", selection: {} }, { kind: "file", size: 2048, type: "mp4" }), "MP4 · 2.0 KB");
+});
+
+test("streams are named after the page, never after their address", () => {
+  const s = (id: number, kind: DetectedMedia["kind"]): DetectedMedia => ({ id, url: `https://v.test/video_${id}.m3u8`, kind, at: id });
+  const [a, b, page] = [s(1, "hls"), s(2, "hls"), s(3, "page")];
+  assert.deepEqual([a, b, page].map((m) => itemName(m, [a, b, page], "Episode 42")), ["Episode 42 · Stream 1", "Episode 42 · Stream 2", "Episode 42"]);
+  assert.equal(itemName(a, [a, page], "Episode 42"), "Episode 42");
+  assert.equal(itemName({ ...a, kind: "file", url: "https://v.test/clip.mp4" }, [], "Episode 42"), "clip.mp4");
+  const part = menuFor({ ...info, variants: [] });
+  const main = menuFor(info);
+  assert.equal(richest([part, main, part]), main);
+  assert.equal(richest([]), undefined);
 });
 
 test("the stream as long as the video on screen is offered, never an advertisement", () => {

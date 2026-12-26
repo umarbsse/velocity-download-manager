@@ -18,7 +18,16 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.5 — delete permanently (2026-12-26)
+## Last verified change: 0.7.6 — video panel after an update (2026-12-26)
+
+- Seen on a user's PC: panel files of 0.7.5 with the background script of 0.7.1,
+  which does not know `media-best`. `bestOfOlder` in `panel.ts` reads the streams
+  one by one then; `updated.ts` reloads the extension when the files on disk have
+  another version (once per version). Tested by `e2e-capture.mjs --only update`.
+- How Chrome came to mix the two was not reproduced, only the mix itself.
+- `e2e-capture.mjs --sites … --panel` prints the rows of the real panel.
+
+## Earlier change: 0.7.5 — delete permanently (2026-12-26)
 
 - `DeleteDialog.cs` replaces the message box of Delete; `remove` has `permanent`
   (`FileFate` in `manager.rs`, `winutil::delete_for_good`). Files that are

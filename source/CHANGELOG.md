@@ -4,6 +4,18 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-26
+
+### Changed
+- The video panel shows title, quality, file type and size, for example
+  "Episode 42 – 1080p HD · MP4 · ≈ 284.5 MB". The size of streams is estimated.
+- Streams are named after the page, never after their address.
+
+### Fixed
+- After an update of Velocity the video panel said "Velocity did not answer" and
+  listed raw stream files, because the browser still ran the old background part
+  of the extension. The panel now works with it, and the extension reloads itself.
+
 ## [0.7.5] - 2026-12-26
 
 ### Added
