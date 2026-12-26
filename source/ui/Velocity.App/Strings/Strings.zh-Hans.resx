@@ -373,7 +373,11 @@
   <data name="Main_Unfinished" xml:space="preserve"><value>未完成</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>已完成</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} 个下载</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>要从列表中删除 {0}，并将下载的文件移到回收站吗？</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>要从列表中删除 {0}，并删除已下载的文件吗？</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>从此电脑永久删除（不放入回收站）(_P)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>文件会移到回收站，可以从那里还原。</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>文件会被彻底删除，无法还原。</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>删除(_D)</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>要从列表中删除 {0} 吗？已下载的文件会保留；未完成的部分文件会被删除。</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>删除</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>要从头重新下载“{0}”吗？</value></data>

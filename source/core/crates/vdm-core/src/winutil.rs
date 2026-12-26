@@ -108,6 +108,26 @@ pub fn recycle(path: &Path) -> io::Result<()> {
     }
 }
 
+/// Delete a file without the Recycle Bin. Like in Explorer, "read-only" does not protect it.
+pub fn delete_for_good(path: &Path) -> io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => {
+            let old = std::fs::metadata(path)?.permissions();
+            if !old.readonly() {
+                return Err(e);
+            }
+            let mut writable = old.clone();
+            #[allow(clippy::permissions_set_readonly_false)] // Windows: only the attribute
+            writable.set_readonly(false);
+            std::fs::set_permissions(path, writable)?;
+            std::fs::remove_file(path).inspect_err(|_| {
+                let _ = std::fs::set_permissions(path, old);
+            })
+        }
+        r => r,
+    }
+}
+
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 fn open_run_key(access: u32) -> io::Result<HKEY> {
@@ -204,6 +224,21 @@ mod tests {
         std::fs::write(&f, b"x").unwrap();
         recycle(&f).unwrap();
         assert!(!f.exists());
+    }
+
+    #[test]
+    fn delete_for_good_also_deletes_read_only_files() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("read-only.txt");
+        std::fs::write(&f, b"x").unwrap();
+        let mut p = std::fs::metadata(&f).unwrap().permissions();
+        p.set_readonly(true);
+        std::fs::set_permissions(&f, p).unwrap();
+        delete_for_good(&f).unwrap();
+        assert!(!f.exists());
+        assert!(delete_for_good(&f).is_err(), "nothing there");
+        assert!(delete_for_good(d.path()).is_err(), "never a folder");
+        assert!(d.path().exists());
     }
 
     #[test]

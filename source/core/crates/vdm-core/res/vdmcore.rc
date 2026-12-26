@@ -4,8 +4,8 @@
 1 24 "vdmcore.manifest"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,7,4,0
-PRODUCTVERSION 0,7,4,0
+FILEVERSION 0,7,5,0
+PRODUCTVERSION 0,7,5,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -15,11 +15,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Velocity Download Manager contributors"
       VALUE "FileDescription", "Velocity Download Manager background service"
-      VALUE "FileVersion", "0.7.4"
+      VALUE "FileVersion", "0.7.5"
       VALUE "InternalName", "vdmcore"
       VALUE "OriginalFilename", "vdmcore.exe"
       VALUE "ProductName", "Velocity Download Manager"
-      VALUE "ProductVersion", "0.7.4"
+      VALUE "ProductVersion", "0.7.5"
     END
   END
   BLOCK "VarFileInfo"

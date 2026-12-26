@@ -373,7 +373,11 @@ Erneut herunterladen? Die neue Datei erhält einen nummerierten Namen, z. B. „
   <data name="Main_Unfinished" xml:space="preserve"><value>Unfertig</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>Fertig</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} Downloads</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} aus der Liste entfernen und die heruntergeladenen Dateien in den Papierkorb verschieben?</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} aus der Liste entfernen und die heruntergeladenen Dateien löschen?</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>_Endgültig von diesem PC löschen (nicht in den Papierkorb)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>Die Dateien kommen in den Papierkorb und können dort wiederhergestellt werden.</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>Die Dateien werden vollständig entfernt und können nicht wiederhergestellt werden.</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>_Löschen</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>{0} aus der Liste entfernen? Heruntergeladene Dateien bleiben erhalten; unfertige Teildateien werden gelöscht.</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>Löschen</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>„{0}“ erneut von vorn herunterladen?</value></data>

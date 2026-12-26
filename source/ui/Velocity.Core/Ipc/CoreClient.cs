@@ -208,7 +208,8 @@ public sealed class CoreClient : IAsyncDisposable
     public Task ResumeAsync(IEnumerable<long> ids) => CallAsync("resume", new { ids = ids.ToArray() });
     public Task PauseAllAsync() => CallAsync("pause_all");
     public Task ResumeAllAsync() => CallAsync("resume_all");
-    public Task RemoveAsync(IEnumerable<long> ids, bool deleteFiles) => CallAsync("remove", new { ids = ids.ToArray(), delete_files = deleteFiles });
+    public Task RemoveAsync(IEnumerable<long> ids, bool deleteFiles, bool permanent = false) =>
+        CallAsync("remove", new { ids = ids.ToArray(), delete_files = deleteFiles, permanent });
     public Task RestartAsync(long id) => CallAsync("restart", new { download_id = id });
     public Task RefreshUrlAsync(long id, string url) => CallAsync("refresh_url", new { download_id = id, url });
     /// <summary>Wait for the browser to download this file again and take its address; null = stop waiting.</summary>

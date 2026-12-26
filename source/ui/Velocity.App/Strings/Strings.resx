@@ -372,7 +372,11 @@ Download it again? The new file gets a numbered name, e.g. "file (2).zip".</valu
   <data name="Main_Unfinished" xml:space="preserve"><value>Unfinished</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>Finished</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} downloads</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>Remove {0} from the list and move the downloaded files to the Recycle Bin?</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>Remove {0} from the list and delete the downloaded files?</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>Delete _permanently from this PC (not to the Recycle Bin)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>The files go to the Recycle Bin and can be restored from there.</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>The files are removed completely and cannot be restored.</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>_Delete</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>Remove {0} from the list? Downloaded files are kept; unfinished part files are deleted.</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>Delete</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>Download "{0}" again from the beginning?</value></data>

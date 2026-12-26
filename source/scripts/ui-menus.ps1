@@ -108,21 +108,35 @@ try {
     $null = Wait-For 'the refreshed file' { (Test-Path "$Out\$file") -and (Get-Item "$Out\$file").Length -eq 7000 }
     'ok: refreshed address taken from the browser'
 
-    # Delete: list entry and file; "Remove from list only" keeps the file.
-    $names += 'kept-report.bin'
-    $p = Start-Process $ui -ArgumentList "/d http://127.0.0.1:$Port/file/7000?name=kept-report.bin /p `"$Out`" /f kept-report.bin /n" -PassThru
-    $null = $p.Handle; if (-not $p.WaitForExit(20000) -or $p.ExitCode) { throw 'could not add kept-report.bin' }
-    $null = Wait-For 'kept-report.bin' { (Test-Path "$Out\kept-report.bin") -and @(Rows).Count -eq 3 }
-    foreach ($case in @(@('Delete', $false, $file), @('Remove from list only', $true, 'kept-report.bin'))) {
+    # Delete: list entry and file, to the Recycle Bin or for good; "Remove from list only" keeps the file.
+    function In-Bin($name) { @($bin.Items() | Where-Object { $_.ExtendedProperty('System.Recycle.DeletedFrom') -eq $Out -and $_.Name -like "$([IO.Path]::GetFileNameWithoutExtension($name))*" }).Count }
+    $bin = (New-Object -ComObject Shell.Application).Namespace(10)
+    $names += 'kept-report.bin', 'gone-report.bin'
+    foreach ($n in 'kept-report.bin', 'gone-report.bin') {
+        $p = Start-Process $ui -ArgumentList "/d http://127.0.0.1:$Port/file/7000?name=$n /p `"$Out`" /f $n /n" -PassThru
+        $null = $p.Handle; if (-not $p.WaitForExit(20000) -or $p.ExitCode) { throw "could not add $n" }
+        $null = Wait-For $n { (Test-Path "$Out\$n") -and (@(Rows) | Where-Object { By $_ $AE::NameProperty $n }) }
+    }
+    foreach ($case in @(@('Delete', $false, $file, 1), @('Delete', $false, 'gone-report.bin', 0), @('Remove from list only', $true, 'kept-report.bin', 0))) {
         $before = @(Rows).Count; $file = $case[2]
         if (-not (Test-Path "$Out\$file")) { throw "test file $file is missing" }
         (@(Rows) | Where-Object { By $_ $AE::NameProperty $file }).GetCurrentPattern($SP).Select()
         Menu 'File' $case[0]
-        $box = Wait-For 'the question' { By $main $AE::ClassNameProperty '#32770' }
-        $null = [Win.Msg]::PostMessage([IntPtr]$box.Current.NativeWindowHandle, 0x111, [IntPtr]6, [IntPtr]::Zero) # WM_COMMAND, IDYES
+        if ($case[0] -eq 'Delete') {
+            $box = Wait-For 'the question' { Window-Id 'DeleteDialog' }
+            $check = (Wait-For 'the checkbox' { By $box $AE::AutomationIdProperty 'PermanentBox' }).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+            if ("$($check.Current.ToggleState)" -ne 'Off') { throw 'the checkbox must start empty' }
+            if ($case[3] -eq 0) { $check.Toggle() }
+            Start-Sleep -Milliseconds 2500 # a picture is taken every 2 s
+            (By $box $AE::AutomationIdProperty 'DeleteButton').GetCurrentPattern($IP).Invoke()
+        } else {
+            $box = Wait-For 'the question' { By $main $AE::ClassNameProperty '#32770' }
+            $null = [Win.Msg]::PostMessage([IntPtr]$box.Current.NativeWindowHandle, 0x111, [IntPtr]6, [IntPtr]::Zero) # WM_COMMAND, IDYES
+        }
         $null = Wait-For "$file to leave the list" { @(Rows).Count -eq $before - 1 }
         if ((Test-Path "$Out\$file") -ne $case[1]) { throw "$($case[0]): $file on disk: $(Test-Path "$Out\$file")" }
-        "ok: $($case[0])"
+        if ((In-Bin $file) -ne $case[3]) { throw "$($case[0]): $file in the Recycle Bin: $(In-Bin $file)" }
+        "ok: $($case[0])$(if ($check -and $file -like 'gone*') { ' permanently (not in the Recycle Bin)' })"
     }
     'ui-menus: passed.'
 } finally {

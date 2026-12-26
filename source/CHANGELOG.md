@@ -4,6 +4,12 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-26
+
+### Added
+- The question of Delete has a checkbox "Delete permanently from this PC": the
+  files are removed completely instead of going to the Recycle Bin. It is empty each time.
+
 ## [0.7.4] - 2026-12-26
 
 ### Added

@@ -696,12 +696,16 @@ public partial class MainWindow : Window
         var sel = Selected;
         if (sel.Count == 0) return;
         string what = sel.Count == 1 ? $"\"{sel[0].Name}\"" : Loc.F("Main_NDownloads", sel.Count);
-        string msg = withFiles
-            ? Loc.F("Main_RemoveWithFiles", what)
-            : Loc.F("Main_RemoveKeepFiles", what);
-        if (MessageBox.Show(this, msg, Loc.T("Main_DeleteTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        bool permanent = false;
+        if (withFiles)
+        {
+            var dlg = new DeleteDialog(what) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+            permanent = dlg.Permanent;
+        }
+        else if (MessageBox.Show(this, Loc.F("Main_RemoveKeepFiles", what), Loc.T("Main_DeleteTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
-        await Run(() => App.Client.RemoveAsync(sel.Select(d => d.Id), withFiles));
+        await Run(() => App.Client.RemoveAsync(sel.Select(d => d.Id), withFiles, permanent));
     }
 
     private async void OnRestart(object s, ExecutedRoutedEventArgs e)

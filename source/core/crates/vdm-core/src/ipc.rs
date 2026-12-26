@@ -21,7 +21,7 @@ use windows_sys::Win32::Security::Authorization::{
 };
 use windows_sys::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 
-use crate::manager::Manager;
+use crate::manager::{FileFate, Manager};
 
 /// Largest frame accepted from a client.
 pub const MAX_CLIENT_FRAME: usize = 1024 * 1024;
@@ -392,7 +392,11 @@ pub fn dispatch(m: &Manager, id: u64, body: RequestBody) -> Response {
             m.resume_all();
             Response::ok(id, unit)
         }
-        RequestBody::Remove { ids, delete_files } => match m.remove(&ids, delete_files) {
+        RequestBody::Remove {
+            ids,
+            delete_files,
+            permanent,
+        } => match m.remove(&ids, FileFate::new(delete_files, permanent)) {
             Ok(()) => Response::ok(id, unit),
             Err(e) => Response::err(id, e),
         },

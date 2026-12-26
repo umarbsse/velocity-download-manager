@@ -39,6 +39,25 @@ fn autostart_managed() -> bool {
 
 type Notifier = Box<dyn Fn(&str, &str) + Send + Sync>;
 
+/// What happens to the finished file when a download is removed from the list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileFate {
+    Keep,
+    Recycle,
+    /// Deleted for good, without the Recycle Bin.
+    Delete,
+}
+
+impl FileFate {
+    pub fn new(delete_files: bool, permanent: bool) -> Self {
+        match (delete_files, permanent) {
+            (false, _) => Self::Keep,
+            (true, false) => Self::Recycle,
+            (true, true) => Self::Delete,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 enum Pending {
     None,
@@ -46,7 +65,7 @@ enum Pending {
     /// Stopped by its queue or the quota: back to waiting, not paused.
     Requeue,
     Remove {
-        delete_files: bool,
+        files: FileFate,
     },
     Restart,
     Refresh(Box<NewAddress>),
@@ -1600,17 +1619,17 @@ impl Manager {
 
     /// Remove downloads from the list, with their files if asked. A download
     /// whose file could not be deleted stays in the list and is named in the error.
-    pub fn remove(&self, ids: &[i64], delete_files: bool) -> Result<(), String> {
+    pub fn remove(&self, ids: &[i64], files: FileFate) -> Result<(), String> {
         let mut kept = Vec::new();
         for &id in ids {
             let running = self.with_running(id, |r| {
-                r.pending = Pending::Remove { delete_files };
+                r.pending = Pending::Remove { files };
                 r.handle.pause();
             });
             if running.is_none() {
                 self.st().waiting.remove(&id);
                 if let Ok(Some(s)) = self.store.load(id) {
-                    if let Err(e) = self.finish_remove(&s, delete_files) {
+                    if let Err(e) = self.finish_remove(&s, files) {
                         kept.push(e);
                     }
                 }
@@ -1631,11 +1650,15 @@ impl Manager {
         Err(msg)
     }
 
-    fn finish_remove(&self, s: &DownloadState, delete_files: bool) -> Result<(), String> {
-        if delete_files {
+    fn finish_remove(&self, s: &DownloadState, files: FileFate) -> Result<(), String> {
+        if files != FileFate::Keep {
             if let Some(p) = s.final_path.as_ref().filter(|p| p.exists()) {
-                if let Err(e) = crate::winutil::recycle(p) {
-                    crate::log!("could not recycle file of download {}: {e}", s.id);
+                let r = match files {
+                    FileFate::Delete => crate::winutil::delete_for_good(p),
+                    _ => crate::winutil::recycle(p),
+                };
+                if let Err(e) = r {
+                    crate::log!("could not delete file of download {}: {e}", s.id);
                     return Err(p.display().to_string());
                 }
             }
@@ -1855,9 +1878,9 @@ impl Manager {
 
     fn on_finished(&self, mut st: DownloadState, pending: Pending) {
         match pending {
-            Pending::Remove { delete_files } => {
+            Pending::Remove { files } => {
                 // Unfinished: there is no finished file that could be in use.
-                let _ = self.finish_remove(&st, delete_files);
+                let _ = self.finish_remove(&st, files);
             }
             Pending::Restart => self.requeue_fresh(st),
             Pending::Refresh(new) => {
@@ -2165,7 +2188,7 @@ impl Manager {
                 "history: removing {} finished downloads older than {days} days",
                 ids.len()
             );
-            let _ = self.remove(&ids, false); // list only: nothing can be in use
+            let _ = self.remove(&ids, FileFate::Keep); // list only: nothing can be in use
         }
     }
 

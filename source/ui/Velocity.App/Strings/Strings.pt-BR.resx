@@ -374,7 +374,11 @@ Baixar novamente? O novo arquivo recebe um nome numerado, ex.: "arquivo (2).zip"
   <data name="Main_Unfinished" xml:space="preserve"><value>Inacabados</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>Concluídos</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} downloads</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>Remover {0} da lista e mover os arquivos baixados para a Lixeira?</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>Remover {0} da lista e excluir os arquivos baixados?</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>Excluir _permanentemente deste PC (sem usar a Lixeira)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>Os arquivos vão para a Lixeira e podem ser restaurados de lá.</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>Os arquivos são removidos por completo e não podem ser restaurados.</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>_Excluir</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>Remover {0} da lista? Os arquivos baixados são mantidos; os arquivos parciais inacabados são excluídos.</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>Excluir</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>Baixar "{0}" novamente desde o início?</value></data>

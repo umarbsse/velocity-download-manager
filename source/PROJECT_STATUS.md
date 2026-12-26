@@ -18,7 +18,14 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.4 — updates from GitHub, video dialog, tray (2026-12-26)
+## Last verified change: 0.7.5 — delete permanently (2026-12-26)
+
+- `DeleteDialog.cs` replaces the message box of Delete; `remove` has `permanent`
+  (`FileFate` in `manager.rs`, `winutil::delete_for_good`). Files that are
+  already in the Recycle Bin are not touched. Tested in `service.rs` and
+  `ui-menus.ps1` (which looks into the Recycle Bin).
+
+## Earlier change: 0.7.4 — updates from GitHub, video dialog, tray (2026-12-26)
 
 - Updates: `update.rs` reads `update.json` of the latest GitHub release (constant
   `RELEASES`, the only built-in address). Trusted key: `installer/update.pub`;

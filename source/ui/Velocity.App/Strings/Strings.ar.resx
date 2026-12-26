@@ -373,7 +373,11 @@
   <data name="Main_Unfinished" xml:space="preserve"><value>غير مكتملة</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>مكتملة</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} تنزيلات</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>هل تريد إزالة {0} من القائمة ونقل الملفات المنزلة إلى سلة المحذوفات؟</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>هل تريد إزالة {0} من القائمة وحذف الملفات المنزلة؟</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>حذف _نهائي من هذا الكمبيوتر (وليس إلى سلة المحذوفات)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>تُنقل الملفات إلى سلة المحذوفات ويمكن استعادتها منها.</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>تُحذف الملفات بالكامل ولا يمكن استعادتها.</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>_حذف</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>هل تريد إزالة {0} من القائمة؟ يُحتفظ بالملفات المنزلة؛ وتُحذف الملفات الجزئية غير المكتملة.</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>حذف</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>هل تريد تنزيل "{0}" مرة أخرى من البداية؟</value></data>

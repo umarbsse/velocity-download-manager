@@ -45,10 +45,13 @@ pub enum RequestBody {
     },
     PauseAll,
     ResumeAll,
-    /// Remove records; optionally move the files to the Recycle Bin.
+    /// Remove records; optionally move the files to the Recycle Bin, or with
+    /// `permanent` delete them for good.
     Remove {
         ids: Vec<i64>,
         delete_files: bool,
+        #[serde(default)]
+        permanent: bool,
     },
     /// Restart a download from scratch (e.g. after the remote file changed).
     Restart {

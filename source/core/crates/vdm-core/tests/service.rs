@@ -248,12 +248,14 @@ async fn download_lifecycle_over_ipc() {
             .share_mode(1) // reading only: no deleting
             .open(&p2)
             .unwrap();
-        let r = c
-            .call(json!({"type": "remove", "ids": [id2], "delete_files": true}))
-            .await;
-        assert_eq!(r["ok"], false, "{r}");
-        assert!(r["error"].as_str().unwrap().contains(&p2), "{r}");
-        assert!(Path::new(&p2).exists());
+        for permanent in [false, true] {
+            let r = c
+                .call(json!({"type": "remove", "ids": [id2], "delete_files": true, "permanent": permanent}))
+                .await;
+            assert_eq!(r["ok"], false, "{r}");
+            assert!(r["error"].as_str().unwrap().contains(&p2), "{r}");
+            assert!(Path::new(&p2).exists());
+        }
         let list = c.call(json!({"type": "list"})).await;
         assert!(list["result"]
             .as_array()
@@ -601,6 +603,7 @@ fn write_ipc_fixtures() {
                 body: RequestBody::Remove {
                     ids: vec![1, 2],
                     delete_files: true,
+                    permanent: false,
                 },
             })
             .unwrap(),

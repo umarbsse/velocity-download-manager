@@ -373,7 +373,11 @@
   <data name="Main_Unfinished" xml:space="preserve"><value>نامکمل</value></data>
   <data name="Main_Finished" xml:space="preserve"><value>مکمل</value></data>
   <data name="Main_NDownloads" xml:space="preserve"><value>{0} ڈاؤن لوڈ</value></data>
-  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} کو فہرست سے ہٹا کر ڈاؤن لوڈ شدہ فائلیں ری سائیکل بن میں بھیجیں؟</value></data>
+  <data name="Main_RemoveWithFiles" xml:space="preserve"><value>{0} کو فہرست سے ہٹا کر ڈاؤن لوڈ شدہ فائلیں حذف کریں؟</value></data>
+  <data name="Main_DeletePermanently" xml:space="preserve"><value>اس پی سی سے _مستقل طور پر حذف کریں (ری سائیکل بن میں نہیں)</value></data>
+  <data name="Main_DeleteToBin" xml:space="preserve"><value>فائلیں ری سائیکل بن میں جاتی ہیں اور وہاں سے بحال ہو سکتی ہیں۔</value></data>
+  <data name="Main_DeleteNoUndo" xml:space="preserve"><value>فائلیں مکمل طور پر ہٹا دی جاتی ہیں اور بحال نہیں ہو سکتیں۔</value></data>
+  <data name="Main_DeleteButton" xml:space="preserve"><value>_حذف کریں</value></data>
   <data name="Main_RemoveKeepFiles" xml:space="preserve"><value>{0} کو فہرست سے ہٹائیں؟ ڈاؤن لوڈ شدہ فائلیں رکھی جاتی ہیں؛ نامکمل حصے حذف ہوتے ہیں۔</value></data>
   <data name="Main_DeleteTitle" xml:space="preserve"><value>حذف کریں</value></data>
   <data name="Main_RestartQuestion" xml:space="preserve"><value>«{0}» کو شروع سے دوبارہ ڈاؤن لوڈ کریں؟</value></data>
