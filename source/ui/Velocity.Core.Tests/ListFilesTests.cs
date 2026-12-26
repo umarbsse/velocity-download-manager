@@ -32,6 +32,16 @@ public class ListFilesTests
     }
 
     [Fact]
+    public void LinksBehindTheLabelOfADraggedLink()
+    {
+        const string html = "Version:0.9\r\n<a href=\"https://out.test/\"><!--StartFragment--><a class=x href=\"https://a.test/x.zip?a=1&amp;b=2\">Get it</a>"
+            + "<A HREF='https://a.test/y.zip'>y</A><a href=https://a.test/z.zip>z</a><a href=\"/relative\">r</a><a href=\"https://a.test/y.zip\">y</a><!--EndFragment--><a href=\"https://out.test/2\">";
+        Assert.Equal(["https://a.test/x.zip?a=1&b=2", "https://a.test/y.zip", "https://a.test/z.zip"], ListFiles.LinksInHtml(html));
+        foreach (var bad in new[] { "", "href=", "href=\"", "<a href=\"https://a.test/", "<!--EndFragment--><!--StartFragment-->" })
+            Assert.Empty(ListFiles.LinksInHtml(bad));
+    }
+
+    [Fact]
     public void SettingsBackupRoundTripAndRejection()
     {
         var s = new Settings { MaxParallel = 7, DefaultDir = @"D:\Downloads", Theme = "dark" };

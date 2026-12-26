@@ -29,6 +29,7 @@ export const EN = {
   sending: "Sending to Velocity…",
   added: "Added to Velocity.",
   readingQualities: "Reading available qualities…",
+  moreQualities: "More qualities…",
   panelMainTitle: "Download with Velocity Download Manager",
   panelHide: "Hide on this page",
   panelDownloadVideo: "Download this video",

@@ -320,14 +320,24 @@ async fn handle_client(
                 }
                 RequestBody::UpdateInstall => {
                     let m = manager.clone();
-                    let r = tokio::task::spawn_blocking(move || m.updater().install())
+                    let r = tokio::task::spawn_blocking(move || m.updater().install(&m))
                         .await
                         .unwrap_or_else(|e| Err(format!("internal error: {e}")));
                     match r {
-                        Ok(()) => {
+                        Ok(mut child) => {
                             respond(&tx, Response::ok(req.id, serde_json::Value::Null));
-                            // The installer replaces vdmcore's files: exit.
-                            let _ = shutdown.send(true);
+                            // The installer closes vdmcore when it replaces its files.
+                            // Exit now only if it finished without doing so; stay when
+                            // the user refused it.
+                            let (m, shutdown) = (manager.clone(), shutdown.clone());
+                            tokio::task::spawn_blocking(move || match child.wait() {
+                                Ok(s) if s.success() => {
+                                    let _ = shutdown.send(true);
+                                }
+                                r => m
+                                    .updater()
+                                    .install_failed(&m, r.ok().and_then(|s| s.code())),
+                            });
                         }
                         Err(e) => respond(&tx, Response::err(req.id, e)),
                     }

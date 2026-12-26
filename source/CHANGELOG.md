@@ -4,6 +4,45 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-26
+
+### Added
+- Updates from GitHub: Options → Updates (or Help → Check for updates) looks at
+  the latest release; "Update now" downloads, verifies and installs it. An
+  address no longer has to be entered.
+- The download window can be minimized to the tray (button in its title bar and
+  Alt+Space menu). Its icon shows the progress; click it to open the window,
+  right-click it to pause or cancel.
+- Videos shown inside other pages (YouTube, Vimeo and others in a frame) are offered.
+- "More qualities…" in the video panel when a site has more than the file on the page.
+- Copied links: several at once, links inside a text, links behind a label
+  (Word, mail, web pages) and file names in the query of an address, all in one
+  window. Links with a label can also be dragged onto Velocity.
+
+### Changed
+- A video picked in the browser opens "Download File Info" first, like every
+  other download, with its name, folder and size. "Download all" still starts at once.
+- The update installer is downloaded over several connections, with progress.
+  Velocity stays open when Windows' permission question is refused.
+- The video panel offers the stream the page itself plays, chosen by the length
+  of the video on screen (not an advertisement), and asks yt-dlp only when needed.
+- Site videos are downloaded in pieces of 1 to 4 MB (10 MB before), and their
+  progress moves with every byte received.
+- A server that does not answer is given up earlier and asked again.
+- Qualities that a stream lists once per server are shown once.
+
+### Fixed
+- YouTube sometimes gives addresses that stop after the first megabyte: noticed
+  before the download starts, and the page is read again.
+- Videos refused with "403" because Referer, Origin or the site's own cookies were missing.
+- Vimeo videos that yt-dlp reads only when signed in.
+- Pages with several videos were refused; the first one is offered.
+
+### Security
+- Cookies of a page are sent only to servers of the same site, not to the
+  separate video servers.
+- Copied text that a password manager marks as private is never read.
+
 ## [0.7.3] - 2026-12-24
 
 ### Changed

@@ -2,12 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   addDetection,
+  bestStream,
   classify,
   displayName,
   menuFor,
+  playingFile,
   rowDetail,
+  sameLength,
   primary,
   sizeFromHeaders,
+  usualHeaders,
   MAX_PER_TAB,
   MIN_FILE_BYTES,
   type DetectedMedia,
@@ -138,4 +142,46 @@ test("menu rows read like a file list", () => {
   assert.equal(rowDetail({ label: "1080p60", detail: "50.0 MB", selection: { container: "mkv" } }, { kind: "page" }), "MKV file, quality 1080p60 HD, 50.0 MB");
   assert.equal(rowDetail({ label: "Audio only", detail: "MP3", selection: { audio_only: true } }, { kind: "page" }), "Audio only, MP3");
   assert.equal(rowDetail({ label: "Download", selection: {} }, { kind: "file", size: 2048 }), "2.0 KB");
+});
+
+test("the stream as long as the video on screen is offered, never an advertisement", () => {
+  const stream = (id: number, duration: number | null, height: number, more: Partial<MediaInfo> = {}) => ({
+    id,
+    info: { ...info, duration, variants: [{ ...info.variants[0]!, height }], ...more },
+  });
+  const [ad, movie, small] = [stream(1, 15, 1080), stream(2, 600, 720), stream(3, 600.4, 360)];
+  assert.deepEqual([bestStream([ad, small, movie], 601).best?.id, bestStream([ad, small, movie], 601).sure], [2, true]);
+  // The advertisement is on screen, or nothing is known: the longest one, but not surely.
+  assert.deepEqual([bestStream([ad, movie], 15).best?.id, bestStream([ad, movie], 15).sure], [2, false]);
+  assert.equal(bestStream([ad, movie]).best?.id, 2);
+  assert.equal(bestStream([stream(1, 600, 720, { drm: true }), stream(2, 600, 720, { live: true })], 600).best, undefined);
+  assert.equal(sameLength(100, 102.9), true);
+  assert.equal(sameLength(100, 110), false);
+  assert.equal(sameLength(null, 0), false);
+  assert.equal(sameLength(Infinity, Infinity), false);
+});
+
+test("the file a player shows is found among the detected ones", () => {
+  const file = { id: 7, url: "https://cdn.test/a.mp4?t=1", kind: "file", at: 1 } as DetectedMedia;
+  assert.equal(playingFile([file], "https://cdn.test/a.mp4?t=1")?.id, 7);
+  assert.equal(playingFile([file], "https://cdn.test/b.mp4"), undefined);
+  assert.equal(playingFile([file], "blob:https://cdn.test/1"), undefined);
+  assert.equal(playingFile([{ ...file, kind: "hls" }], file.url), undefined);
+});
+
+test("a quality listed once per server gives one row", () => {
+  const v = info.variants[0]!;
+  assert.equal(menuFor({ ...info, variants: [v, { ...v, id: "again" }] }, "mp4", false).entries.length, 1);
+  assert.equal(menuFor({ ...info, variants: [v] }, ["mp4", "mkv"], false).entries.length, 2);
+});
+
+test("the headers a browser sends by default", () => {
+  const site = "https://a.test";
+  assert.deepEqual(usualHeaders("https://cdn.test/x.m3u8", "xmlhttprequest", site), { referer: "https://a.test/", origin: site });
+  assert.deepEqual(usualHeaders("https://cdn.test/x.mp4", "media", site), { referer: "https://a.test/", origin: undefined });
+  assert.deepEqual(usualHeaders("https://a.test/x.m3u8", "xmlhttprequest", site), { referer: "https://a.test/", origin: undefined });
+  assert.deepEqual(usualHeaders("http://cdn.test/x.m3u8", "xmlhttprequest", site)?.referer, undefined);
+  assert.equal(usualHeaders("https://cdn.test/x", "media", undefined), undefined);
+  assert.equal(usualHeaders("https://cdn.test/x", "media", "null"), undefined);
+  assert.equal(usualHeaders("nonsense", "media", site), undefined);
 });

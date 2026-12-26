@@ -272,6 +272,40 @@ fn title_filename(title: &str) -> String {
     sanitize_filename(&title.replace(['/', '\\'], "_"))
 }
 
+/// The file type a video selection ends up as.
+fn media_container(sel: &vdm_proto::MediaSelection, s: &Settings) -> String {
+    match sel.container.as_str() {
+        "" if sel.audio_only => "m4a".into(),
+        "" => s.media.container.clone(),
+        c => c.to_owned(),
+    }
+}
+
+/// File name of a video without its extension: from the user, the site's
+/// title, the page title or the address.
+fn media_stem(req: &AddRequest, site_title: Option<&str>, url: &str) -> String {
+    let given = |t: Option<&str>| {
+        t.map(str::trim)
+            .filter(|t| !t.is_empty())
+            .map(str::to_owned)
+    };
+    let base = given(req.file_name.as_deref())
+        .map(|n| sanitize_filename(&n))
+        .or_else(|| given(site_title).map(|t| title_filename(&t)))
+        .or_else(|| given(req.page_title.as_deref()).map(|t| title_filename(&t)))
+        .or_else(|| url_filename(url).map(|n| sanitize_filename(&n)))
+        .unwrap_or_else(|| "video".into());
+    let p = Path::new(&base);
+    let known = p.extension().is_some_and(|e| {
+        ["m3u8", "mpd", "mp4", "mkv", "webm", "ts", "m4a", "mp3"]
+            .contains(&e.to_string_lossy().to_ascii_lowercase().as_str())
+    });
+    match p.file_stem() {
+        Some(s) if known => s.to_string_lossy().into_owned(),
+        _ => base,
+    }
+}
+
 /// The video page as the browser extension read it, if it did and it is usable.
 fn page_media(req: &AddRequest) -> Option<SiteMedia> {
     let text = req.page_media.as_deref().filter(|t| t.len() < 1 << 20)?;
@@ -282,14 +316,26 @@ fn page_media(req: &AddRequest) -> Option<SiteMedia> {
 
 /// Headers yt-dlp says the site's streams need (its User-Agent, mostly).
 /// Referer and cookies stay as the browser gave them.
+/// How the browser reached a video page.
+#[derive(Default)]
+struct PageAccess {
+    proxy: Option<String>,
+    referer: Option<String>,
+    cookie: Option<String>,
+}
+
 fn apply_site_headers(r: &mut vdm_engine::Request, headers: &[(String, String)]) {
     for (k, v) in headers {
         if k.eq_ignore_ascii_case("user-agent") {
             r.user_agent = Some(v.clone());
-        } else if !k.eq_ignore_ascii_case("referer")
-            && !k.eq_ignore_ascii_case("cookie")
-            && !r.headers.iter().any(|(n, _)| n.eq_ignore_ascii_case(k))
-        {
+        } else if k.eq_ignore_ascii_case("referer") {
+            // The address the video server expects, which may be the player's.
+            r.referer = Some(v.clone());
+        } else if k.eq_ignore_ascii_case("cookie") {
+            // Of these streams only (new ones each time the page is read).
+            r.headers.retain(|(n, _)| !n.eq_ignore_ascii_case(k));
+            r.headers.push((k.clone(), v.clone()));
+        } else if !r.headers.iter().any(|(n, _)| n.eq_ignore_ascii_case(k)) {
             r.headers.push((k.clone(), v.clone()));
         }
     }
@@ -604,7 +650,12 @@ impl Manager {
             self.park_for_confirmation(req);
             return Ok(None);
         }
-        if let Some(id) = self.captured(&req) {
+        let waiting = if req.media.is_none() {
+            self.captured(&req)
+        } else {
+            None
+        };
+        if let Some(id) = waiting {
             let info = self.refresh(
                 id,
                 NewAddress {
@@ -760,6 +811,9 @@ impl Manager {
         if !is_supported_url(&url) {
             return Err("only http, https and ftp URLs are supported".into());
         }
+        if let Some(sel) = &req.media {
+            return self.probe_media(&req, sel);
+        }
         // A Windows Media stream has no size to ask for.
         if vdm_engine::media::mms::is_mms(&url) {
             let file_name = vdm_engine::media::mms::file_name(&url);
@@ -798,6 +852,40 @@ impl Manager {
             file_name: f.file_name,
             size: f.size,
             content_type: f.content_type,
+        })
+    }
+
+    /// Name, size and category of the video `add` would download.
+    fn probe_media(
+        &self,
+        req: &AddRequest,
+        sel: &vdm_proto::MediaSelection,
+    ) -> Result<vdm_proto::UrlInfo, String> {
+        let info = self.media_probe(req.clone())?;
+        let s = self.settings();
+        let title = info.title.as_deref().filter(|t| !t.trim().is_empty());
+        let file_name = format!(
+            "{}.{}",
+            media_stem(req, title, req.url.trim()),
+            media_container(sel, &s)
+        );
+        let variant = match &sel.video {
+            Some(id) => info.variants.iter().find(|v| v.id == *id),
+            None => info.variants.first(),
+        };
+        Ok(vdm_proto::UrlInfo {
+            category: categorize_download(
+                &req.url,
+                req.referer.as_deref(),
+                &file_name,
+                &s.categories,
+            )
+            .map(|c| c.name.clone())
+            .unwrap_or_default(),
+            file_name,
+            // The size of the video is not the size of its sound.
+            size: variant.filter(|_| !sel.audio_only).and_then(|v| v.size),
+            content_type: None,
         })
     }
 
@@ -983,20 +1071,14 @@ impl Manager {
         let media = match &req.media {
             Some(sel) => {
                 let mut sel = sel.clone();
-                if sel.container.is_empty() {
-                    sel.container = if sel.audio_only {
-                        "m4a".into()
-                    } else {
-                        s.media.container.clone()
-                    };
-                }
+                sel.container = media_container(&sel, &s);
                 if sel.source == "site" {
                     let page = page_media(&req);
                     let m = match page {
                         // The page told the addresses (Facebook): no need to read it again.
                         Some(p) if !p.listing => Arc::new(p),
                         page => {
-                            let m = self.read_site(&url, false, self.browser_proxy(&req))?;
+                            let m = self.read_site(&url, false, self.page_access(&req))?;
                             if let (Some(p), Some(id)) = (page, sel.video.clone()) {
                                 let q = site_media::matching_quality(&p, &m, &id, &sel.container);
                                 sel.video = q.or(Some(id));
@@ -1037,41 +1119,11 @@ impl Manager {
             .map(sanitize_filename);
         let user_name = match &media {
             // Name from the user, the page title, or the manifest; extension = container.
-            Some(m) => {
-                let base = user_name
-                    .or_else(|| {
-                        site_title
-                            .as_deref()
-                            .map(str::trim)
-                            .filter(|t| !t.is_empty())
-                            .map(title_filename)
-                    })
-                    .or_else(|| {
-                        req.page_title
-                            .as_deref()
-                            .map(str::trim)
-                            .filter(|t| !t.is_empty())
-                            .map(title_filename)
-                    })
-                    .or_else(|| url_filename(&url).map(|n| sanitize_filename(&n)))
-                    .unwrap_or_else(|| "video".into());
-                let stem = match Path::new(&base)
-                    .extension()
-                    .map(|e| e.to_string_lossy().to_ascii_lowercase())
-                {
-                    Some(e)
-                        if ["m3u8", "mpd", "mp4", "mkv", "webm", "ts", "m4a", "mp3"]
-                            .contains(&e.as_str()) =>
-                    {
-                        Path::new(&base)
-                            .file_stem()
-                            .map(|s| s.to_string_lossy().into_owned())
-                            .unwrap_or(base.clone())
-                    }
-                    _ => base.clone(),
-                };
-                Some(format!("{stem}.{}", m.plan.container))
-            }
+            Some(m) => Some(format!(
+                "{}.{}",
+                media_stem(&req, site_title.as_deref(), &url),
+                m.plan.container
+            )),
             None => user_name,
         };
         let guess = user_name
@@ -1286,9 +1338,18 @@ impl Manager {
         &self,
         page_url: &str,
         fresh: bool,
-        proxy: Option<String>,
+        from: PageAccess,
     ) -> Result<Arc<SiteMedia>, String> {
-        self.read_site_as(page_url, fresh, true, proxy)
+        self.read_site_as(page_url, fresh, true, from)
+    }
+
+    /// How the browser reached the page of a request.
+    fn page_access(&self, req: &AddRequest) -> PageAccess {
+        PageAccess {
+            proxy: self.browser_proxy(req),
+            referer: req.referer.clone(),
+            cookie: req.cookie.clone(),
+        }
     }
 
     /// `quick`: try the faster way first (YouTube).
@@ -1297,7 +1358,7 @@ impl Manager {
         page_url: &str,
         fresh: bool,
         quick: bool,
-        proxy: Option<String>,
+        from: PageAccess,
     ) -> Result<Arc<SiteMedia>, String> {
         let key = page_url.trim().to_owned();
         let cached = || {
@@ -1325,32 +1386,89 @@ impl Manager {
         let exe = crate::ytdlp::find(&s.media.ytdlp_path).ok_or(
             "yt-dlp was not found: reinstall Velocity or choose yt-dlp.exe in Options → Media",
         )?;
-        let proxy = proxy.or_else(|| match proxy_config(&s.network) {
+        let proxy = from.proxy.or_else(|| match proxy_config(&s.network) {
             ProxyConfig::Manual { url, .. } => Some(url),
             _ => None,
         });
-        let read = |quick: bool| {
+        let referer = from.referer.filter(|r| !r.is_empty() && *r != key);
+        let cookie = from.cookie.filter(|c| !c.is_empty());
+        let try_with = |quick: bool, impersonate: bool, cookie: Option<String>| {
             let opt = crate::ytdlp::ProbeOptions {
                 proxy: proxy.clone(),
                 quick,
+                referer: referer.clone(),
+                cookie,
+                impersonate,
             };
             site_media::parse(&crate::ytdlp::probe(&exe, &key, &opt)?)
         };
-        let usable = |m: &SiteMedia| m.live || m.formats.iter().any(|f| f.has_video());
-        let m = Arc::new(if quick && crate::ytdlp::is_youtube(&key) {
-            match read(true) {
-                Ok(m) if usable(&m) => m,
-                _ => read(false)?,
+        // First like any visitor. A site that turns programs away is asked
+        // again as a browser, then (only if the user allows cookies) signed in.
+        let read = |quick: bool| {
+            let first = match try_with(quick, false, None) {
+                Err(e) if !quick && !crate::ytdlp::unsupported(&e) => e,
+                r => return r,
+            };
+            let refused = crate::ytdlp::refused(&first);
+            let second = match refused {
+                true => try_with(quick, true, None),
+                false => Err(first.clone()),
+            };
+            match (second, &cookie) {
+                (Err(_), Some(c)) => try_with(quick, refused, Some(c.clone())).map_err(|_| first),
+                (r, _) => r.map_err(|_| first),
             }
-        } else {
-            read(false)?
-        });
+        };
+        let usable = |m: &SiteMedia| m.live || m.formats.iter().any(|f| f.has_video());
+        let youtube = crate::ytdlp::is_youtube(&key);
+        let once = || {
+            if quick && youtube {
+                match read(true) {
+                    Ok(m) if usable(&m) => return Ok(m),
+                    _ => {}
+                }
+            }
+            read(false)
+        };
+        let mut m = once()?;
+        // YouTube sometimes hands out addresses that give the first megabyte
+        // only: noticed here, not in the middle of the download.
+        for _ in 0..3 {
+            if !youtube || self.whole_files(&m) {
+                break;
+            }
+            crate::log!("YouTube gave incomplete addresses, reading the page again");
+            m = once()?;
+        }
+        let m = Arc::new(m);
         let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
         if c.len() >= 50 {
             c.clear();
         }
         c.insert(key, (Instant::now(), m.clone()));
         Ok(m)
+    }
+
+    /// False when the server refuses the end of a file it lists.
+    fn whole_files(&self, m: &SiteMedia) -> bool {
+        let Some((f, size)) = m
+            .formats
+            .iter()
+            .filter(|f| f.is_file())
+            .find_map(|f| f.filesize.filter(|s| *s > 2_000_000).map(|s| (f, s)))
+        else {
+            return true;
+        };
+        let mut r = vdm_engine::Request {
+            url: f.url.clone(),
+            proxy: self.browser_proxy(&AddRequest::default()),
+            ..Default::default()
+        };
+        apply_site_headers(&mut r, &f.headers);
+        !matches!(
+            self.engine().part_status(&r, &f.url, size - 1000),
+            Some(401 | 403)
+        )
     }
 
     /// Forget pages read by yt-dlp (after updating it).
@@ -1380,17 +1498,17 @@ impl Manager {
                         }
                         // Read the addresses while the user chooses a quality.
                         if let Some(me) = self.self_arc() {
-                            let (url, proxy) = (req.url.clone(), self.browser_proxy(&req));
+                            let (url, from) = (req.url.clone(), self.page_access(&req));
                             let _ = std::thread::Builder::new()
                                 .name("vdm-site-read".into())
                                 .spawn(move || {
-                                    let _ = me.read_site(&url, false, proxy);
+                                    let _ = me.read_site(&url, false, from);
                                 });
                         }
                     }
                     Arc::new(m)
                 }
-                None => self.read_site(&req.url, false, self.browser_proxy(&req))?,
+                None => self.read_site(&req.url, false, self.page_access(&req))?,
             };
             let mut info = site_media::info(&m, &s.media.container);
             info.ffmpeg_available = find_ffmpeg(&s.media.ffmpeg_path).is_some();
@@ -1890,7 +2008,12 @@ impl Manager {
             let ms = st.media.clone().ok_or("not a media download")?;
             let src = ms.site.clone().ok_or("not a site video")?;
             let refresh = |quick: bool| {
-                let m = self.read_site_as(&src.page_url, true, quick, st.request.proxy.clone())?;
+                let from = PageAccess {
+                    proxy: st.request.proxy.clone(),
+                    referer: st.request.referer.clone(),
+                    cookie: st.request.cookie.clone(),
+                };
+                let m = self.read_site_as(&src.page_url, true, quick, from)?;
                 self.engine()
                     .site_refresh(&st.request, &m, &ms.plan, &src, now)
                     .map_err(|e| e.to_string())
@@ -2047,10 +2170,10 @@ impl Manager {
     }
 
     /// A site video stopped because its addresses expired (HTTP 403/410):
-    /// queue it again so the page is read anew (at most twice in a row).
+    /// queue it again so the page is read anew (at most four times).
     fn retry_site_after_refresh(&self, st: &mut DownloadState) -> bool {
         let expired = match &st.error {
-            Some(vdm_engine::DownloadError::HttpStatus(403 | 410)) => true,
+            Some(vdm_engine::DownloadError::HttpStatus(401 | 403 | 410)) => true,
             Some(vdm_engine::DownloadError::RetriesExhausted(m)) => {
                 m.contains("HTTP 403") || m.contains("HTTP 410")
             }
@@ -2059,7 +2182,7 @@ impl Manager {
         let Some(src) = st.media.as_mut().and_then(|m| m.site.as_mut()) else {
             return false;
         };
-        if !expired || src.refresh_failures >= 2 {
+        if !expired || src.refresh_failures >= 4 {
             return false;
         }
         src.refresh_failures += 1;
@@ -2637,21 +2760,20 @@ impl Manager {
         }
     }
 
-    /// A copied URL (clipboard monitoring): offered for confirmation like a browser download.
-    pub fn clipboard_text(&self, text: &str) {
+    pub fn watches_clipboard(&self) -> bool {
+        self.st().settings.clipboard_monitor
+    }
+
+    /// The user copied something in any program: offer the links to files in it
+    /// (types of the capture list), all in one window.
+    pub fn clipboard_copied(&self, copied: &crate::clipboard::Copied) {
         let s = self.settings();
         if !s.clipboard_monitor {
             return;
         }
-        let t = text.trim();
-        if t.is_empty() || t.len() > 4096 || t.contains(char::is_whitespace) || !is_supported_url(t)
-        {
-            return;
-        }
-        let ext = url_filename(t)
-            .and_then(|n| n.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()))
-            .unwrap_or_default();
-        if ext.is_empty() || !s.browser.extensions.iter().any(|p| glob(p, &ext)) {
+        let known = |ext: &str| s.browser.extensions.iter().any(|p| glob(p, ext));
+        let found = crate::clipboard::links(copied, &known);
+        if found.is_empty() {
             return;
         }
         {
@@ -2659,27 +2781,32 @@ impl Manager {
                 .last_clipboard
                 .lock()
                 .unwrap_or_else(|p| p.into_inner());
-            if *last == t {
+            let now = found.join("\n");
+            if *last == now {
                 return;
             }
-            *last = t.to_owned();
+            *last = now;
         }
-        self.park_for_confirmation(AddRequest {
-            url: t.to_owned(),
+        self.park_all(found.into_iter().map(|url| AddRequest {
+            url,
             start: true,
             ..Default::default()
-        });
+        }));
     }
 
     fn park_for_confirmation(&self, req: AddRequest) {
+        self.park_all([req]);
+    }
+
+    /// One window asks about all of them.
+    fn park_all(&self, reqs: impl IntoIterator<Item = AddRequest>) {
         {
             let mut g = self.pending.lock().unwrap_or_else(|p| p.into_inner());
-            let id = g.0;
-            g.0 += 1;
-            g.1.push(PendingAdd {
-                pending_id: id,
-                add: req,
-            });
+            for add in reqs {
+                let pending_id = g.0;
+                g.0 += 1;
+                g.1.push(PendingAdd { pending_id, add });
+            }
         }
         self.emit(Event::PendingAdd);
         if self.ui_clients.load(Ordering::SeqCst) == 0 {
@@ -2835,31 +2962,35 @@ mod tests {
     fn clipboard_urls_are_offered_for_confirmation() {
         let store = Arc::new(Store::open_in_memory().unwrap());
         let m = Manager::new(store);
-        m.clipboard_text("https://dl.example.test/setup.exe");
+        let copy = |t: &str| {
+            m.clipboard_copied(&crate::clipboard::Copied {
+                text: t.into(),
+                html: String::new(),
+            })
+        };
+        copy("https://dl.example.test/setup.exe");
         assert!(m.take_pending().is_empty(), "off by default (opt-in)");
         let mut s = m.settings();
         s.clipboard_monitor = true;
         m.set_settings(s).unwrap();
-        m.clipboard_text("  https://dl.example.test/setup.exe ");
+        copy("  https://dl.example.test/setup.exe ");
         let p = m.take_pending();
         assert_eq!(p.len(), 1);
         assert_eq!(p[0].add.url, "https://dl.example.test/setup.exe");
-        m.clipboard_text("https://dl.example.test/setup.exe");
+        copy("https://dl.example.test/setup.exe");
         assert!(
             m.take_pending().is_empty(),
             "same text twice is offered once"
         );
-        for not_offered in [
-            "https://example.test/page.html",
-            "two words https://x.test/a.zip",
-            "file:///C:/a.zip",
-            "",
-        ] {
-            m.clipboard_text(not_offered);
+        for not_offered in ["https://example.test/page.html", "file:///C:/a.zip", ""] {
+            copy(not_offered);
         }
         assert!(m.take_pending().is_empty());
-        m.clipboard_text("ftp://files.example.test/archive.r01");
+        copy("ftp://files.example.test/archive.r01");
         assert_eq!(m.take_pending().len(), 1, "wildcard extension r0?");
+        copy("Both parts: https://x.test/a.zip and https://x.test/b.zip.");
+        let urls: Vec<_> = m.take_pending().into_iter().map(|p| p.add.url).collect();
+        assert_eq!(urls, ["https://x.test/a.zip", "https://x.test/b.zip"]);
     }
 
     #[test]

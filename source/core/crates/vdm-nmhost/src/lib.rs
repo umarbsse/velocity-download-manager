@@ -248,9 +248,20 @@ pub fn handle(msg: &Value, core: &mut dyn CoreApi) -> Value {
             let mut add = d.to_add();
             add.media = Some(sel);
             add.allow_duplicate = true;
-            let mut body = serde_json::to_value(&add).unwrap_or_else(|_| json!({}));
-            body["type"] = json!("add");
-            reply(core.call(body))
+            // "Download all" starts at once: a window for each quality would bury the screen.
+            if msg.get("direct").and_then(Value::as_bool) == Some(true) {
+                let mut body = serde_json::to_value(&add).unwrap_or_else(|_| json!({}));
+                body["type"] = json!("add");
+                return reply(core.call(body));
+            }
+            // Like every other download: vdmcore shows the download window first.
+            reply(
+                core.call(json!({"type": "browser_add", "add": add}))
+                    .map(|v| match v["started"].as_bool() {
+                        Some(true) => v["download"].clone(),
+                        _ => json!({"started": false, "awaiting_confirmation": true}),
+                    }),
+            )
         }
         Some(other) => reply(Err(format!("unknown message type `{other}`"))),
         None => reply(Err("missing `type`".into())),
@@ -351,11 +362,12 @@ mod tests {
         );
         assert_eq!(r["ok"], true, "{r}");
         let sent = &core.0[1];
-        assert_eq!(sent["type"], "add");
-        assert_eq!(sent["start"], true);
-        assert_eq!(sent["media"]["video"], "hi");
-        assert_eq!(sent["media"]["container"], "mkv");
-        assert_eq!(sent["page_title"], "Talk");
+        assert_eq!(r["result"]["awaiting_confirmation"], true);
+        assert_eq!(sent["type"], "browser_add");
+        assert_eq!(sent["add"]["start"], true);
+        assert_eq!(sent["add"]["media"]["video"], "hi");
+        assert_eq!(sent["add"]["media"]["container"], "mkv");
+        assert_eq!(sent["add"]["page_title"], "Talk");
 
         // A video page: probed through yt-dlp, and downloaded as a site video.
         let r = handle(
@@ -366,7 +378,7 @@ mod tests {
         assert_eq!(core.0[2]["add"]["media"]["source"], "site");
         assert_eq!(core.0[2]["add"]["page_media"], "{}");
         let r = handle(
-            &json!({"id": 7, "type": "add_media", "media": {"url": "https://www.youtube.test/watch?v=x"}, "selection": {"video": "137", "source": "site"}}),
+            &json!({"id": 7, "type": "add_media", "direct": true, "media": {"url": "https://www.youtube.test/watch?v=x"}, "selection": {"video": "137", "source": "site"}}),
             &mut core,
         );
         assert_eq!(r["ok"], true, "{r}");

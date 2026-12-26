@@ -21,8 +21,14 @@ const MAX_FORMATS: usize = 2000;
 const MAX_URL: usize = 64 * 1024;
 const MAX_FRAGMENTS: usize = 200_000;
 const MAX_HEADERS: usize = 32;
-/// Range requests of this size, unless yt-dlp suggests another chunk size.
-const DEFAULT_CHUNK: u64 = 10 * 1024 * 1024;
+/// Largest range request, unless yt-dlp suggests another chunk size.
+const DEFAULT_CHUNK: u64 = 4 * 1024 * 1024;
+
+/// Pieces small enough that every connection has work, also for short videos.
+fn piece_size(size: u64, suggested: Option<u64>) -> u64 {
+    let piece = (size / 32).clamp(1024 * 1024, DEFAULT_CHUNK);
+    suggested.map_or(piece, |s| piece.min(s))
+}
 const UNKNOWN_CODEC: &str = "unknown";
 
 /// Extra request headers a site's streams need.
@@ -84,6 +90,11 @@ pub struct SiteFormat {
 }
 
 impl SiteFormat {
+    /// A plain file, downloaded in ranges.
+    pub fn is_file(&self) -> bool {
+        self.protocol == Protocol::Http
+    }
+
     pub fn has_video(&self) -> bool {
         self.vcodec.is_some()
     }
@@ -164,6 +175,28 @@ fn headers(v: Option<&Value>) -> Vec<(String, String)> {
         })
         .take(MAX_HEADERS)
         .collect()
+}
+
+/// `Cookie` header from yt-dlp's `cookies` text (`a=1; Domain=.v.test; Path=/; b="2"; …`):
+/// some video servers answer only with the cookies the page set.
+fn cookies(v: Option<&Value>) -> Option<(String, String)> {
+    let text = v?.as_str().filter(|t| t.len() <= 16_384)?;
+    let attribute = |n: &str| {
+        [
+            "domain", "path", "expires", "max-age", "samesite", "version", "comment",
+        ]
+        .iter()
+        .any(|a| n.eq_ignore_ascii_case(a))
+    };
+    let list: Vec<String> = text
+        .split(';')
+        .filter_map(|c| c.trim().split_once('='))
+        .filter(|(n, v)| {
+            !n.is_empty() && !attribute(n) && !n.chars().chain(v.chars()).any(|c| c.is_control())
+        })
+        .map(|(n, v)| format!("{n}={}", v.trim_matches('"')))
+        .collect();
+    (!list.is_empty()).then(|| ("Cookie".to_owned(), list.join("; ")))
 }
 
 fn format_from(f: &Value) -> Option<SiteFormat> {
@@ -250,7 +283,11 @@ fn format_from(f: &Value) -> Option<SiteFormat> {
             .unwrap_or(0)
             .clamp(-1000, 1000),
         note: text(f.get("format_note"), 200),
-        headers: headers(f.get("http_headers")),
+        headers: {
+            let mut h = headers(f.get("http_headers"));
+            h.extend(cookies(f.get("cookies")));
+            h
+        },
         chunk: f
             .get("downloader_options")
             .and_then(|o| o.get("http_chunk_size"))
@@ -264,10 +301,19 @@ pub fn parse(json: &str) -> Result<SiteMedia, String> {
     if json.len() > MAX_JSON_BYTES {
         return Err("yt-dlp answer is too large".into());
     }
-    let v: Value =
+    let mut v: Value =
         serde_json::from_str(json).map_err(|e| format!("yt-dlp answer is not JSON: {e}"))?;
     if v.get("_type").and_then(Value::as_str) == Some("playlist") {
-        return Err("this address is a playlist: open one of its videos".into());
+        // A post or an article with several videos: its first one.
+        v = v
+            .get_mut("entries")
+            .and_then(Value::as_array_mut)
+            .and_then(|l| {
+                l.iter_mut()
+                    .find(|e| e.get("formats").is_some_and(Value::is_array))
+            })
+            .map(Value::take)
+            .ok_or("this address is a playlist: open one of its videos")?;
     }
     let raw = v.get("formats").and_then(Value::as_array);
     let mut formats = Vec::new();
@@ -536,7 +582,7 @@ fn track(f: &dyn Fetch, fmt: &SiteFormat, kind: TrackKind) -> Result<TrackPlan, 
             // Pieces need the size: ask the server when the page did not tell it.
             let segments = match fmt.filesize.or_else(|| f.size(&fmt.url)) {
                 Some(size) => {
-                    let chunk = fmt.chunk.unwrap_or(DEFAULT_CHUNK);
+                    let chunk = piece_size(size, fmt.chunk);
                     let mut v = Vec::new();
                     let mut offset = 0;
                     while offset < size {
@@ -805,6 +851,22 @@ mod tests {
     }
 
     #[test]
+    fn several_videos_and_cookies() {
+        let m = parse(
+            r#"{"_type":"playlist","entries":[{"title":"none"},{"title":"first","formats":[
+              {"format_id":"1","url":"https://v.test/a.mp4","ext":"mp4","vcodec":"h264","acodec":"aac",
+               "cookies":"tt=\"abc\"; Domain=.v.test; Path=/; Secure; Expires=99; id=5; Domain=.v.test"}]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(m.title.as_deref(), Some("first"));
+        assert!(m.formats[0]
+            .headers
+            .contains(&("Cookie".into(), "tt=abc; id=5".into())));
+        assert!(parse(r#"{"_type":"playlist","entries":[]}"#).is_err());
+        assert_eq!(cookies(Some(&serde_json::json!("a=1\nX: 2"))), None);
+    }
+
+    #[test]
     fn parses_and_filters_formats() {
         let m = parse(&sample()).unwrap();
         let ids: Vec<&str> = m.formats.iter().map(|f| f.id.as_str()).collect();
@@ -934,7 +996,7 @@ mod tests {
             Err(DownloadError::HttpStatus(404))
         }
         fn size(&self, _: &str) -> Option<u64> {
-            Some(DEFAULT_CHUNK * 2 + 5)
+            Some(2 * 1024 * 1024 + 5)
         }
     }
 

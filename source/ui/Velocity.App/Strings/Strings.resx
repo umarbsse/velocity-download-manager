@@ -253,14 +253,14 @@
   <data name="Options_ScannerArguments" xml:space="preserve"><value>Scanner arguments</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>The scanner runs after each download finishes. If it reports a problem (any exit code other than 0), the download shows a warning and Windows shows a notification. Arguments are separated by spaces; put an argument in double quotes if it contains spaces.</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>_Updates</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity contacts no update server unless you enter its address here. An update is installed only if it is signed with the publisher's key built into this program and the downloaded installer matches the signed size and SHA-256.</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>Update _address</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Update address</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity looks for a newer version among its releases on GitHub when you click “Check now”, or once a week if you allow it below. Nothing about you is sent. An update is installed only if it is signed with the publisher's key built into this program and the downloaded installer matches the signed size and SHA-256.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>Other update _address (empty = GitHub)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Other update address</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>https:// address of the signed update information published with each release.</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>Check for updates once a week</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>Check for updates automatically once a _week</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>Check _now</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Download update</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Update now</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>_Install update</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>Overall progress</value></data>
@@ -514,12 +514,11 @@ Open-source download manager. No ads, no telemetry.</value></data>
   <data name="Updates_Checking" xml:space="preserve"><value>Checking for updates…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} is available ({1}). You have {2}.</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} is up to date.</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>Downloading Velocity {0}…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Downloading Velocity {0}… {1}%</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} is downloaded and verified. Install it to update.</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>The update check failed.</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>You have Velocity {0}.</value></data>
   <data name="Updates_More" xml:space="preserve"><value>More: {0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>Enter the update address first.</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity will close and the installer will start. Running downloads are paused and continue after the update.
 
 Install now?</value></data>
@@ -841,4 +840,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>Files still to download</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>Files with errors</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Installing Velocity {0}. Windows asks for permission; Velocity then closes and opens again.</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>Minimize to tray</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>Show download window</value></data>
 </root>

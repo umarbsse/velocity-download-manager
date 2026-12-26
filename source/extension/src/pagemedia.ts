@@ -21,7 +21,7 @@ export function readableSite(url: string): "youtube" | "facebook" | null {
   } catch {
     return null;
   }
-  if (host === "youtube.com" || host.endsWith(".youtube.com")) return "youtube";
+  if (/(^|\.)youtube(-nocookie)?\.com$/.test(host)) return "youtube";
   if (host === "facebook.com" || host.endsWith(".facebook.com")) return "facebook";
   return null;
 }
@@ -231,6 +231,76 @@ export function facebookMedia(raw: unknown, pageUrl: string): PageMedia | null {
     formats,
   });
   return { url: new URL(`/watch/?v=${id}`, pageUrl).href, json };
+}
+
+/**
+ * Vimeo: address of the page with this video's player, whose settings name the
+ * stream; undefined when `url` shows no Vimeo video. Built from the page's own address.
+ */
+export function vimeoPlayer(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return undefined;
+    if (u.hostname === "player.vimeo.com" && /^\/video\/\d+/.test(u.pathname)) return u.href;
+    if (!/^(www\.)?vimeo\.com$/.test(u.hostname)) return undefined;
+    // /123456, /123456/privatehash, /channels/name/123456, /album/1/video/123456
+    const m = /^\/(?:.*\/)?(\d{5,12})(?:\/([0-9a-f]{8,12}))?\/?$/.exec(u.pathname);
+    if (!m) return undefined;
+    const player = new URL(`https://player.${u.hostname.replace(/^www\./, "")}/video/${m[1]}`);
+    const hash = m[2] ?? u.searchParams.get("h");
+    if (hash && /^[0-9a-f]{8,12}$/.test(hash)) player.searchParams.set("h", hash);
+    return player.href;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The JSON object that follows `name` in a page's text. */
+export function objectAfter(text: string, name: string): unknown {
+  const at = text.indexOf(name);
+  const start = at < 0 ? -1 : text.indexOf("{", at);
+  if (start < 0) return undefined;
+  let depth = 0;
+  let quoted = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === "\\") i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) {
+      try {
+        return JSON.parse(text.slice(start, i + 1));
+      } catch {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** The HLS addresses in the settings of Vimeo's player, one per server, the preferred first: only Vimeo's own video servers. */
+export function vimeoStreams(config: unknown): string[] {
+  const get = (x: unknown, k: string) => (isObject(x) ? x[k] : undefined);
+  const hls = get(get(get(config, "request"), "files"), "hls");
+  const cdns = get(hls, "cdns");
+  const out: string[] = [];
+  if (!isObject(cdns)) return out;
+  for (const cdn of [cdns[String(get(hls, "default_cdn"))], ...Object.values(cdns)]) {
+    for (const k of ["avc_url", "url"]) {
+      try {
+        const u = new URL(str(get(cdn, k), 16_000) ?? "");
+        if (u.protocol === "https:" && u.hostname.endsWith(".vimeocdn.com")) {
+          if (!out.includes(u.href)) out.push(u.href);
+          break;
+        }
+      } catch {
+        /* the next one */
+      }
+    }
+  }
+  return out.slice(0, 4);
 }
 
 export function pageMedia(site: "youtube" | "facebook", raw: unknown, pageUrl: string): PageMedia | null {

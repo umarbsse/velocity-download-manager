@@ -214,3 +214,34 @@ fn grabber_patterns_paths_and_links() {
         }
     });
 }
+
+#[test]
+fn copied_text() {
+    Fuzzer::new(
+        &[
+            "Get (https://a.test/x(1).zip), “http://b.test/y.exe”…".as_bytes(),
+            br#"<a href="https://a.test/x.zip?a=1&amp;b=2">x</a><a href='ftp://a.test/z.zip'>"#,
+            b"https://a.test/g?response-content-disposition=attachment;filename=%22x.zip%22",
+        ],
+        &[
+            "http://",
+            "https://",
+            "href=",
+            "\"",
+            "'",
+            "filename=",
+            ")",
+            "\u{2026}",
+            "\u{130}",
+        ],
+    )
+    .run("clipboard", |b| {
+        let s = String::from_utf8_lossy(b).into_owned();
+        let c = vdm_core::clipboard::Copied {
+            text: s.clone(),
+            html: s,
+        };
+        let l = vdm_core::clipboard::links(&c, &|e| e == "zip" || e == "exe");
+        assert!(l.len() <= 200 && l.iter().all(|u| Url::parse(u).is_ok()));
+    });
+}

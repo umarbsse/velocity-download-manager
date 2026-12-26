@@ -270,8 +270,8 @@ fn short_range_answers_are_asked_again() {
     let st = site_state(&engine, &json, d.path());
     assert_eq!(
         st.media.as_ref().unwrap().total_segments(),
-        3,
-        "comes in pieces"
+        24,
+        "comes in pieces of about a megabyte"
     );
     let r = engine.start(st).wait();
     assert_eq!(r.status, Status::Completed, "{:?}", r.error);

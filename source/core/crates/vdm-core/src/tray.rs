@@ -77,37 +77,6 @@ fn add_icon(hwnd: HWND) {
     }
 }
 
-/// Unicode text on the clipboard, if any (at most 4 KB is considered).
-fn read_clipboard_text(hwnd: HWND) -> Option<String> {
-    use windows_sys::Win32::System::DataExchange::{
-        CloseClipboard, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard,
-    };
-    use windows_sys::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
-    const CF_UNICODETEXT: u32 = 13;
-    // SAFETY: clipboard opened/closed in pairs; memory locked only while read.
-    unsafe {
-        if IsClipboardFormatAvailable(CF_UNICODETEXT) == 0 || OpenClipboard(hwnd) == 0 {
-            return None;
-        }
-        let h = GetClipboardData(CF_UNICODETEXT);
-        let mut out = None;
-        if !h.is_null() {
-            let p = GlobalLock(h as _) as *const u16;
-            if !p.is_null() {
-                let max = (GlobalSize(h as _) / 2).min(4096);
-                let mut n = 0;
-                while n < max && *p.add(n) != 0 {
-                    n += 1;
-                }
-                out = Some(String::from_utf16_lossy(std::slice::from_raw_parts(p, n)));
-                GlobalUnlock(h as _);
-            }
-        }
-        CloseClipboard();
-        out
-    }
-}
-
 /// Show a Windows notification from the tray icon (any thread).
 pub fn notify(title: &str, body: &str) {
     let hwnd = HWND_TRAY.load(Ordering::SeqCst) as HWND;
@@ -215,9 +184,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             0
         }
         WM_CLIPBOARDUPDATE => {
-            if let (Some(ctx), Some(text)) = (CTX.get(), read_clipboard_text(hwnd)) {
-                let m = ctx.manager.clone();
-                std::thread::spawn(move || m.clipboard_text(&text));
+            // Nothing is read while the user has not turned it on.
+            if let Some(ctx) = CTX.get().filter(|c| c.manager.watches_clipboard()) {
+                if let Some(copied) = crate::clipboard::read() {
+                    let m = ctx.manager.clone();
+                    std::thread::spawn(move || m.clipboard_copied(&copied));
+                }
             }
             0
         }

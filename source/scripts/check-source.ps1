@@ -4,8 +4,9 @@
   1. Programs are never started through a shell (cmd, PowerShell): only
      argument vectors (FEATURE_MATRIX S5).
   2. No hard-coded network addresses other than test/example hosts: the
-     product has no built-in servers (no telemetry, no update server, no
-     hidden connections; FEATURE_MATRIX S10).
+     product has no built-in servers (no telemetry, no hidden connections;
+     FEATURE_MATRIX S10). The one exception is the project's own GitHub
+     release, where vdmcore looks for updates when the user asks for it.
   3. No analytics/telemetry/crash-reporting packages in any lock file.
   Exits non-zero and lists the offending lines on failure.
 #>
@@ -40,6 +41,8 @@ foreach ($f in $sources) {
         $n++
         foreach ($m in [regex]::Matches($line, '(?i)\b(?:https?|ftps?|wss?)://([A-Za-z0-9._-]+)')) {
             $host_ = $m.Groups[1].Value.ToLowerInvariant().TrimEnd('.')
+            # The one address of the project's own: signed update information, read only when the user allows it.
+            if ($f.Name -eq 'update.rs' -and $line.Trim() -eq '"https://github.com/umarbsse/velocity-download-manager/releases/latest/download/update.json";') { continue }
             if ($host_ -and $host_ -notmatch $allowed) {
                 $problems.Add("network address: $($f.FullName):$n  $host_")
             }

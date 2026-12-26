@@ -6,7 +6,12 @@
   installer folder next to source.
 .PARAMETER UpdatePublicKey
   Hex Ed25519 public key(s) the build trusts for updates (from `vdm update-keygen`).
-  Without it the build cannot install updates (it says so in Options > Updates).
+  Default: installer\update.pub, the key of the project's own releases.
+.PARAMETER UpdateKeyFile
+  The private key that belongs to it. When the file exists, update.json (the signed
+  update information) is written next to the installer: attach it to the GitHub
+  release under exactly that name, or installed copies do not see the release.
+  Keep the file secret and backed up: without it no installed copy accepts an update.
 .PARAMETER SignCertThumbprint
   Code-signing certificate (in the user's certificate store) used with signtool
   for the executables and the installer. Without it nothing is signed.
@@ -16,7 +21,7 @@
 .NOTES
   yt-dlp comes from third_party\yt-dlp (scripts\get-tools.ps1 fetches the pinned version).
 #>
-param([string]$UpdatePublicKey = $env:VDM_UPDATE_PUBKEY, [string]$SignCertThumbprint = '', [string]$FfmpegPath = '')
+param([string]$UpdatePublicKey = $env:VDM_UPDATE_PUBKEY, [string]$UpdateKeyFile = (Join-Path $env:USERPROFILE '.velocity-release\update.key'), [string]$SignCertThumbprint = '', [string]$FfmpegPath = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $env:PATH = "$env:USERPROFILE\.cargo\bin;C:\Program Files\dotnet;$env:PATH"
@@ -46,6 +51,7 @@ if (-not (Select-String -Path "$root\core\crates\vdm-core\res\vdmcore.rc" -Simpl
 # Rust: static CRT so no Visual C++ runtime is needed; own target folder so the
 # different flags do not rebuild the normal release folder.
 $env:RUSTFLAGS = '-C target-feature=+crt-static'
+if (-not $UpdatePublicKey) { $UpdatePublicKey = (Get-Content "$root\installer\update.pub" -Raw).Trim() }
 if ($UpdatePublicKey) { $env:VDM_UPDATE_PUBKEY = $UpdatePublicKey } else { Remove-Item Env:VDM_UPDATE_PUBKEY -ErrorAction SilentlyContinue }
 Push-Location $root
 try {
@@ -54,8 +60,17 @@ try {
 foreach ($exe in 'vdmcore.exe', 'vdm-nmhost.exe', 'vdm.exe') { Copy-Item (Join-Path $rustTarget "release\$exe") $stage }
 
 # Velocity: self-contained (no .NET install needed), ReadyToRun for faster start.
+# Packages already on this computer are used without asking nuget.org, which is slow or away at times.
+$packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
+$props = @('-r', 'win-x64', '-p:SelfContained=true', '-p:PublishReadyToRun=true')
+Write-Host '=== dotnet restore ===' -ForegroundColor Cyan
+$old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+dotnet restore "$root\ui\Velocity.App" @props --source $packages -v q | Out-Null
+$restored = $LASTEXITCODE -eq 0
+$ErrorActionPreference = $old
+if (-not $restored) { Run 'dotnet restore (nuget.org)' { dotnet restore "$root\ui\Velocity.App" @props -v q } }
 Run 'dotnet publish' {
-    dotnet publish "$root\ui\Velocity.App" -c Release -r win-x64 --self-contained true `
+    dotnet publish "$root\ui\Velocity.App" --no-restore -c Release -r win-x64 --self-contained true `
         -p:PublishReadyToRun=true -p:SatelliteResourceLanguages="en%3Bde%3Bes%3Bfr%3Bpt-BR%3Bar%3Bzh-Hans%3Bru%3Bur" `
         -p:DebugType=none -o $stage -v q
 }
@@ -185,5 +200,17 @@ New-Item -ItemType Directory -Force "$release\skins" | Out-Null
 Copy-Item "$stage\skins\Badges.vdmskin" "$release\skins\Badges.vdmskin" -Force
 "$hash  DownloadManager_Setup_x64.exe" | Set-Content -Encoding ascii (Join-Path $release 'SHA256SUMS.txt')
 Write-Host ("Built {0} ({1:N1} MB), SHA-256 {2}" -f $setup, ((Get-Item $setup).Length / 1MB), $hash) -ForegroundColor Green
-if (-not $UpdatePublicKey) { Write-Host 'Note: built without an update key (updates cannot be installed by this build).' -ForegroundColor Yellow }
+# Signed update information: what installed copies read from the latest release.
+$updateJson = Join-Path $release 'update.json'
+Remove-Item $updateJson -ErrorAction SilentlyContinue
+if (Test-Path $UpdateKeyFile) {
+    $log = [IO.File]::ReadAllText("$root\CHANGELOG.md")
+    $m = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
+    if (-not $m.Success) { throw "CHANGELOG.md has no section for $version" }
+    $notesFile = Join-Path $out 'release-notes.txt'
+    [IO.File]::WriteAllText($notesFile, $m.Groups[1].Value.Trim())
+    $page = 'https://github.com/umarbsse/velocity-download-manager/releases'
+    Run 'update-sign' { & "$stage\vdm.exe" update-sign --key $UpdateKeyFile --installer $setup --url "$page/download/v$version/DownloadManager_Setup_x64.exe" --version $version --notes $notesFile --notes-url "$page/tag/v$version" --valid-days 730 --out $updateJson }
+    Write-Host "Signed update information: $updateJson" -ForegroundColor Green
+} else { Write-Host "Note: no private update key ($UpdateKeyFile): update.json not written, installed copies will not be offered this version." -ForegroundColor Yellow }
 if (-not $SignCertThumbprint) { Write-Host 'Note: not code-signed (Windows SmartScreen will warn when it is first run).' -ForegroundColor Yellow }

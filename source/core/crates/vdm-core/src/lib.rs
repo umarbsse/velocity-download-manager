@@ -2,6 +2,7 @@
 //! binary and by integration tests).
 
 pub mod actions;
+pub mod clipboard;
 pub mod creds;
 pub mod dialup;
 pub mod grabber;

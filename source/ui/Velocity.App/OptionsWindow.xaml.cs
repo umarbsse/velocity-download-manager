@@ -64,12 +64,18 @@ public partial class OptionsWindow : Window
     private readonly bool _main;
     private readonly System.Windows.Threading.DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
+    private readonly bool _checkNow;
+    // "Update now" was clicked: go on with the installation when the download is complete.
+    private bool _installWhenReady;
+
     public OptionsWindow() : this("") { }
 
     /// <summary>"" = the main options; otherwise the additional ones, open on
     /// "velocity", "media", "security" or "updates".</summary>
-    public OptionsWindow(string tab)
+    /// <param name="checkNow">The user asked for updates: look at once.</param>
+    public OptionsWindow(string tab, bool checkNow = false)
     {
+        _checkNow = checkNow;
         _main = tab.Length == 0;
         InitializeComponent();
         TabItem[] more = [VelocityTab, MediaTab, SecurityTab, UpdatesTab];
@@ -201,7 +207,11 @@ public partial class OptionsWindow : Window
         UpdateUrlBox.Text = _s.Updates.Url;
         UpdateAutoBox.IsChecked = _s.Updates.AutoCheck;
         _updateTimer.Tick += async (_, _) => await RefreshUpdateStatus();
-        Loaded += async (_, _) => await RefreshUpdateStatus();
+        Loaded += async (_, _) =>
+        {
+            await RefreshUpdateStatus();
+            if (_checkNow && CheckUpdateButton.IsEnabled && InstallUpdateButton.Visibility != Visibility.Visible) OnCheckUpdates(this, new RoutedEventArgs());
+        };
     }
 
     // -- OK ------------------------------------------------------------------------
@@ -864,7 +874,7 @@ public partial class OptionsWindow : Window
 
     private void ShowUpdate(UpdateStatus u)
     {
-        bool busy = u.State is "checking" or "downloading";
+        bool busy = u.State is "checking" or "downloading" or "installing";
         if (busy) _updateTimer.Start(); else _updateTimer.Stop();
         CheckUpdateButton.IsEnabled = u.KeyConfigured && !busy;
         DownloadUpdateButton.Visibility = u.State == "available" || (u.State == "failed" && u.Latest is not null) ? Visibility.Visible : Visibility.Collapsed;
@@ -878,20 +888,23 @@ public partial class OptionsWindow : Window
                 "checking" => Loc.T("Updates_Checking"),
                 "available" => Loc.F("Updates_Available", u.Latest?.Version, Fmt.Bytes(u.Latest?.Size), u.CurrentVersion) + last,
                 "up_to_date" => Loc.F("Updates_UpToDate", u.CurrentVersion) + last,
-                "downloading" => Loc.F("Updates_Downloading", u.Latest?.Version),
-                "ready" => Loc.F("Updates_Ready", u.Latest?.Version),
+                "downloading" => Loc.F("Updates_Downloading", u.Latest?.Version, u.Latest?.Size is > 0 and var size ? 100 * Math.Min(u.Downloaded, size) / size : 0),
+                "ready" => (u.Error is { } why ? why + " " : "") + Loc.F("Updates_Ready", u.Latest?.Version),
+                "installing" => Loc.F("Updates_Installing", u.Latest?.Version),
                 "failed" => (u.Error ?? Loc.T("Updates_Failed")) + last,
                 _ => Loc.F("Updates_Current", u.CurrentVersion) + last,
             };
         string notes = u.Latest is null ? "" : (u.Latest.Notes + (u.Latest.NotesUrl is { Length: > 0 } nu ? "\n\n" + Loc.F("Updates_More", nu) : "")).Trim();
         UpdateNotesBox.Text = notes;
         UpdateNotesBox.Visibility = notes.Length > 0 && u.State is "available" or "downloading" or "ready" ? Visibility.Visible : Visibility.Collapsed;
+        if (!_installWhenReady || u.State == "downloading") return;
+        _installWhenReady = false;
+        if (u.State == "ready") OnInstallUpdate(this, new RoutedEventArgs());
     }
 
     private async void OnCheckUpdates(object sender, RoutedEventArgs e)
     {
         string url = UpdateUrlBox.Text.Trim();
-        if (url.Length == 0) { UpdateStateText.Text = Loc.T("Updates_NeedAddress"); return; }
         if (!ValidUpdateUrl(url)) { UpdateStateText.Text = Loc.T("Options_ErrUpdateUrl"); return; }
         try
         {
@@ -912,16 +925,21 @@ public partial class OptionsWindow : Window
 
     private async void OnDownloadUpdate(object sender, RoutedEventArgs e)
     {
+        _installWhenReady = true;
         try { ShowUpdate(await App.Client.UpdateDownloadAsync()); }
-        catch (CoreException ex) { UpdateStateText.Text = ex.Message; }
+        catch (CoreException ex) { _installWhenReady = false; UpdateStateText.Text = ex.Message; }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int process);
 
     private async void OnInstallUpdate(object sender, RoutedEventArgs e)
     {
         if (MessageBox.Show(this,
                 Loc.T("Updates_InstallQuestion"),
                 Loc.T("Updates_InstallTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try { await App.Client.UpdateInstallAsync(); }
+        AllowSetForegroundWindow(-1); // vdmcore starts the installer: Windows' question must come to the front
+        try { await App.Client.UpdateInstallAsync(); await RefreshUpdateStatus(); }
         catch (CoreException ex) { UpdateStateText.Text = ex.Message; await RefreshUpdateStatus(); }
     }
 }

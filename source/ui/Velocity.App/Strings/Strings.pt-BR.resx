@@ -255,14 +255,14 @@ ome do projeto.</value></data>
   <data name="Options_ScannerArguments" xml:space="preserve"><value>Argumentos do verificador</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>O verificador é executado após cada download. Se relatar um problema (qualquer código de saída diferente de 0), o download mostra um aviso e o Windows mostra uma notificação. Os argumentos são separados por espaços; coloque entre aspas duplas um argumento que contenha espaços.</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>_Atualizações</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>O Velocity não contata nenhum servidor de atualização a menos que você informe o endereço aqui. Uma atualização só é instalada se for assinada com a chave do editor embutida neste programa e se o instalador baixado corresponder ao tamanho e ao SHA-256 assinados.</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>_Endereço de atualização</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Endereço de atualização</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>O Velocity procura uma versão mais nova entre os seus lançamentos no GitHub quando você clica no botão de verificar, ou uma vez por semana se você permitir abaixo. Nada sobre você é enviado. Uma atualização só é instalada se for assinada com a chave do editor embutida neste programa e se o instalador baixado corresponder ao tamanho e ao SHA-256 assinados.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>Outro _endereço de atualização (vazio = GitHub)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Outro endereço de atualização</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>Endereço https:// das informações de atualização assinadas publicadas com cada versão.</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>Procurar atualizações uma vez por semana</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>Procurar atualizações automaticamente uma vez por _semana</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>Verificar _agora</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Baixar atualização</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Atualizar agora</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>_Instalar atualização</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>Notas da versão</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>Progresso geral</value></data>
@@ -516,12 +516,11 @@ Gerenciador de downloads de código aberto. Sem anúncios, sem telemetria.</valu
   <data name="Updates_Checking" xml:space="preserve"><value>Procurando atualizações…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>O Velocity {0} está disponível ({1}). Você tem a {2}.</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>O Velocity {0} está atualizado.</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>Baixando o Velocity {0}…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Baixando o Velocity {0}… {1}%</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>O Velocity {0} foi baixado e verificado. Instale-o para atualizar.</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>A verificação de atualizações falhou.</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>Você tem o Velocity {0}.</value></data>
   <data name="Updates_More" xml:space="preserve"><value>Mais: {0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>Informe primeiro o endereço de atualização.</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>O Velocity será fechado e o instalador será iniciado. Os downloads em andamento são pausados e continuam após a atualização.
 
 Instalar agora?</value></data>
@@ -843,4 +842,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>Arquivos restantes</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>Arquivos com erros</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Instalando o Velocity {0}. O Windows pede permissão; depois o Velocity fecha e abre novamente.</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>Minimizar para a bandeja</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>Mostrar a janela do download</value></data>
 </root>

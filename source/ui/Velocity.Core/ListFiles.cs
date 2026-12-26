@@ -72,6 +72,27 @@ public static class ListFiles
             .Select(u => new ListEntry(u))
             .ToList();
 
+    /// <summary>Targets of the links in dragged or copied web content (at most 200).</summary>
+    public static List<string> LinksInHtml(string html)
+    {
+        int from = html.IndexOf("<!--StartFragment-->", StringComparison.Ordinal), to = html.IndexOf("<!--EndFragment-->", StringComparison.Ordinal);
+        if (from >= 0 && to > from) html = html[from..to];
+        var urls = new List<string>();
+        for (int i = 0; urls.Count < 200 && (i = html.IndexOf("href=", i, StringComparison.OrdinalIgnoreCase)) >= 0;)
+        {
+            i += 5;
+            if (i >= html.Length) break;
+            bool quoted = html[i] is '"' or '\'';
+            int start = quoted ? i + 1 : i;
+            int end = quoted ? html.IndexOf(html[i], start) : html.IndexOfAny([' ', '>', '\r', '\n', '\t'], start);
+            if (end < 0) break;
+            string url = System.Net.WebUtility.HtmlDecode(html[start..end]).Trim();
+            if (url.Length <= 8192 && IsWebAddress(url) && !urls.Contains(url)) urls.Add(url);
+            i = end;
+        }
+        return urls;
+    }
+
     /// <summary>Read a list file; <c>.ef2</c> by its extension or content.</summary>
     public static List<ListEntry> Parse(string fileName, string text) =>
         fileName.EndsWith(".ef2", StringComparison.OrdinalIgnoreCase) || text.TrimStart().StartsWith('<')

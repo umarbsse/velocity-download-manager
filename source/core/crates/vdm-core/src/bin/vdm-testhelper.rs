@@ -6,7 +6,7 @@
 //!   or the JSON in the file named by `VDM_TESTHELPER_YTDLP` (fails with a
 //!   yt-dlp style error when the page address is not after `--`).
 //! - any other arguments: an update installer; writes its arguments, one per
-//!   line, to the file named by `VDM_TESTHELPER_OUT`.
+//!   line, to the file named by `VDM_TESTHELPER_OUT`; fails while `<file>.fail` exists.
 
 use std::process::ExitCode;
 
@@ -39,7 +39,34 @@ fn main() -> ExitCode {
             eprintln!("ERROR: [generic] Unsupported URL");
             return ExitCode::from(1);
         };
-        return match std::fs::read_to_string(file) {
+        // `<file>.log` collects the arguments of every call; `<file>.need` names
+        // one without which the site refuses.
+        let beside = |ext: &str| {
+            let mut f = file.clone();
+            f.push(ext);
+            f
+        };
+        let mut line = args.join(" ");
+        if let Some(i) = args.iter().position(|a| a == "--cookies") {
+            let jar = args
+                .get(i + 1)
+                .and_then(|f| std::fs::read_to_string(f).ok());
+            line.push_str(&format!(" jar={:?}", jar.unwrap_or_default()));
+        }
+        if let Ok(mut log) = std::fs::OpenOptions::new()
+            .append(true)
+            .open(beside(".log"))
+        {
+            use std::io::Write;
+            let _ = writeln!(log, "{line}");
+        }
+        if let Ok(need) = std::fs::read_to_string(beside(".need")) {
+            if !args.contains(&need) {
+                eprintln!("ERROR: [test] 1: HTTP Error 403: Forbidden");
+                return ExitCode::from(1);
+            }
+        }
+        return match std::fs::read_to_string(&file) {
             Ok(j) => {
                 print!("{j}");
                 ExitCode::SUCCESS
@@ -51,7 +78,12 @@ fn main() -> ExitCode {
         };
     }
     if let Some(out) = std::env::var_os("VDM_TESTHELPER_OUT") {
-        let _ = std::fs::write(out, args.join("\n"));
+        let _ = std::fs::write(&out, args.join("\n"));
+        let mut fail = out;
+        fail.push(".fail");
+        if std::path::Path::new(&fail).exists() {
+            return ExitCode::from(1);
+        }
     }
     ExitCode::SUCCESS
 }

@@ -147,11 +147,75 @@ fn error_text(stderr: &str) -> String {
 }
 
 /// Options shared by every read of a page.
+#[derive(Default)]
 pub struct ProbeOptions {
     /// `--proxy` value (manual proxy only).
     pub proxy: Option<String>,
     /// Ask YouTube for one player only (about half the time, same qualities).
     pub quick: bool,
+    /// Page that shows this one in a frame (some players allow only their own sites).
+    pub referer: Option<String>,
+    /// The browser's `Cookie` header for the page: only when the user allows it.
+    pub cookie: Option<String>,
+    /// Connect like a browser does (sites that turn programs away).
+    pub impersonate: bool,
+}
+
+/// The site turned the program away: worth another try as a browser. Not when
+/// it asks for a human or says that it was asked too often: that is respected.
+pub fn refused(error: &str) -> bool {
+    let e = error.to_ascii_lowercase();
+    let has = |w: &[&str]| w.iter().any(|w| e.contains(w));
+    has(&["403", "forbidden", "impersonat"]) && !has(&["captcha", "anti-bot", "not a bot", "429"])
+}
+
+/// Another try cannot help: yt-dlp does not know the site.
+pub fn unsupported(error: &str) -> bool {
+    error.contains("Unsupported URL")
+}
+
+/// A `Cookie` header as the cookie file yt-dlp reads, for the page's site and its subdomains.
+fn cookie_file(page_url: &str, cookie: &str) -> Option<String> {
+    let host = page_url.split_once("://")?.1;
+    let host = host.split(['/', '?', '#']).next()?.rsplit('@').next()?;
+    let host = host.split(':').next()?.to_ascii_lowercase();
+    if host.is_empty() || !host.contains('.') {
+        return None;
+    }
+    let site = ["www.", "m."]
+        .iter()
+        .find_map(|p| host.strip_prefix(p))
+        .filter(|h| h.contains('.'))
+        .unwrap_or(&host);
+    let mut out = String::from("# Netscape HTTP Cookie File\n");
+    for (name, value) in cookie.split(';').filter_map(|c| c.split_once('=')) {
+        let (name, value) = (name.trim(), value.trim());
+        if name.is_empty() || format!("{name}{value}").contains(|c: char| c.is_control()) {
+            continue;
+        }
+        out.push_str(&format!(".{site}\tTRUE\t/\tTRUE\t0\t{name}\t{value}\n"));
+    }
+    Some(out)
+}
+
+/// Deleted again when the page has been read.
+struct TempFile(PathBuf);
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// Written into the user's own data folder, never on the command line (which other programs can read).
+fn write_cookies(text: &str) -> Result<TempFile, String> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let dir = tools_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let file = TempFile(dir.join(format!("page-{}-{n}.txt", std::process::id())));
+    std::fs::write(&file.0, text).map_err(|e| e.to_string())?;
+    Ok(file)
 }
 
 /// The YouTube player with all qualities that needs no JavaScript.
@@ -162,7 +226,7 @@ pub fn is_youtube(page_url: &str) -> bool {
     let rest = page_url.split_once("://").map_or("", |(_, r)| r);
     let host = rest.split(['/', '?', '#', ':']).next().unwrap_or("");
     let host = host.to_ascii_lowercase();
-    ["youtube.com", "youtu.be"]
+    ["youtube.com", "youtu.be", "youtube-nocookie.com"]
         .iter()
         .any(|d| host == *d || host.strip_suffix(d).is_some_and(|h| h.ends_with('.')))
 }
@@ -177,6 +241,9 @@ pub fn probe(exe: &Path, page_url: &str, opt: &ProbeOptions) -> Result<String, S
     cmd.args([
         "--dump-single-json",
         "--no-playlist",
+        // A page with several videos: only the first is offered.
+        "--playlist-items",
+        "1",
         "--ignore-config",
         "--no-warnings",
         "--no-progress",
@@ -194,6 +261,19 @@ pub fn probe(exe: &Path, page_url: &str, opt: &ProbeOptions) -> Result<String, S
     }
     if let Some(p) = &opt.proxy {
         cmd.arg("--proxy").arg(p);
+    }
+    if opt.impersonate {
+        cmd.args(["--impersonate", "chrome"]);
+    }
+    if let Some(r) = opt.referer.as_deref().filter(|r| r.starts_with("http")) {
+        cmd.arg("--add-headers").arg(format!("Referer:{r}"));
+    }
+    let cookies = match opt.cookie.as_deref().and_then(|c| cookie_file(page_url, c)) {
+        Some(text) => Some(write_cookies(&text)?),
+        None => None,
+    };
+    if let Some(f) = &cookies {
+        cmd.arg("--cookies").arg(&f.0);
     }
     cmd.arg("--").arg(page_url);
     let (code, out, err) = run(cmd, PROBE_TIMEOUT)?;
@@ -290,10 +370,7 @@ mod tests {
     #[test]
     fn only_web_pages_are_read() {
         let exe = Path::new(r"C:\nonexistent\yt-dlp.exe");
-        let o = ProbeOptions {
-            proxy: None,
-            quick: false,
-        };
+        let o = ProbeOptions::default();
         assert!(probe(exe, "file:///C:/x", &o).unwrap_err().contains("http"));
         assert!(probe(exe, "--exec=calc", &o).unwrap_err().contains("http"));
         assert!(probe(exe, "https://v.test/watch", &o)
@@ -302,11 +379,37 @@ mod tests {
     }
 
     #[test]
+    fn cookies_for_the_page_only() {
+        let f = cookie_file("https://www.v.test/watch?v=1", "a=1; b=x=y; bad; =z").unwrap();
+        assert_eq!(
+            f,
+            "# Netscape HTTP Cookie File\n.v.test\tTRUE\t/\tTRUE\t0\ta\t1\n.v.test\tTRUE\t/\tTRUE\t0\tb\tx=y\n"
+        );
+        // Nothing can add a line of its own.
+        let f = cookie_file("https://v.test/", "a=1\tq\n.evil.test; c=2").unwrap();
+        assert_eq!(f.lines().count(), 2, "{f}");
+        assert_eq!(cookie_file("https://localhost/", "a=1"), None);
+        assert_eq!(cookie_file("nonsense", "a=1"), None);
+    }
+
+    #[test]
+    fn which_errors_are_worth_another_try() {
+        assert!(refused("[x] 1: HTTP Error 403: Forbidden"));
+        assert!(!refused(
+            "Got HTTP Error 403 caused by Cloudflare anti-bot challenge"
+        ));
+        assert!(!refused("HTTP Error 429: Too Many Requests"));
+        assert!(!refused("[youtube] abc: Video unavailable"));
+        assert!(unsupported("Unsupported URL: https://a.test/"));
+    }
+
+    #[test]
     fn youtube_addresses() {
         for u in [
             "www.youtube.com/watch?v=1",
             "youtu.be/1",
             "M.YouTube.com:80/x",
+            "www.youtube-nocookie.com/embed/1",
         ] {
             assert!(is_youtube(&format!("https://{u}")), "{u}");
         }

@@ -2,8 +2,53 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Velocity.App"
-        Width="552" SizeToContent="Height" ResizeMode="CanMinimize" ShowInTaskbar="True" WindowStartupLocation="CenterScreen"
+        Width="538" SizeToContent="Height" ResizeMode="CanMinimize" ShowInTaskbar="True" WindowStartupLocation="CenterScreen"
         AutomationProperties.AutomationId="ProgressWindow">
+    <!-- The title bar is drawn here: Windows' own has no room for "Minimize to tray". -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="30" ResizeBorderThickness="0" CornerRadius="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Foreground" Value="{DynamicResource Vdm.CaptionText}" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent">
+                            <TextBlock x:Name="Glyph" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource Vdm.CaptionHover}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /><Condition Property="Tag" Value="close" /></MultiTrigger.Conditions>
+                                <Setter TargetName="Back" Property="Background" Value="#C42B1C" />
+                                <Setter TargetName="Glyph" Property="Foreground" Value="White" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <StackPanel>
+    <DockPanel Height="30" Background="{DynamicResource Vdm.Caption}">
+        <Image x:Name="CaptionIcon" Width="16" Height="16" Margin="10,0,8,0" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE8BB;" Tag="close" Click="OnCloseButton"
+                ToolTip="{local:T Common_Close}" AutomationProperties.Name="{local:T Common_Close}" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimizeButton"
+                ToolTip="{local:T Prog_Minimize}" AutomationProperties.Name="{local:T Prog_Minimize}" />
+        <Button x:Name="TrayButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE896;" Click="OnTrayButton"
+                ToolTip="{local:T Prog_MinToTray}" AutomationProperties.Name="{local:T Prog_MinToTray}" />
+        <TextBlock x:Name="CaptionTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Vdm.CaptionText}"
+                   Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+    </DockPanel>
     <StackPanel Margin="16,8,17,8">
         <TabControl x:Name="Tabs" Height="183">
             <TabItem Header="{local:T Prog_StatusTab}">
@@ -127,5 +172,6 @@
                 </ListView.View>
             </ListView>
         </StackPanel>
+    </StackPanel>
     </StackPanel>
 </Window>

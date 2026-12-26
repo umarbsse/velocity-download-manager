@@ -254,14 +254,14 @@
   <data name="Options_ScannerArguments" xml:space="preserve"><value>扫描程序参数</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>每个下载完成后运行扫描程序。如果它报告问题（退出代码不是 0），该下载会显示警告，Windows 会显示通知。参数用空格分隔；含空格的参数请用双引号括起来。</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>更新(_U)</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>除非您在此输入更新服务器地址，否则 Velocity 不会联系任何更新服务器。只有使用本程序内置的发布者密钥签名、且下载的安装程序与签名中的大小和 SHA-256 一致时，才会安装更新。</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>更新地址(_A)</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>更新地址</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>当您点击检查按钮时，Velocity 会在其 GitHub 发布页中查找新版本；如果您在下方允许，也会每周检查一次。不会发送任何关于您的信息。只有使用本程序内置的发布者密钥签名、且下载的安装程序与签名中的大小和 SHA-256 一致时，才会安装更新。</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>其他更新地址（留空 = GitHub）(_A)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>其他更新地址</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>随每个版本发布的已签名更新信息的 https:// 地址。</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>每周检查一次更新</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>每周自动检查一次更新(_W)</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>立即检查(_N)</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>下载更新(_D)</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>立即更新(_U)</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>安装更新(_I)</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>发行说明</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>总体进度</value></data>
@@ -515,12 +515,11 @@
   <data name="Updates_Checking" xml:space="preserve"><value>正在检查更新…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} 已推出（{1}）。您的版本是 {2}。</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} 已是最新版本。</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>正在下载 Velocity {0}…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>正在下载 Velocity {0}… {1}%</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} 已下载并通过验证。安装后即可更新。</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>更新检查失败。</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>您的版本是 Velocity {0}。</value></data>
   <data name="Updates_More" xml:space="preserve"><value>更多信息：{0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>请先输入更新地址。</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity 将关闭并启动安装程序。正在进行的下载将暂停，并在更新后继续。
 
 立即安装吗？</value></data>
@@ -842,4 +841,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>待下载文件</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>出错的文件</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>时间</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>正在安装 Velocity {0}。Windows 会请求许可；随后 Velocity 将关闭并重新打开。</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>最小化到托盘</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>显示下载窗口</value></data>
 </root>

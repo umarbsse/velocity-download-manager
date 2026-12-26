@@ -254,14 +254,14 @@
   <data name="Options_ScannerArguments" xml:space="preserve"><value>اسکینر کے آرگیومنٹ</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>ہر ڈاؤن لوڈ مکمل ہونے کے بعد اسکینر چلتا ہے۔ اگر یہ کوئی مسئلہ بتائے (0 کے علاوہ کوئی ایگزٹ کوڈ) تو ڈاؤن لوڈ پر انتباہ اور Windows میں اطلاع دکھائی جاتی ہے۔ آرگیومنٹ خالی جگہ سے الگ ہوتے ہیں؛ خالی جگہ والے آرگیومنٹ کو ڈبل کوٹس میں رکھیں۔</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>_اپ ڈیٹس</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>جب تک آپ یہاں پتہ درج نہ کریں، Velocity کسی اپ ڈیٹ سرور سے رابطہ نہیں کرتا۔ اپ ڈیٹ صرف تب انسٹال ہوتی ہے جب وہ اس پروگرام میں موجود ناشر کی کلید سے دستخط شدہ ہو اور ڈاؤن لوڈ شدہ انسٹالر دستخط شدہ سائز اور SHA-256 سے ملتا ہو۔</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>اپ ڈیٹ کا _پتہ</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>اپ ڈیٹ کا پتہ</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>جب آپ جانچ کے بٹن پر کلک کرتے ہیں، یا اگر آپ نیچے اجازت دیں تو ہفتے میں ایک بار، Velocity اپنے GitHub اجرا میں نیا ورژن تلاش کرتا ہے۔ آپ کے بارے میں کچھ نہیں بھیجا جاتا۔ اپ ڈیٹ صرف تب انسٹال ہوتی ہے جب وہ اس پروگرام میں موجود ناشر کی کلید سے دستخط شدہ ہو اور ڈاؤن لوڈ شدہ انسٹالر دستخط شدہ سائز اور SHA-256 سے ملتا ہو۔</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>اپ ڈیٹ کا دوسرا _پتہ (خالی = GitHub)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>اپ ڈیٹ کا دوسرا پتہ</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>ہر ریلیز کے ساتھ شائع ہونے والی دستخط شدہ اپ ڈیٹ معلومات کا https:// پتہ۔</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>ہفتے میں ایک بار اپ ڈیٹس دیکھیں</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>ہفتے میں ایک بار خودکار طور پر اپ ڈیٹس _دیکھیں</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>_ابھی دیکھیں</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>اپ ڈیٹ _ڈاؤن لوڈ کریں</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_ابھی اپ ڈیٹ کریں</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>اپ ڈیٹ _انسٹال کریں</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>مجموعی پیش رفت</value></data>
@@ -515,12 +515,11 @@
   <data name="Updates_Checking" xml:space="preserve"><value>اپ ڈیٹس دیکھی جا رہی ہیں…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>Velocity {0} دستیاب ہے ({1})۔ آپ کے پاس {2} ہے۔</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} تازہ ترین ہے۔</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>Velocity {0} ڈاؤن لوڈ ہو رہا ہے…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Velocity {0} ڈاؤن لوڈ ہو رہا ہے… {1}%</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} ڈاؤن لوڈ اور تصدیق شدہ ہے۔ اپ ڈیٹ کے لیے اسے انسٹال کریں۔</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>اپ ڈیٹ کی جانچ ناکام ہوئی۔</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>آپ کے پاس Velocity {0} ہے۔</value></data>
   <data name="Updates_More" xml:space="preserve"><value>مزید: {0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>پہلے اپ ڈیٹ کا پتہ درج کریں۔</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity بند ہو جائے گا اور انسٹالر شروع ہوگا۔ جاری ڈاؤن لوڈ رک جائیں گے اور اپ ڈیٹ کے بعد جاری رہیں گے۔
 
 ابھی انسٹال کریں؟</value></data>
@@ -842,4 +841,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>باقی فائلیں</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>خرابی والی فائلیں</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>وقت</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Velocity {0} انسٹال ہو رہا ہے۔ Windows اجازت مانگے گا؛ پھر Velocity بند ہو کر دوبارہ کھلے گا۔</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>ٹرے میں چھوٹا کریں</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>چھوٹا کریں</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>ڈاؤن لوڈ ونڈو دکھائیں</value></data>
 </root>

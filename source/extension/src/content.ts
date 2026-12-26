@@ -56,6 +56,27 @@ document.addEventListener(
   true,
 );
 
+// A video player of real size (not an icon or a preview) in this page or in an
+// embedded frame (a YouTube or Vimeo video in an article): report it once per
+// address, and again when the video's length is known.
+let reported = "";
+const check = () => {
+  if (!/^https?:/.test(location.href)) return;
+  const player = Array.from(document.querySelectorAll("video")).find((v) => {
+    const r = v.getBoundingClientRect();
+    return r.width >= 200 && r.height >= 120 && (v.currentSrc !== "" || v.readyState > 0);
+  });
+  if (!player) return;
+  const seconds = Number.isFinite(player.duration) && player.duration > 0 ? Math.round(player.duration) : undefined;
+  const key = `${location.href} ${window.top === window ? "" : (seconds ?? "")}`;
+  if (reported === key) return;
+  reported = key;
+  chrome.runtime.sendMessage({ type: "page-video", seconds }).catch(() => {});
+};
+document.addEventListener("play", check, true);
+document.addEventListener("loadedmetadata", check, true);
+setInterval(check, 2000);
+
 if (window.top === window) {
   chrome.runtime.onMessage.addListener((msg: { type?: string; kind?: string }, sender) => {
     // Only the extension's own background script sends to content scripts.
@@ -71,21 +92,4 @@ if (window.top === window) {
     if (document.body) show();
     else document.addEventListener("DOMContentLoaded", show, { once: true });
   });
-
-  // A video player of real size (not an icon or a preview) on this page:
-  // report it once per address.
-  let reported = "";
-  const hasPlayer = () =>
-    Array.from(document.querySelectorAll("video")).some((v) => {
-      const r = v.getBoundingClientRect();
-      return r.width >= 200 && r.height >= 120 && (v.currentSrc !== "" || v.readyState > 0);
-    });
-  const check = () => {
-    if (reported === location.href || !/^https?:/.test(location.href) || !hasPlayer()) return;
-    reported = location.href;
-    chrome.runtime.sendMessage({ type: "page-video" }).catch(() => {});
-  };
-  document.addEventListener("play", check, true);
-  document.addEventListener("loadedmetadata", check, true);
-  setInterval(check, 2000);
 }

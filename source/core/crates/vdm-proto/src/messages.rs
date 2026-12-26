@@ -697,14 +697,14 @@ pub struct ScanSettings {
     pub args: Vec<String>,
 }
 
-/// Update checks. Nothing is contacted unless the user sets a server and
-/// either clicks "Check now" or turns on the weekly check.
+/// Update checks. Nothing is contacted unless the user clicks "Check now" or
+/// turns on the weekly check.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct UpdateSettings {
     /// Check once a week in the background.
     pub auto_check: bool,
-    /// Address of the signed update information (HTTPS); empty = none.
+    /// Address of the signed update information (HTTPS); empty = the project's releases on GitHub.
     pub url: String,
     pub channel: String,
 }
@@ -725,7 +725,7 @@ pub struct UpdateStatus {
     pub current_version: String,
     /// This build trusts at least one update key (otherwise checks are impossible).
     pub key_configured: bool,
-    /// idle | checking | available | up_to_date | downloading | ready | failed
+    /// idle | checking | available | up_to_date | downloading | ready | installing | failed
     pub state: String,
     /// Unix seconds of the last completed check (0 = never).
     pub checked_at: i64,

@@ -106,12 +106,20 @@ function message(list: HTMLElement, text: string, error = false): void {
   list.append(el("div", error ? "msg err" : "msg", text));
 }
 
+/** Velocity shows its download window instead of starting at once. */
+function opensWindow(result: unknown): boolean {
+  return [result].flat().some((r) => (r as { awaiting_confirmation?: boolean } | null)?.awaiting_confirmation === true);
+}
+
 async function download(picks: { id: number; selection: MediaSelection }[]): Promise<void> {
   const list = listArea();
   message(list, t("sending"));
   try {
-    for (const p of picks) await send({ type: "media-download", ...p });
+    let asks = false;
+    for (const p of picks) asks = opensWindow(await send({ type: "media-download", ...p, direct: picks.length > 1 })) || asks;
     list.replaceChildren();
+    // Velocity's own window says the rest.
+    if (asks) return list.remove();
     message(list, t("added"));
     setTimeout(() => root?.querySelector(".list")?.remove(), 2500);
   } catch (e) {
@@ -141,7 +149,45 @@ function allRow(list: HTMLElement, picks: { id: number; selection: MediaSelectio
   list.append(b, el("div", "sep"));
 }
 
-async function showMenu(item: DetectedMedia, fallback: DetectedMedia[] = []): Promise<void> {
+/** Length and address of the largest video on the page itself (frames report their own). */
+function playing(): { seconds?: number; src?: string } {
+  let best: HTMLVideoElement | undefined;
+  let area = 0;
+  document.querySelectorAll("video").forEach((v) => {
+    const r = v.getBoundingClientRect();
+    if (r.width * r.height > area) [best, area] = [v, r.width * r.height];
+  });
+  const seconds = best && Number.isFinite(best.duration) && best.duration > 0 ? best.duration : undefined;
+  return { seconds, src: best?.currentSrc || undefined };
+}
+
+type BestEntry = MenuEntry & { id: number; kind: DetectedMedia["kind"]; size?: number };
+
+/** The video on screen, from the best source the background script finds. */
+async function showBest(items: DetectedMedia[]): Promise<void> {
+  const list = listArea();
+  message(list, t("readingQualities"));
+  try {
+    const menu = await send<{ entries: BestEntry[]; message?: string; more?: number }>({ type: "media-best", ...playing() });
+    list.replaceChildren();
+    allRow(list, menu.entries.map((e) => ({ id: e.id, selection: e.selection })));
+    const title = document.title.trim() || location.hostname;
+    menu.entries.forEach((e, i) => row(list, i + 1, title, rowDetail(e, e), () => void download([{ id: e.id, selection: e.selection }])));
+    const page = items.find((m) => m.id === menu.more);
+    if (page) row(list, menu.entries.length + 1, t("moreQualities"), "", () => void showMenu(page));
+    if (menu.message) message(list, menu.message, menu.entries.length === 0);
+  } catch (e) {
+    list.replaceChildren();
+    message(list, e instanceof Error ? e.message : String(e), true);
+    const others = items.filter((m) => m.kind !== "page");
+    if (others.length) {
+      message(list, t("mediaOtherStreams"));
+      listItems(list, others);
+    }
+  }
+}
+
+async function showMenu(item: DetectedMedia): Promise<void> {
   const list = listArea();
   message(list, t("readingQualities"));
   try {
@@ -156,10 +202,6 @@ async function showMenu(item: DetectedMedia, fallback: DetectedMedia[] = []): Pr
   } catch (e) {
     list.replaceChildren();
     message(list, e instanceof Error ? e.message : String(e), true);
-    if (fallback.length) {
-      message(list, t("mediaOtherStreams"));
-      listItems(list, fallback);
-    }
   }
 }
 
@@ -173,11 +215,7 @@ function listItems(list: HTMLElement, items: DetectedMedia[]): void {
 async function choose(): Promise<void> {
   const items = await send<DetectedMedia[]>({ type: "media-list" });
   if (items.length === 0) return;
-  // The page's own video first (all qualities); if the site cannot be read,
-  // the streams and files the page loaded are offered instead.
-  const page = items.find((m) => m.kind === "page");
-  const others = items.filter((m) => m.kind !== "page");
-  if (page) return showMenu(page, others);
+  if (items.some((m) => m.kind !== "file")) return showBest(items);
   if (items.length === 1) return showMenu(items[0]!);
   listItems(listArea(), items);
 }

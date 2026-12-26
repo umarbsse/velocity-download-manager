@@ -1419,17 +1419,10 @@ async fn update_check_download_install_and_virus_scan() {
     let mut c = Client::connect(&core).await;
     c.call(json!({"type": "subscribe"})).await;
 
-    // Nothing is contacted until an address is set.
+    // Nothing is contacted until the user asks for it.
     let r = c.call(json!({"type": "update_status"})).await;
     assert_eq!(r["result"]["key_configured"], true, "{r}");
     assert_eq!(r["result"]["state"], "idle");
-    let r = c.call(json!({"type": "update_check"})).await;
-    assert_eq!(r["result"]["state"], "failed");
-    assert!(r["result"]["error"]
-        .as_str()
-        .unwrap()
-        .contains("No update address"));
-
     let mut s = c.call(json!({"type": "get_settings"})).await["result"].clone();
     s["updates"]["url"] = json!(server.url("/static/update.json"));
     s["scan"] =
@@ -1492,6 +1485,20 @@ async fn update_check_download_install_and_virus_scan() {
     assert_eq!(r["ok"], false, "{r}");
     assert!(r["error"].as_str().unwrap().contains("does not match"));
     assert!(!marker.exists(), "the tampered installer must not run");
+
+    // Refused by the user (the installer ends with an error): Velocity stays.
+    let refuse = data.path().join("installer-args.txt.fail");
+    std::fs::write(&refuse, "").unwrap();
+    let r = c.call(json!({"type": "update_download"})).await;
+    assert_eq!(r["ok"], true, "{r}");
+    c.wait_event(update_state("ready")).await;
+    let r = c.call(json!({"type": "update_install"})).await;
+    assert_eq!(r["ok"], true, "{r}");
+    c.wait_event(update_state("installing")).await;
+    let back = c.wait_event(update_state("ready")).await;
+    assert!(back["status"]["error"].is_string(), "{back}");
+    std::fs::remove_file(&refuse).unwrap();
+    std::fs::remove_file(&marker).unwrap();
 
     // Download again and install: the installer runs with silent switches and
     // vdmcore exits.
@@ -1709,6 +1716,19 @@ async fn site_video_through_ytdlp_with_expired_address_refresh() {
     let path = done["download"]["final_path"].as_str().unwrap().to_owned();
     assert!(std::fs::read(&path).unwrap() == vdm_testserver::expected_bytes(79, 0, 0, 400_000));
 
+    // Picked in the browser's video panel: the download window is asked for
+    // like for any file, and learns the name and size before it starts.
+    let picked = json!({"url": page2, "page_media": told, "page_title": "Tab title", "media": {"source": "site", "video": "hd"}});
+    let r = c.call(json!({"type": "browser_add", "add": picked})).await;
+    assert_eq!(r["result"]["awaiting_confirmation"], true, "{r}");
+    let p = c.call(json!({"type": "take_pending_adds"})).await;
+    let add = p["result"][0]["add"].clone();
+    assert_eq!(add["page_media"], told, "kept for the download");
+    assert_eq!(add["media"]["video"], "hd");
+    let r = c.call(json!({"type": "probe_url", "add": add})).await;
+    assert_eq!(r["result"]["file_name"], "AC_DC_ Live.mp4", "{r}");
+    assert_eq!(r["result"]["category"], "Video", "{r}");
+
     // A list without addresses (YouTube): shown at once, the choice is matched
     // to what yt-dlp reports.
     std::fs::write(&answer, ytdlp_json(server.url("/file/2500000?seed=77"))).unwrap();
@@ -1731,6 +1751,58 @@ async fn site_video_through_ytdlp_with_expired_address_refresh() {
     let done = c.wait_event(changed_with_status(id, "completed")).await;
     let path = done["download"]["final_path"].as_str().unwrap().to_owned();
     assert_eq!(std::fs::metadata(&path).unwrap().len(), 2_500_000);
+
+    // A site that turns programs away is asked again as a browser, then with
+    // the cookies the browser sent; the cookie file is gone afterwards.
+    let (log, need) = (
+        data.path().join("ytdlp.json.log"),
+        data.path().join("ytdlp.json.need"),
+    );
+    let calls = |log: &std::path::Path| -> Vec<String> {
+        let t = std::fs::read_to_string(log).unwrap();
+        std::fs::write(log, "").unwrap();
+        t.lines().map(str::to_owned).collect()
+    };
+    std::fs::write(&log, "").unwrap();
+    std::fs::write(&need, "--impersonate").unwrap();
+    let probe = |url: &str| json!({"type": "media_probe", "add": {"url": url, "referer": "https://blog.test/", "cookie": "sid=1", "media": {"source": "site"}}});
+    let info = c.call(probe("https://video.test/watch?v=4")).await;
+    assert_eq!(info["ok"], true, "{info}");
+    let l = calls(&log);
+    assert_eq!(l.len(), 2, "{l:?}");
+    assert!(l
+        .iter()
+        .all(|a| a.contains("Referer:https://blog.test/") && !a.contains("--cookies")));
+    std::fs::write(&need, "--cookies").unwrap();
+    let info = c.call(probe("https://video.test/watch?v=5")).await;
+    assert_eq!(info["ok"], true, "{info}");
+    let l = calls(&log);
+    assert_eq!(l.len(), 3, "{l:?}");
+    assert!(
+        l[2].contains(".video.test") && l[2].contains("sid"),
+        "{l:?}"
+    );
+    let jar = l[2]
+        .split("--cookies ")
+        .nth(1)
+        .unwrap()
+        .split(".txt")
+        .next()
+        .unwrap();
+    assert!(!std::path::Path::new(&format!("{jar}.txt")).exists());
+    std::fs::remove_file(&need).unwrap();
+
+    // YouTube addresses that refuse the end of the file: the page is read again.
+    let youtube = |v: &str| json!({"type": "media_probe", "add": {"url": format!("https://{}/watch?v={v}", "www.youtube.com"), "media": {"source": "site"}}});
+    assert_eq!(c.call(youtube("aaaaaaaaaaa")).await["ok"], true);
+    assert_eq!(calls(&log).len(), 1, "good addresses: read once");
+    std::fs::write(
+        &answer,
+        ytdlp_json(server.url("/expiring/2500000?seed=77&exp=1")),
+    )
+    .unwrap();
+    assert_eq!(c.call(youtube("bbbbbbbbbbb")).await["ok"], true);
+    assert_eq!(calls(&log).len(), 4, "three more tries, then as it is");
 
     // A page yt-dlp cannot read: its error reaches the user.
     std::fs::remove_file(&answer).unwrap();

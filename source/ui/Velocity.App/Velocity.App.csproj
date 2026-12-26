@@ -10,7 +10,7 @@
     <RootNamespace>Velocity.App</RootNamespace>
     <ApplicationIcon>..\..\assets\velocity.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.7.3</Version>
+    <Version>0.7.4</Version>
     <Product>Velocity Download Manager</Product>
     <Company>Velocity Download Manager contributors</Company>
     <!-- WPF0001: ThemeMode (Fluent theme) is marked experimental in .NET 10. -->

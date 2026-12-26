@@ -147,6 +147,11 @@ impl Engine {
         &self.limits
     }
 
+    /// The same settings and limits, saving progress elsewhere.
+    pub fn with_persist(&self, persist: Arc<dyn Persist>) -> Self {
+        Engine::with_limits(self.cfg.clone(), persist, self.limits.clone())
+    }
+
     fn make_shared(&self, state: DownloadState) -> Arc<Shared> {
         self.make_shared_with(state, self.cfg.clone())
     }
@@ -171,6 +176,7 @@ impl Engine {
             file: Mutex::new(None),
             stop: AtomicBool::new(false),
             alive: AtomicUsize::new(0),
+            buffered: Default::default(),
         })
     }
 
@@ -312,6 +318,10 @@ impl Engine {
         let sh = self.make_shared(st);
         let mut easy = Easy::new();
         configure(&mut easy, &sh, url, None, None).map_err(|e| DownloadError::from_curl(&e))?;
+        // Someone is waiting for the menu: a server that does not answer is given up early.
+        easy.connect_timeout(self.cfg.connect_timeout.min(Duration::from_secs(10)))
+            .and_then(|()| easy.low_speed_time(self.cfg.stall_timeout.min(Duration::from_secs(15))))
+            .map_err(|e| DownloadError::from_curl(&e))?;
         let head = RefCell::new(HeadParser::new(url));
         let body = RefCell::new(Vec::new());
         let res = {
@@ -340,6 +350,32 @@ impl Engine {
             String::from_utf8_lossy(&body.into_inner()).into_owned(),
             h.effective_url,
         ))
+    }
+
+    /// HTTP status for a few bytes at `offset`; `None` when there is no answer.
+    pub fn part_status(
+        &self,
+        request: &crate::types::Request,
+        url: &str,
+        offset: u64,
+    ) -> Option<u32> {
+        let mut st = DownloadState::new(url, std::env::temp_dir());
+        st.request = request.clone();
+        let sh = self.make_shared(st);
+        let mut easy = Easy::new();
+        let range = format!("bytes={offset}-{}", offset + 99);
+        configure(&mut easy, &sh, url, Some(range), None).ok()?;
+        easy.timeout(Duration::from_secs(8)).ok()?;
+        let head = RefCell::new(HeadParser::new(url));
+        {
+            let mut t = easy.transfer();
+            t.header_function(|l| head.borrow_mut().line(l)).ok()?;
+            // Enough: a server that sends the whole file is cut off.
+            t.write_function(|d| Ok(if d.len() > 100 { 0 } else { d.len() }))
+                .ok()?;
+            let _ = t.perform();
+        }
+        head.into_inner().complete.map(|h| h.status)
     }
 
     /// Size of `url` from a one-byte range request; `None` when the server does
@@ -474,7 +510,17 @@ struct EngineFetch<'a> {
 
 impl crate::media::plan::Fetch for EngineFetch<'_> {
     fn fetch(&self, url: &str) -> Result<(String, String), DownloadError> {
-        self.engine.fetch_text(self.request, url)
+        // One slow or failed answer must not cost the whole video.
+        let mut tries = 0;
+        loop {
+            match self.engine.fetch_text(self.request, url) {
+                Err(e) if e.is_transient() && tries < 2 => {
+                    tries += 1;
+                    std::thread::sleep(Duration::from_millis(400 * tries));
+                }
+                r => return r,
+            }
+        }
     }
     fn size(&self, url: &str) -> Option<u64> {
         self.engine.ranged_size(self.request, url)
@@ -528,7 +574,8 @@ impl DownloadHandle {
                 } else {
                     total
                 },
-                downloaded: bytes,
+                // Pieces on their way count too, so the numbers move steadily.
+                downloaded: bytes + self.shared.buffered.load(Ordering::SeqCst),
                 connections: self.shared.alive.load(Ordering::SeqCst),
                 segments: Vec::new(),
             };
@@ -594,6 +641,8 @@ pub(crate) struct Shared {
     file: Mutex<Option<Arc<File>>>,
     stop: AtomicBool,
     pub(crate) alive: AtomicUsize,
+    /// Media bytes received but not yet written in order.
+    pub(crate) buffered: std::sync::atomic::AtomicU64,
 }
 
 impl Inner {
@@ -1400,6 +1449,32 @@ fn read_exact_at(f: &File, mut buf: &mut [u8], mut off: u64) -> std::io::Result<
     Ok(())
 }
 
+/// Both addresses belong to one site: the same host, or hosts of one domain.
+fn same_site(a: &str, b: &str) -> bool {
+    let host = |u: &str| {
+        url::Url::parse(u)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+    };
+    let (Some(a), Some(b)) = (host(a), host(b)) else {
+        return false;
+    };
+    if a == b {
+        return true;
+    }
+    if a.parse::<std::net::Ipv4Addr>().is_ok() || a.starts_with('[') {
+        return false;
+    }
+    let shared: Vec<&str> = a
+        .rsplit('.')
+        .zip(b.rsplit('.'))
+        .take_while(|(x, y)| x == y)
+        .map(|(x, _)| x)
+        .collect();
+    // "co.uk" and "com.au" are not a site of their own.
+    shared.len() > 2 || (shared.len() == 2 && shared[1].len() > 3)
+}
+
 pub(crate) fn configure(
     easy: &mut Easy,
     sh: &Shared,
@@ -1460,7 +1535,16 @@ pub(crate) fn configure(
         list.append(&format!("{k}: {v}"))?;
     }
     // Sent as a header (not CURLOPT_COOKIE) so libcurl drops it on cross-host redirects.
-    if let Some(c) = req.cookie.as_deref().filter(|c| !c.contains(['\r', '\n'])) {
+    // The page's cookies belong to the page's site: video servers elsewhere never get them.
+    let own = req
+        .headers
+        .iter()
+        .any(|(k, _)| k.trim().eq_ignore_ascii_case("cookie"));
+    if let Some(c) = req
+        .cookie
+        .as_deref()
+        .filter(|c| !own && !c.contains(['\r', '\n']) && same_site(&req.url, url))
+    {
         list.append(&format!("Cookie: {c}"))?;
     }
     if let Some(r) = range {
@@ -1839,6 +1923,29 @@ fn transfer_ftp(sh: &Shared, easy: &mut Easy, worker: usize, job: Job) -> XferOu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cookies_stay_on_their_site() {
+        assert!(same_site("https://a.test/x", "https://a.test/y"));
+        assert!(same_site(
+            "https://www.video.test/x",
+            "https://cdn.video.test/y"
+        ));
+        assert!(!same_site(
+            "https://www.video.test/",
+            "https://cdn.other.test/"
+        ));
+        assert!(!same_site(
+            "https://one.co.example/",
+            "https://two.co.example/"
+        ));
+        assert!(same_site(
+            "https://www.one.co.example/",
+            "https://v.one.co.example/"
+        ));
+        assert!(!same_site("http://127.0.0.1/", "http://10.0.0.1/"));
+        assert!(!same_site("nonsense", "https://a.test/"));
+    }
 
     #[test]
     fn backoff_grows_and_is_capped() {

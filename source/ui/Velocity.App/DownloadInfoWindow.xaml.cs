@@ -23,7 +23,7 @@ public partial class DownloadInfoWindow : Window
         _request = request;
         InitializeComponent();
         UrlBox.Text = request.Url;
-        _name = request.FileName is { Length: > 0 } n ? n : NameFromUrl(request.Url);
+        _name = request.FileName is { Length: > 0 } n ? n : request.Media is { } m ? VideoName(request, m) : NameFromUrl(request.Url);
         FillCategories(CategoryFor(_name));
         ShowType();
         PathBox.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) =>
@@ -40,6 +40,14 @@ public partial class DownloadInfoWindow : Window
     private static string NameFromUrl(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && Uri.UnescapeDataString(u.Segments.LastOrDefault() ?? "").Trim('/') is { Length: > 0 } s
             ? string.Concat(s.Split(Path.GetInvalidFileNameChars())) : "";
+
+    /// <summary>A video from the browser, until vdmcore knows its title.</summary>
+    private static string VideoName(AddRequest r, MediaSelection m)
+    {
+        string title = string.Concat((r.PageTitle ?? "").Split(Path.GetInvalidFileNameChars())).Trim();
+        string type = m.Container is { Length: > 0 } c ? c : m.AudioOnly ? "m4a" : App.Settings.Media.Container;
+        return $"{(title.Length > 0 ? title : "video")}.{type}";
+    }
 
     /// <summary>Category by file type; vdmcore decides the same way when nothing is chosen.</summary>
     private static string CategoryFor(string name)
@@ -156,7 +164,7 @@ public partial class DownloadInfoWindow : Window
         string path = PathBox.Text.Trim().Trim('"'), folder = FolderPart(path), name = Path.GetFileName(path);
         if (!Path.IsPathFullyQualified(folder)) { ShowError(Loc.T("AddUrl_FolderNotFull")); return; }
         string category = SelectedCategory;
-        bool ownName = name.Length > 0 && (_pathTouched || _request.FileName is { Length: > 0 } || name != NameFromUrl(_request.Url));
+        bool ownName = name.Length > 0 && (_pathTouched || _request.Media is not null || _request.FileName is { Length: > 0 } || name != NameFromUrl(_request.Url));
         var req = _request.CloneWith(r =>
         {
             r.DestDir = folder;
@@ -165,9 +173,12 @@ public partial class DownloadInfoWindow : Window
             r.Category = category;
             r.Description = DescriptionBox.Text.Trim() is { Length: > 0 } d ? d : null;
             r.Connections ??= App.Settings.DefaultConnections;
-            r.AllowDuplicate = App.Settings.DuplicateAction == "add";
+            r.AllowDuplicate = App.Settings.DuplicateAction == "add" || (r.Media is not null && r.AllowDuplicate);
         });
         IsEnabled = false;
+        // The addresses of a video may still have to be read.
+        string size = SizeText.Text;
+        if (req.Media is not null) SizeText.Text = Loc.T("Info_AskingServer");
         try
         {
             if (RememberBox.IsChecked == true && !folder.Equals(FolderOf(category), StringComparison.OrdinalIgnoreCase))
@@ -192,7 +203,7 @@ public partial class DownloadInfoWindow : Window
             DialogResult = true;
         }
         catch (CoreException ex) { ShowError(ex.Message); }
-        finally { IsEnabled = true; }
+        finally { IsEnabled = true; SizeText.Text = size; }
     }
 
     private void ShowError(string msg)

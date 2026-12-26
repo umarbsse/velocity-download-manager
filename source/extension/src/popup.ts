@@ -129,8 +129,9 @@ async function showMedia(): Promise<void> {
           const b = el("button", "", entry.detail ? `${entry.label} · ${entry.detail}` : entry.label);
           b.addEventListener("click", async () => {
             try {
-              await send({ type: "media-download", tabId, id: m.id, selection: entry.selection });
-              choices.replaceChildren(el("span", "muted", t("added")));
+              const r = await send<{ awaiting_confirmation?: boolean } | null>({ type: "media-download", tabId, id: m.id, selection: entry.selection });
+              // Velocity shows its download window then: nothing to add here.
+              choices.replaceChildren(...(r?.awaiting_confirmation ? [] : [el("span", "muted", t("added"))]));
             } catch (e) {
               choices.replaceChildren(el("span", "error", e instanceof Error ? e.message : String(e)));
             }

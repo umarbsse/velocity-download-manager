@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs::OpenOptions;
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -198,6 +198,34 @@ fn decrypt(mut data: Vec<u8>, key: &[u8; 16], iv: &[u8; 16]) -> Result<Vec<u8>, 
     Ok(data)
 }
 
+/// Bytes of a piece added to the progress; taken back when dropped, unless kept.
+struct Counted<'a> {
+    total: &'a AtomicU64,
+    mine: std::cell::Cell<u64>,
+}
+
+impl<'a> Counted<'a> {
+    fn new(total: &'a AtomicU64) -> Self {
+        Counted {
+            total,
+            mine: std::cell::Cell::new(0),
+        }
+    }
+    fn add(&self, n: u64) {
+        self.mine.set(self.mine.get() + n);
+        self.total.fetch_add(n, Ordering::SeqCst);
+    }
+    fn keep(self) {
+        self.mine.set(0);
+    }
+}
+
+impl Drop for Counted<'_> {
+    fn drop(&mut self) {
+        self.total.fetch_sub(self.mine.get(), Ordering::SeqCst);
+    }
+}
+
 struct Fetcher<'a> {
     sh: &'a Shared,
     keys: &'a Mutex<HashMap<String, [u8; 16]>>,
@@ -213,9 +241,16 @@ impl Fetcher<'_> {
     ) -> Result<Vec<u8>, DownloadError> {
         let r = range.map(|(o, l)| format!("bytes={o}-{}", o.saturating_add(l.max(1) - 1)));
         configure(easy, self.sh, url, r, None).map_err(|e| DownloadError::from_curl(&e))?;
+        // Pieces are asked for again: do not wait long for a server that does not answer.
+        let cfg = &self.sh.cfg;
+        easy.connect_timeout(cfg.connect_timeout.min(Duration::from_secs(10)))
+            .and_then(|()| easy.low_speed_time(cfg.stall_timeout.min(Duration::from_secs(20))))
+            .map_err(|e| DownloadError::from_curl(&e))?;
         let head = RefCell::new(HeadParser::new(url));
         let body = RefCell::new(Vec::new());
         let too_big = AtomicBool::new(false);
+        // Shown as progress while the piece arrives; taken back if it fails.
+        let counted = Counted::new(&self.sh.buffered);
         let res = {
             let mut t = easy.transfer();
             t.header_function(|l| head.borrow_mut().line(l))
@@ -227,6 +262,7 @@ impl Fetcher<'_> {
                     return Ok(0);
                 }
                 b.extend_from_slice(d);
+                counted.add(d.len() as u64);
                 Ok(d.len())
             })
             .map_err(|e| DownloadError::from_curl(&e))?;
@@ -272,6 +308,7 @@ impl Fetcher<'_> {
         let stop = || self.sh.stopping();
         self.sh.limits.global.consume(data.len() as u64, &stop);
         self.sh.limiter.consume(data.len() as u64, &stop);
+        counted.keep();
         Ok(data)
     }
 
@@ -282,6 +319,9 @@ impl Fetcher<'_> {
             return Ok(*k);
         }
         let data = self.get(easy, uri, None)?;
+        self.sh
+            .buffered
+            .fetch_sub(data.len() as u64, Ordering::SeqCst);
         let k: [u8; 16] = data
             .as_slice()
             .try_into()
@@ -298,8 +338,13 @@ impl Fetcher<'_> {
                 let data = self.get(easy, &seg.url, seg.range.map(|r| (r.offset, r.length)))?;
                 match &seg.key {
                     Some(k) => {
-                        let key = self.key(easy, &k.uri)?;
-                        decrypt(data, &key, &k.iv.unwrap_or([0; 16]))
+                        let raw = data.len() as u64;
+                        let plain = self
+                            .key(easy, &k.uri)
+                            .and_then(|key| decrypt(data, &key, &k.iv.unwrap_or([0; 16])));
+                        let len = plain.as_ref().map_or(0, |p| p.len() as u64);
+                        self.sh.buffered.fetch_sub(raw - len, Ordering::SeqCst);
+                        plain
                     }
                     None => Ok(data),
                 }
@@ -307,8 +352,9 @@ impl Fetcher<'_> {
             match attempt {
                 Ok(d) => return Ok(d),
                 Err(e)
-                    if e.is_transient()
-                        && failures < self.sh.cfg.max_retries
+                    if (e.is_transient() && failures < self.sh.cfg.max_retries
+                        // One server of many may refuse what the next one gives.
+                        || matches!(e, DownloadError::HttpStatus(401 | 403)) && failures < 2)
                         && !self.sh.stopping() =>
                 {
                     failures += 1;
@@ -445,6 +491,7 @@ fn download_track(
             }
             done += 1;
             total_bytes += data.len() as u64;
+            sh.buffered.fetch_sub(data.len() as u64, Ordering::SeqCst);
             written.store(done, Ordering::SeqCst);
             if let Some(m) = sh.lock().state.media.as_mut() {
                 m.progress[ti].done = done;
@@ -465,6 +512,7 @@ fn download_track(
     for h in handles {
         let _ = h.join();
     }
+    sh.buffered.store(0, Ordering::SeqCst);
     file.sync_data().map_err(|e| DownloadError::from_io(&e))?;
     save(sh)?;
     if let Some(e) = error {

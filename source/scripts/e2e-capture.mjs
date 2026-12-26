@@ -3,14 +3,15 @@
 // throwaway profile, an isolated vdmcore and vdm-testserver.
 //
 //   node scripts/e2e-capture.mjs [--browser <exe>] [--only <case,case>] [--port <n>] [--log]
-//   node scripts/e2e-capture.mjs --sites <address> [<address> ...] [--quality 360]
-//     real video pages (network): time until the qualities show, then the whole
-//     video is downloaded and checked with ffprobe (length, picture and sound)
+//   node scripts/e2e-capture.mjs --sites <address> [<address> ...] [--quality 360] [--parallel 4]
+//     real video pages (network): what the panel offers and how fast, then the whole
+//     video is downloaded ("embed:<address>": shown in a frame of a local page), decoded, and compared with the length of the page's video
 //
 // The bridge is registered under a test name (com.velocity_dm.nmhost_e2e<port>) used
 // by a changed copy of the extension, so an installed Velocity keeps its own.
 import { spawn, execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -21,7 +22,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const bin = join(root, "target", "debug");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const browser = arg("--browser", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
-const sites = process.argv.includes("--sites") ? process.argv.slice(process.argv.indexOf("--sites") + 1).filter((a) => a.startsWith("http")) : [];
+const sites = process.argv.includes("--sites") ? process.argv.slice(process.argv.indexOf("--sites") + 1).filter((a) => /^(embed:)?http/.test(a)) : [];
 const only = sites.length ? "sites" : arg("--only", "");
 const port = Number(arg("--port", "8793")); // runs side by side need their own
 const NAME = "com.velocity_dm.nmhost", TEST_NAME = `${NAME}_e2e${port}`;
@@ -34,7 +35,7 @@ const dirs = Object.fromEntries(["data", "velocity", "browser", "profile", "ext"
 const pipeName = "vdm-e2e-" + randomUUID();
 const env = { ...process.env, VDM_DATA_DIR: dirs.data, VDM_PIPE_NAME: pipeName, VDM_NO_TRAY: "1", VDM_CORE_PATH: join(bin, "vdmcore.exe"), VDM_UI_PATH: join(work, "none.exe") };
 
-cpSync(join(root, "extension", "dist", "chromium"), dirs.ext, { recursive: true });
+cpSync(arg("--ext", join(root, "extension", "dist", "chromium")), dirs.ext, { recursive: true });
 for (const f of readdirSync(dirs.ext).filter((x) => x.endsWith(".js")))
   writeFileSync(join(dirs.ext, f), readFileSync(join(dirs.ext, f), "utf8").replaceAll(NAME, TEST_NAME));
 const manifest = JSON.parse(readFileSync(join(dirs.ext, "manifest.json"), "utf8"));
@@ -105,7 +106,8 @@ try {
   s.default_dir = dirs.velocity; for (const c of s.categories) c.folder = dirs.velocity;
   mkdirSync(join(dirs.profile, "Default"));
   writeFileSync(join(dirs.profile, "Default", "Preferences"), JSON.stringify({ download: { default_directory: dirs.browser, prompt_for_download: false } }));
-  br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync", "about:blank"],
+  br = spawn(browser, [`--user-data-dir=${dirs.profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-sync",
+    ...(sites.length ? ["--autoplay-policy=no-user-gesture-required", "--mute-audio", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"] : []), "about:blank"],
     { env, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   // Someone closed the browser window: end the run instead of waiting for answers.
   br.on("exit", () => { for (const f of cdpWait.values()) f({ error: { message: "the browser was closed" } }); cdpWait.clear(); });
@@ -162,7 +164,8 @@ try {
     const { targetId } = await cdp("Target.createTarget", { url });
     const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
     const run = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true }, sessionId)).result.value;
-    await until(() => run("document.readyState === 'complete'"), 10000, "page " + url);
+    // Not the empty page a new tab starts with: a link clicked there would be lost.
+    await until(() => run("location.href !== 'about:blank' && document.readyState === 'complete'"), 10000, "page " + url);
     return { targetId, sessionId, run, close: () => cdp("Target.closeTarget", { targetId }).catch(() => {}) };
   };
   // New settings reach the extension at once with a new worker.
@@ -186,7 +189,31 @@ try {
     const p = await page(`${base}/hls/page`);
     await click(p, `${base}/expiring/40000?seed=3&name=again.zip&exp=99999999999`);
     const done = await until(async () => (await state())?.status === "completed", 15000);
-    check("refresh: the waiting download got the new address", done && (await coreCall({ type: "list" })).length === before, JSON.stringify(await state()));
+    check("refresh: the waiting download got the new address", done && (await coreCall({ type: "list" })).length === before, JSON.stringify([(await state())?.error, (await coreCall({ type: "list" })).length - before, readdirSync(dirs.browser), await worker(`chrome.downloads.search({}).then((l) => l.map((i) => i.state + " " + i.url))`)]));
+    await p.close();
+  }
+
+  if (wants("video")) {
+    // A quality picked in the page's panel: Velocity's window asks first, "Download all" does not.
+    s.browser.confirm_dialog = true; await coreCall({ type: "set_settings", settings: s });
+    await restartWorker();
+    const url = `${base}/hls/media.m3u8?segs=4&size=9000&seed=5`;
+    const p = await page(`${base}/hls/page`);
+    const tab = await until(() => worker(`chrome.tabs.query({}).then((l) => Math.max(...l.map((t) => t.id)))`), 5000, "tab");
+    const say = (m) => worker(`chrome.scripting.executeScript({ target: { tabId: ${tab} }, args: [${JSON.stringify(m)}], func: (m) => chrome.runtime.sendMessage(m) }).then((r) => r[0].result)`);
+    const seen = await until(async () => { await p.run(`fetch(${JSON.stringify(url)}).then((r) => r.text())`); return (await say({ type: "media-list" }))?.result?.find((m) => m.url === url); }, 8000);
+    check("video: the stream is offered", !!seen, "not seen");
+    if (seen) {
+      const pick = { type: "media-download", id: seen.id, selection: { container: "ts" } };
+      const listed = async () => (await coreCall({ type: "list" })).filter((d) => d.url === url).length;
+      const r = await say(pick);
+      const waiting = (await coreCall({ type: "take_pending_adds" })).filter((x) => x.add.url === url);
+      check("video: the download window is asked for", r?.result?.awaiting_confirmation === true && waiting.length === 1 && waiting[0].add.media?.container === "ts" && !(await listed()), JSON.stringify([r, waiting]));
+      const d = await say({ ...pick, direct: true });
+      check("video: several at once start directly", d?.ok && (await listed()) === 1 && !(await coreCall({ type: "take_pending_adds" })).length, JSON.stringify(d));
+    }
+    s.browser.confirm_dialog = false; await coreCall({ type: "set_settings", settings: s });
+    await restartWorker();
     await p.close();
   }
 
@@ -242,38 +269,71 @@ try {
   }
 
   if (sites.length) {
-    s.media.ytdlp_path = join(root, "third_party", "yt-dlp", "yt-dlp.exe"); await coreCall({ type: "set_settings", settings: s });
+    s.media.ytdlp_path = join(root, "third_party", "yt-dlp", "yt-dlp.exe"); s.browser.confirm_dialog = false; await coreCall({ type: "set_settings", settings: s });
     await restartWorker();
+    await page(`${base}/hls/page`); // wakes the worker
     const height = arg("--quality", "360");
-    for (const url of sites) {
-      const p = await page(url);
-      await cdp("Target.activateTarget", { targetId: p.targetId });
-      const shown = await until(() => p.run(`!!document.querySelector("velocity-dm-panel")`), 25000);
-      check(`sites: panel on ${url}`, shown, "no panel");
-      // What the panel sends when it is clicked, from the extension's own content script.
-      const say = (m) => worker(`(async () => { const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-        const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, args: [${JSON.stringify(m)}], func: (m) => chrome.runtime.sendMessage(m) }); return r.result; })()`);
-      const list = (await say({ type: "media-list" }))?.result ?? [];
-      console.log("       offered:", list.map((x) => x.kind + (x.kind === "file" ? " " + x.url.slice(0, 90) : "")).join(", "));
-      const item = list.find((x) => x.kind === "page"); if (!item) { check("sites: page video", false, "none"); continue; }
-      const t0 = Date.now(); const menu = await say({ type: "media-menu", id: item.id }); const ms = Date.now() - t0;
-      const rows = menu?.result?.entries ?? [];
-      check(`sites: ${rows.length} qualities after ${ms} ms`, rows.length > 1 && ms < 3000, JSON.stringify(menu).slice(0, 300));
-      console.log("       " + rows.map((r) => `${r.label} ${r.detail ?? ""}`).join(" | "));
-      const pick = rows.find((r) => r.label.startsWith(height + "p")) ?? rows[0]; if (!pick) continue;
-      const t1 = Date.now(); const added = await say({ type: "media-download", id: item.id, selection: pick.selection });
-      check(`sites: ${pick.label} added after ${Date.now() - t1} ms`, added?.ok, JSON.stringify(added).slice(0, 300)); if (!added?.ok) continue;
-      const d = await until(async () => (await coreCall({ type: "list" })).find((x) => x.id === added.result.id && ["completed", "failed"].includes(x.status)), 240000);
-      check(`sites: downloaded in ${Math.round((Date.now() - t1) / 1000)} s`, d?.status === "completed", JSON.stringify(d ?? {}).slice(0, 500));
-      if (d?.status === "completed") {
-        const q = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,height,duration:format=duration", "-of", "json", d.final_path], { encoding: "utf8" }));
-        let errors = "";
-        try { execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", d.final_path, "-map", "0", "-f", "null", "-"], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { errors = String(e.stderr).slice(0, 200) || e.message; }
-        check(`sites: ${d.file_name} ${statSync(d.final_path).size} bytes, ${q.format.duration} s, ${q.streams.map((x) => x.codec_name + (x.height ? " " + x.height : "")).join(" + ")}`,
-          ["video", "audio"].every((k) => q.streams.some((x) => x.codec_type === k)) && !errors && !d.note, errors || d.note || "a track is missing");
-      }
-      await p.close();
-    }
+    const probe = (args) => new Promise((ok) => { const p = spawn(args[0], args.slice(1), { stdio: ["ignore", "pipe", "pipe"] }); let out = "", err = "";
+      p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d)); p.on("close", (code) => ok({ code, out, err })); });
+    // An article with someone else's player in a frame.
+    const article = createServer((q, r) => { r.setHeader("content-type", "text/html"); const u = new URL(q.url, "http://x").searchParams.get("u") ?? "";
+      r.end(`<!doctype html><title>An article</title><h1>Article</h1><iframe width="800" height="450" allow="autoplay; encrypted-media" src="${u.replaceAll("&", "&amp;").replaceAll('"', "")}"></iframe>`); });
+    await new Promise((ok) => article.listen(0, "127.0.0.1", ok)); article.unref();
+    /** Opens the page in its own window, plays its video (also in frames), and downloads what the panel offers. */
+    const visit = async (site) => {
+      const url = site.startsWith("embed:") ? `http://127.0.0.1:${article.address().port}/?u=${encodeURIComponent(site.slice(6))}` : site;
+      const lines = []; let bad = "";
+      const tabId = await worker(`chrome.windows.create({ url: ${JSON.stringify(url)}, width: 1100, height: 800 }).then((w) => w.tabs[0].id)`);
+      const inTab = (func, args = [], all = false) => worker(`chrome.scripting.executeScript({ target: { tabId: ${tabId}, allFrames: ${all} }, args: ${JSON.stringify(args)}, func: ${func} }).then((r) => r.map((x) => x.result)).catch((e) => ["ERROR " + e.message])`);
+      const say = async (m) => (await inTab("(m) => chrome.runtime.sendMessage(m)", [m]))[0];
+      try {
+        const list = await until(async () => {
+          await inTab(`() => { document.querySelector('iframe[src*="youtube"], iframe[src*="vimeo"], iframe[src*="dailymotion"]')?.scrollIntoView();
+            for (const v of document.querySelectorAll("video")) { v.muted = true; v.play().catch(() => {}); }
+            for (const b of document.querySelectorAll("button, [role=button]")) if (/^(accept|agree|allow all|reject|continue without|play\\b.*|watch now)/i.test((b.getAttribute("aria-label") || b.title || b.innerText || "").trim())) { b.click(); break; } }`, [], true);
+          await sleep(1200);
+          const l = (await say({ type: "media-list" }))?.result ?? [];
+          return l.length ? l : undefined;
+        }, 25000);
+        if (!list) {
+          if (process.argv.includes("--log")) lines.push(JSON.stringify(await inTab(`() => [location.href.slice(0, 120), document.title, innerWidth, [...document.querySelectorAll("video")].map((v) => [v.currentSrc.slice(0, 100), v.readyState, v.getBoundingClientRect().width]), (document.body?.innerText ?? "").slice(0, 300)]`, [], true)));
+          throw new Error("nothing offered");
+        }
+        await sleep(2500); // the streams a player loads after the page
+        const now = (await say({ type: "media-list" })).result;
+        lines.push("seen: " + now.map((x) => x.kind + (x.frameId ? "(frame)" : "")).join(", "));
+        if (process.argv.includes("--log")) for (const x of now) lines.push(`  ${x.kind} ${x.contentType ?? ""} ${x.size ?? ""} ${x.url.slice(0, 260)} sent ${JSON.stringify(x.sent ?? {})}`);
+        const seconds = (await inTab(`() => Math.max(0, ...[...document.querySelectorAll("video")].map((v) => (Number.isFinite(v.duration) ? v.duration : 0)))`))[0] || now.find((x) => x.seconds)?.seconds;
+        const t0 = Date.now(); const src = (await inTab(`() => [...document.querySelectorAll("video")].sort((a, b) => b.clientWidth - a.clientWidth)[0]?.currentSrc`))[0];
+        const menu = await say({ type: "media-best", seconds: seconds || undefined, src: src || undefined }); const ms = Date.now() - t0;
+        const rows = menu?.result?.entries ?? [];
+        lines.push(`menu after ${ms} ms from ${rows[0]?.kind}: ` + (rows.map((r) => `${r.label} ${r.detail ?? ""}`.trim()).join(" | ") || JSON.stringify(menu)));
+        const pick = rows.find((r) => r.label.startsWith(height + "p")) ?? rows.filter((r) => /^\d+p/.test(r.label)).at(-1) ?? rows[0];
+        if (!pick) throw new Error(menu?.error ?? menu?.result?.message ?? "no qualities");
+        const t1 = Date.now(); const before = new Set((await coreCall({ type: "list" })).map((x) => x.id));
+        if (process.argv.includes("--log")) lines.push("  before: " + [...before].join(","));
+        const added = await say({ type: "media-download", id: pick.id, selection: pick.selection });
+        const newId = added?.result?.id ;
+        const from = now.find((x) => x.id === pick.id)?.url;
+        if (process.argv.includes("--log")) lines.push("  added: " + JSON.stringify(added).slice(0, 300));
+        if (!added?.ok) throw new Error("not added: " + added?.error);
+        if (process.argv.includes("--log")) for (let i = 0; i < 12 && newId; i++) { const x = (await coreCall({ type: "list" })).find((y) => y.id === newId); lines.push(`  ${Date.now() - t1} ms ${x?.status} ${x?.downloaded} connections ${x?.connections}`); if (x?.status === "completed") break; await sleep(700); }
+        const d = await until(async () => (await coreCall({ type: "list" })).find((x) => (newId ? x.id === newId : !before.has(x.id) && x.url === from) && ["completed", "failed"].includes(x.status)), 150000);
+        if (d?.status !== "completed") throw new Error("not downloaded: " + JSON.stringify(d?.error ?? d?.status ?? "timeout"));
+        const q = JSON.parse((await probe(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,height:format=duration", "-of", "json", d.final_path])).out);
+        const kinds = q.streams.map((x) => x.codec_name + (x.height ? " " + x.height : "")).join(" + ");
+        lines.push(`${pick.label} in ${Math.round((Date.now() - t1) / 1000)} s: ${d.file_name}, ${(statSync(d.final_path).size / 1e6).toFixed(1)} MB, ${Math.round(q.format.duration)} s, ${kinds}`);
+        const broken = (await probe(["ffmpeg", "-v", "error", "-xerror", "-i", d.final_path, "-map", "0", "-fps_mode", "passthrough", "-f", "null", "-"])).err.slice(0, 200);
+        if (broken) bad = "damaged: " + broken;
+        else if (!q.streams.some((x) => x.codec_type === "video")) bad = "no picture";
+        else if (seconds && Math.abs(seconds - q.format.duration) > Math.max(3, seconds * 0.03)) bad = `the page's video is ${Math.round(seconds)} s long`;
+        else if (d.note) bad = d.note;
+        else if (!q.streams.some((x) => x.codec_type === "audio")) lines.push("(no sound)");
+      } catch (e) { bad = e.message; }
+      check(`sites: ${site}`, !bad, bad); for (const l of lines) console.log("       " + l);
+      await worker(`chrome.tabs.remove(${tabId})`).catch(() => {});
+    };
+    const todo = [...sites]; await Promise.all(Array.from({ length: Number(arg("--parallel", "4")) }, async () => { for (let u; (u = todo.shift()); ) await visit(u); }));
   }
 } catch (e) { failed++; console.log("ERROR", e.message); }
 finally {

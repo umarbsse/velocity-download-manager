@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classify, isStreamPiece, menuFor } from "../src/media.ts";
-import { facebookFile, facebookMedia, facebookTitle, isoSeconds, readableSite, youtubeMedia } from "../src/pagemedia.ts";
+import { facebookFile, facebookMedia, facebookTitle, isoSeconds, objectAfter, readableSite, vimeoPlayer, vimeoStreams, youtubeMedia } from "../src/pagemedia.ts";
 
 const cdn = "https://video-x.xx.fbcdn.net/o1/v/t2";
 const feed = "https://www.facebook.com/?sk=h_chr";
@@ -12,6 +12,7 @@ const manifest = `<?xml version="1.0"?><MPD type="static" mediaPresentationDurat
 
 test("only known sites are read", () => {
   assert.equal(readableSite("https://www.youtube.com/watch?v=1"), "youtube");
+  assert.equal(readableSite("https://www.youtube-nocookie.com/embed/1"), "youtube");
   assert.equal(readableSite("https://www.facebook.com/"), "facebook");
   assert.equal(readableSite("https://notfacebook.com/"), null);
   assert.equal(readableSite("http://www.facebook.com/"), null);
@@ -72,4 +73,30 @@ test("pieces of Facebook and Instagram videos are never offered as files", () =>
   const tag = btoa(JSON.stringify({ vencode_tag: "dash_r2av1-r1gen2vp9-adv_q80" }));
   assert.ok(isStreamPiece(`https://scontent.cdninstagram.com/v.mp4?efg=${encodeURIComponent(tag)}`));
   assert.ok(!isStreamPiece(`${cdn}/hd.mp4?efg=${encodeURIComponent(btoa('{"vencode_tag":"progressive_h264-basic"}'))}`));
+});
+
+test("vimeo: the player's address of a video page", () => {
+  assert.equal(vimeoPlayer("https://vimeo.com/22439234"), "https://player.vimeo.com/video/22439234");
+  assert.equal(vimeoPlayer("https://vimeo.com/channels/staffpicks/22439234?x=1"), "https://player.vimeo.com/video/22439234");
+  assert.equal(vimeoPlayer("https://www.vimeo.com/22439234/abcdef1234"), "https://player.vimeo.com/video/22439234?h=abcdef1234");
+  assert.equal(vimeoPlayer("https://player.vimeo.com/video/22439234?h=1"), "https://player.vimeo.com/video/22439234?h=1");
+  for (const no of ["https://vimeo.com/", "https://vimeo.com/features", "http://vimeo.com/22439234", "https://notvimeo.com/22439234", "https://vimeo.com.evil.test/22439234", "x"])
+    assert.equal(vimeoPlayer(no), undefined, no);
+});
+
+test("vimeo: streams from the player's settings, only on Vimeo's own servers", () => {
+  const hls = {
+    default_cdn: "b",
+    cdns: {
+      a: { url: "https://a.vimeocdn.com/x.m3u8" },
+      b: { avc_url: "https://b.vimeocdn.com/avc.m3u8", url: "https://b.vimeocdn.com/all.m3u8" },
+      c: { avc_url: "https://evil.test/x.m3u8", url: "http://c.vimeocdn.com/x.m3u8" },
+    },
+  };
+  const page = `<script>window.playerConfig = ${JSON.stringify({ t: 'a "quoted" }{', request: { files: { hls } } })}; var other = {}</script>`;
+  assert.deepEqual(vimeoStreams(objectAfter(page, "playerConfig")), ["https://b.vimeocdn.com/avc.m3u8", "https://a.vimeocdn.com/x.m3u8"]);
+  assert.deepEqual(vimeoStreams(undefined), []);
+  assert.deepEqual(vimeoStreams({ request: { files: { hls: { cdns: 3 } } } }), []);
+  assert.equal(objectAfter("playerConfig = {broken", "playerConfig"), undefined);
+  assert.equal(objectAfter("nothing", "playerConfig"), undefined);
 });

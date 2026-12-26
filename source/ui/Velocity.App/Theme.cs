@@ -79,13 +79,17 @@ public static class Theme
 
     private static void SetBrushes(ResourceDictionary r, bool classic, bool contrast)
     {
-        string[] names = ["Surface", "Page", "Edge", "GridLine", "Sunken", "Link", "Rows", "RowsText", "Accent"];
+        string[] names = ["Surface", "Page", "Edge", "GridLine", "Sunken", "Link", "Rows", "RowsText", "Accent", "Caption", "CaptionText", "CaptionHover"];
         foreach (var n in names) r.Remove("Vdm." + n);
         // The layouts also use Windows' own colours, which stay light in the dark theme.
         (object Key, byte Level)[] system = [(SystemColors.WindowBrushKey, 0x1E), (SystemColors.ControlBrushKey, 0x3A),
             (SystemColors.WindowTextBrushKey, 0xFF), (SystemColors.ControlTextBrushKey, 0xFF), (SystemColors.GrayTextBrushKey, 0x9A)];
         foreach (var (key, _) in system) r.Remove(key);
-        if (classic && !contrast) return; // from Classic.xaml
+        // The title bar of the download window, like Windows' own.
+        r["Vdm.Caption"] = contrast ? SystemColors.ActiveCaptionBrush : Dark((byte)(classic ? 0xF3 : 0x20));
+        r["Vdm.CaptionText"] = contrast ? SystemColors.ActiveCaptionTextBrush : Dark((byte)(classic ? 0x1A : 0xFF));
+        r["Vdm.CaptionHover"] = contrast ? SystemColors.InactiveCaptionBrush : Dark((byte)(classic ? 0xE0 : 0x3A));
+        if (classic && !contrast) return; // the rest is in Classic.xaml
         if (!contrast) foreach (var (key, level) in system) r[key] = Dark(level);
         static Brush Dark(byte v) => new SolidColorBrush(Color.FromRgb(v, v, v));
         r["Vdm.Surface"] = contrast ? SystemColors.WindowBrush : Dark(0x26);

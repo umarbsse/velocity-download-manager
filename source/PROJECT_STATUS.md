@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-24
+Last updated: 2026-12-26
 
 The repository was split into `source/` (this folder) and `installer/` (built
 installer and user instructions; formerly `release/`) on 2026-12-22. Older
@@ -18,11 +18,46 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.3 — Delete also deletes the files (2026-12-24)
+## Last verified change: 0.7.4 — updates from GitHub, video dialog, tray (2026-12-26)
+
+- Updates: `update.rs` reads `update.json` of the latest GitHub release (constant
+  `RELEASES`, the only built-in address). Trusted key: `installer/update.pub`;
+  private key: `%USERPROFILE%\.velocity-release\update.key` on the publisher's
+  computer, never in the repository. `build-release.ps1` writes `update.json`:
+  every release must carry it. vdmcore keeps running until the installer closes
+  it. 0.7.3 and older have no key: they need one manual installation.
+- Videos from the panel go through `browser_add`; `probe_url` answers for videos.
+- `ProgressWindow` draws its own title bar (`WindowChrome`) for the tray button;
+  `DownloadTray.cs` is its icon.
+- ui-smoke covers all three (update with a stand-in installer), `e2e-capture`
+  has the case `video`. Not tested: Windows' permission question during a real update.
+- Passing: Rust 290, .NET 84, extension 51, clippy, fmt, check-source, network-audit,
+  ui-smoke, ui-menus (also with the release programs), ui-a11y, ui-l10n, all e2e-capture cases,
+  test-uninstall, test-installer-move; the release vdmcore read, downloaded and
+  verified an update signed with the real key. `test-installer.ps1` not run: it
+  refuses while Velocity is installed on the computer.
+
+## Also in 0.7.4: video sites and copied links (2026-12-24)
+
+- Extension: `bestMenu` in `background.ts` picks the stream; players in frames;
+  `vimeoPlayer`/`vimeoStreams`. Do not use `extraHeaders` in `webRequest`: Chrome
+  then no longer wakes the sleeping worker (found by `e2e-capture.mjs`).
+- vdmcore: `clipboard.rs` (test in its own window station: `tests/clipboard.rs`),
+  yt-dlp retries in `read_site_as`, `whole_files` for YouTube addresses.
+- Real pages in Chrome 159 (`e2e-capture.mjs --sites`, downloaded, decoded and
+  length compared): YouTube (watch, Shorts, embedded, nocookie), Vimeo (page and
+  embedded), TED, PeerTube, streamable, ok.ru, rutube, archive.org, media.ccc.de,
+  videojs.com, plyr.io, hls.js demo, w3schools.
+- Not working or not tested: Dailymotion (its player did not start in the test
+  browser); Facebook, Instagram, TikTok, X and Reddit pages (not reachable from this
+  network on that day); Vimeo later asked the test browser for a human check; IMDb
+  likewise; Firefox; dropping a labelled link with the mouse.
+
+## Earlier change: 0.7.3 — Delete also deletes the files (2026-12-24)
 
 - `Manager::remove` reports files that could not be deleted. Tested in
-  `service.rs` (locked file) and `ui-menus.ps1` (Delete passed in the real window;
-  the added "Remove from list only" case could not run yet: the screen was locked).
+  `service.rs` (locked file) and `ui-menus.ps1` (Delete and
+  "Remove from list only" in the real window).
 
 ## Earlier change: 0.7.2 — faster and complete site videos (2026-12-24)
 

@@ -383,9 +383,6 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
                     <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,10"
                                Text="{local:T Options_VelocityContactsNoUpdateServerUnless}" />
-                    <Label Content="{local:T Options_UpdateAddress}" Target="{Binding ElementName=UpdateUrlBox}" Padding="0,0,0,4" />
-                    <TextBox x:Name="UpdateUrlBox" AutomationProperties.Name="{local:T Options_UpdateAddress2}"
-                             ToolTip="{local:T Options_HttpsAddressOfTheSignedUpdate}" />
                     <CheckBox x:Name="UpdateAutoBox" Margin="4,8" AutomationProperties.Name="{local:T Options_CheckForUpdatesOnceAWeek}"><AccessText TextWrapping="Wrap" Text="{local:T Options_CheckForUpdatesAutomaticallyOnceA}" /></CheckBox>
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <Button x:Name="CheckUpdateButton" Content="{local:T Options_CheckNow}" MinWidth="110" Click="OnCheckUpdates" />
@@ -395,6 +392,9 @@
                     <TextBlock x:Name="UpdateStateText" Margin="0,8,0,4" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     <TextBox x:Name="UpdateNotesBox" IsReadOnly="True" TextWrapping="Wrap" Height="120" VerticalScrollBarVisibility="Auto"
                              AutomationProperties.Name="{local:T Options_ReleaseNotes}" Visibility="Collapsed" />
+                    <Label Content="{local:T Options_UpdateAddress}" Target="{Binding ElementName=UpdateUrlBox}" Padding="0,0,0,4" Margin="0,12,0,0" />
+                    <TextBox x:Name="UpdateUrlBox" AutomationProperties.Name="{local:T Options_UpdateAddress2}"
+                             ToolTip="{local:T Options_HttpsAddressOfTheSignedUpdate}" />
                 </StackPanel></ScrollViewer>
             </TabItem>
         </TabControl>

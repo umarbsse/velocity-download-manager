@@ -17,17 +17,22 @@ import {
 import { addDownloads, callHost, getConfig, HostError, rememberedConfig, setConfigListener, type PingResult } from "./native.ts";
 import {
   addDetection,
+  bestStream,
   classify,
   fileType,
   headerValue,
   menuFor,
+  playingFile,
   primary,
   sizeFromHeaders,
   type DetectedMedia,
   type MediaInfo,
   type MediaSelection,
+  usualHeaders,
+  type MenuEntry,
+  type ProbedStream,
 } from "./media.ts";
-import { pageMedia, readableSite, readPlayer, type PageMedia } from "./pagemedia.ts";
+import { objectAfter, pageMedia, readableSite, readPlayer, vimeoPlayer, vimeoStreams, type PageMedia } from "./pagemedia.ts";
 
 import { proxyFromRequest, proxyFromSettings, type FirefoxProxyInfo, type ProxyValue } from "./proxy.ts";
 
@@ -379,8 +384,24 @@ if (!determining) {
   );
 }
 
+// Firefox: Referer and Origin as the browser sent them, until the answer arrives (Chromium: `usualHeaders`).
+const sentHeaders = new Map<string, { referer?: string; origin?: string }>();
+const MEDIA_REQUESTS: `${chrome.webRequest.ResourceType}`[] = ["media", "xmlhttprequest", "other", "object", "sub_frame"];
+if (!determining)
+  chrome.webRequest.onSendHeaders.addListener(
+    (details): undefined => {
+      if (details.tabId < 0) return;
+      sentHeaders.delete(details.requestId);
+      sentHeaders.set(details.requestId, { referer: headerValue(details.requestHeaders, "referer"), origin: headerValue(details.requestHeaders, "origin") });
+      if (sentHeaders.size > 500) sentHeaders.delete(sentHeaders.keys().next().value!);
+    },
+    { urls: ["http://*/*", "https://*/*"], types: MEDIA_REQUESTS },
+    ["requestHeaders"],
+  );
+
 chrome.webRequest.onHeadersReceived.addListener(
   (details): undefined => {
+    const sent = determining ? usualHeaders(details.url, details.type, details.initiator) : sentHeaders.get(details.requestId);
     if (details.tabId < 0 || details.statusCode >= 400) return;
     const ct = headerValue(details.responseHeaders, "content-type");
     const size = sizeFromHeaders(details.responseHeaders);
@@ -396,6 +417,7 @@ chrome.webRequest.onHeadersReceived.addListener(
       contentType: ct,
       size,
       referer: d.initiator ?? d.documentUrl ?? d.originUrl,
+      sent,
       at: Date.now(),
     };
     void withTabLock(tabId, async () => {
@@ -405,7 +427,7 @@ chrome.webRequest.onHeadersReceived.addListener(
       await notifyPanel(tabId, list);
     });
   },
-  { urls: ["http://*/*", "https://*/*"], types: ["media", "xmlhttprequest", "other", "object", "sub_frame"] },
+  { urls: ["http://*/*", "https://*/*"], types: MEDIA_REQUESTS },
   ["responseHeaders"],
 );
 
@@ -416,14 +438,24 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
   if (change.status !== "loading") chrome.tabs.sendMessage(tabId, { type: "media-reset" }, { frameId: 0 }).catch(() => {});
 });
 
-/** The page shows a video player: offer the page's own video (read by yt-dlp in Velocity). */
-async function pageVideo(tab: chrome.tabs.Tab): Promise<void> {
-  const url = tab.url;
+/**
+ * The page, or a frame in it, shows a video player: offer its video (read by
+ * yt-dlp in Velocity). `frame.url` comes from the browser, not from the page.
+ */
+async function pageVideo(tab: chrome.tabs.Tab, frame: { id: number; url?: string }, seconds?: number): Promise<void> {
+  const url = frame.id === 0 ? tab.url : frame.url;
   if (tab.id === undefined || !url || !/^https?:/i.test(url) || tab.incognito) return;
   const tabId = tab.id;
-  const m: DetectedMedia = { id: nextMediaId++, url, kind: "page", referer: url, at: Date.now() };
+  const m: DetectedMedia = { id: nextMediaId++, url, kind: "page", referer: tab.url, frameId: frame.id, seconds, at: Date.now() };
   await withTabLock(tabId, async () => {
-    const list = addDetection(await tabMedia(tabId), m);
+    const known = await tabMedia(tabId);
+    const same = known.find((x) => x.kind === "page" && x.url === url);
+    if (same) {
+      same.seconds = seconds ?? same.seconds;
+      await chrome.storage.session.set({ [mediaKey(tabId)]: known });
+      return;
+    }
+    const list = addDetection(known, m);
     if (!list) return;
     await chrome.storage.session.set({ [mediaKey(tabId)]: list });
     await notifyPanel(tabId, list);
@@ -438,16 +470,20 @@ async function findMedia(tabId: number, id: number): Promise<DetectedMedia> {
 }
 
 async function mediaRequest(m: DetectedMedia, title: string | undefined, pageUrl: string | undefined) {
-  const [d] = await buildDownloads([m.url], pageUrl ?? m.referer, title);
+  let referer = m.sent ? m.sent.referer : (pageUrl ?? m.referer);
+  // Within one site the browser tells the whole address of the page.
+  if (pageUrl && referer === `${new URL(pageUrl).origin}/` && m.url.startsWith(referer)) referer = pageUrl;
+  const [d] = await buildDownloads([m.url], referer, title);
+  if (d && m.sent?.origin && m.sent.origin !== "null") d.headers = [["Origin", m.sent.origin]];
   return d;
 }
 
 /** What the site's own player says about the video on screen (YouTube, Facebook); null: ask yt-dlp. */
-async function openVideo(tabId: number, url: string): Promise<PageMedia | null> {
+async function openVideo(tabId: number, url: string, frameId = 0): Promise<PageMedia | null> {
   const site = readableSite(url);
   if (!site) return null;
   try {
-    const [r] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: readPlayer, args: [site] });
+    const [r] = await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, world: "MAIN", func: readPlayer, args: [site] });
     return pageMedia(site, r?.result, url);
   } catch {
     return null;
@@ -467,13 +503,16 @@ async function pageRequest(m: DetectedMedia, open: PageMedia | null, title: stri
 }
 
 /** Menu for one detection: qualities of a stream, or a single entry for a file. */
-async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: string) {
+async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: string): Promise<{ entries: MenuEntry[]; message?: string }> {
   const m = await findMedia(tabId, id);
   if (m.kind === "file") return { entries: [{ label: t("entryDownload"), selection: {} }] };
   const site = m.kind === "page";
-  const open = site ? await openVideo(tabId, pageUrl ?? m.url) : null;
+  const open = site ? await openVideo(tabId, m.frameId ? m.url : (pageUrl ?? m.url), m.frameId) : null;
   if (site) await chrome.storage.session.set({ [openKey(tabId)]: { id, open } });
-  const info = await callHost<MediaInfo>("media_info", { media: await pageRequest(m, open, title, pageUrl), site });
+  return menuOf(await callHost<MediaInfo>("media_info", { media: await pageRequest(m, open, title, pageUrl), site }));
+}
+
+async function menuOf(info: MediaInfo) {
   let audio = true;
   let types: string[] = [];
   try {
@@ -486,14 +525,133 @@ async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: st
   return menuFor(info, types, audio);
 }
 
-async function mediaDownload(tabId: number, id: number, selection: MediaSelection, title?: string, pageUrl?: string) {
+/** Vimeo's player names its stream only in its settings: the first of its servers that answers is added to what the tab loaded. */
+async function vimeoMedia(tabId: number, pageUrl: string, frameId: number): Promise<DetectedMedia | undefined> {
+  const player = vimeoPlayer(pageUrl);
+  if (!player) return undefined;
+  try {
+    let config: unknown;
+    if (frameId) {
+      const func = () => (window as { playerConfig?: unknown }).playerConfig;
+      const [r] = await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, world: "MAIN", func });
+      config = r?.result;
+    } else {
+      const r = await fetch(player, { credentials: "include" });
+      config = r.ok ? objectAfter(await r.text(), "playerConfig") : undefined;
+    }
+    const site = new URL(player).origin;
+    const m = await Promise.any(
+      vimeoStreams(config).map(async (url) => {
+        const s: DetectedMedia = { id: nextMediaId++, url, kind: "hls", sent: { referer: `${site}/`, origin: site }, at: Date.now() };
+        await callHost<MediaInfo>("media_info", { media: await mediaRequest(s, undefined, undefined), site: false });
+        return s;
+      }),
+    );
+    await withTabLock(tabId, async () => {
+      const list = addDetection(await tabMedia(tabId), m);
+      if (list) await chrome.storage.session.set({ [mediaKey(tabId)]: list });
+    });
+    return m;
+  } catch (e) {
+    console.warn("Velocity: could not read the Vimeo player:", e);
+    return undefined;
+  }
+}
+
+/**
+ * Menu for the video on screen. In this order: the site's own player (at
+ * once), the stream the page loaded if it is as long as that video, the file
+ * the player shows, the page read by yt-dlp, then whatever else was loaded.
+ * `more`: the page, for the qualities a site may offer besides the file.
+ */
+async function bestMenu(tabId: number, seconds: number | undefined, src: string | undefined, title?: string, pageUrl?: string) {
+  const items = await tabMedia(tabId);
+  const kindOf = (id: number) => items.find((m) => m.id === id)!;
+  const from = (id: number, menu: { entries: MenuEntry[]; message?: string }) => ({
+    entries: menu.entries.map((e) => ({ ...e, id, kind: kindOf(id).kind, size: kindOf(id).size })),
+    message: menu.message,
+  });
+  const pages = items.filter((m) => m.kind === "page").sort((a, b) => (a.frameId ?? 0) - (b.frameId ?? 0));
+  for (const p of pages)
+    if (readableSite(p.frameId ? p.url : (pageUrl ?? p.url))) return from(p.id, await mediaMenu(tabId, p.id, title, pageUrl));
+
+  for (const p of pages) {
+    const m = await vimeoMedia(tabId, p.frameId ? p.url : (pageUrl ?? p.url), p.frameId ?? 0);
+    if (!m) continue;
+    items.push(m);
+    try {
+      const menu = await mediaMenu(tabId, m.id, title, pageUrl);
+      if (menu.entries.length) return from(m.id, menu);
+    } catch {
+      /* another way may work */
+    }
+  }
+
+  const length = seconds ?? pages.find((p) => p.seconds)?.seconds;
+  // The first ones (main playlists) and the latest ones (the video after an advertisement).
+  const streams = items.filter((m) => m.kind === "hls" || m.kind === "dash");
+  const some = streams.length > 8 ? [...streams.slice(0, 4), ...streams.slice(-4)] : streams;
+  const probed: ProbedStream[] = [];
+  let protectedStream = false;
+  let liveStream = false;
+  const reading = Promise.all(
+    some.map(async (m) => {
+      try {
+        const info = await callHost<MediaInfo>("media_info", { media: await mediaRequest(m, title, pageUrl), site: false });
+        protectedStream ||= info.drm;
+        liveStream ||= info.live;
+        probed.push({ id: m.id, info });
+      } catch (e) {
+        console.warn("Velocity: could not read a stream:", e);
+      }
+    }),
+  );
+  const choice = async () => {
+    const { best, sure } = bestStream(probed, length);
+    return { sure, menu: best && from(best.id, await menuOf(best.info)) };
+  };
+  if (streams.length) {
+    await Promise.race([reading, new Promise((r) => setTimeout(r, 6000))]);
+    const c = await choice();
+    if (c.menu && (c.sure || !pages.length)) return c.menu;
+  }
+  const file = playingFile(items, src);
+  const fileEntry = (m: DetectedMedia) => ({ id: m.id, kind: m.kind, size: m.size, label: t("entryDownload"), selection: {} });
+  if (file) return { entries: [fileEntry(file)], more: pages[0]?.id };
+  let failure: unknown;
+  for (const p of pages) {
+    try {
+      const menu = from(p.id, await mediaMenu(tabId, p.id, title, pageUrl));
+      if (menu.entries.length) return menu;
+      failure = new Error(menu.message);
+    } catch (e) {
+      failure ??= e;
+    }
+  }
+  await reading;
+  const c = await choice();
+  if (c.menu) return c.menu;
+  if (protectedStream) return { entries: [], message: t("mediaDrm") };
+  if (liveStream) return { entries: [], message: t("mediaLive") };
+  const files = items.filter((m) => m.kind === "file").sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
+  if (files.length) return { entries: files.slice(0, 10).map(fileEntry) };
+  throw failure ?? new Error(t("errMediaGone"));
+}
+
+/** `direct`: one of several picked at once; Velocity starts it without a window. */
+async function mediaDownload(tabId: number, id: number, selection: MediaSelection, title?: string, pageUrl?: string, direct = false) {
   const m = await findMedia(tabId, id);
-  if (m.kind === "file") return sendUrls([m.url], pageUrl ?? m.referer, title);
+  if (m.kind === "file") {
+    const d = await mediaRequest(m, title, pageUrl);
+    const r = await addDownloads(d ? [d] : []);
+    await setBadge("on");
+    return r;
+  }
   // The kind decides the source, never the page: a page video is always read by yt-dlp.
   const sel = { ...selection, source: m.kind === "page" ? "site" : "" };
   const kept = (await chrome.storage.session.get(openKey(tabId)))[openKey(tabId)] as { id: number; open: PageMedia | null } | undefined;
   const open = m.kind === "page" && kept?.id === id ? kept.open : null;
-  const r = await callHost("add_media", { media: await pageRequest(m, open, title, pageUrl), selection: sel });
+  const r = await callHost("add_media", { media: await pageRequest(m, open, title, pageUrl), selection: sel, direct });
   await setBadge("on");
   return r;
 }
@@ -516,7 +674,7 @@ chrome.commands.onCommand.addListener((command) => {
 type Message =
   | { type: "bypass"; url: string }
   | { type: "force"; url: string }
-  | { type: "page-video" }
+  | { type: "page-video"; seconds?: number }
   | { type: "pick-selection" }
   | { type: "status" }
   | { type: "toggle" }
@@ -524,8 +682,9 @@ type Message =
   | { type: "pick-all"; tabId: number }
   | { type: "add-links"; urls: string[]; referer?: string; title?: string }
   | { type: "media-list"; tabId?: number }
+  | { type: "media-best"; seconds?: number; src?: string }
   | { type: "media-menu"; id: number; tabId?: number }
-  | { type: "media-download"; id: number; selection: MediaSelection; tabId?: number };
+  | { type: "media-download"; id: number; selection: MediaSelection; tabId?: number; direct?: boolean };
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   const fromExtensionPage = sender.url?.startsWith(chrome.runtime.getURL("")) ?? false;
@@ -544,8 +703,8 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
       void forced(msg.url, tab);
       return false;
     }
-    if (msg?.type === "page-video" && tab && sender.frameId === 0) {
-      void pageVideo(tab);
+    if (msg?.type === "page-video" && tab && sender.frameId !== undefined) {
+      void pageVideo(tab, { id: sender.frameId, url: sender.url }, positive(msg.seconds));
       return false;
     }
     if (msg?.type === "pick-selection" && tab?.id !== undefined) {
@@ -555,8 +714,10 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
     if (tab?.id !== undefined && sender.frameId === 0 && typeof (msg as { id?: unknown })?.id === "number") {
       if (msg.type === "media-menu") return respond(mediaMenu(tab.id, msg.id, tab.title, tab.url));
       if (msg.type === "media-download")
-        return respond(mediaDownload(tab.id, msg.id, sanitizeSelection(msg.selection), tab.title, tab.url));
+        return respond(mediaDownload(tab.id, msg.id, sanitizeSelection(msg.selection), tab.title, tab.url, msg.direct === true));
     }
+    if (msg?.type === "media-best" && tab?.id !== undefined && sender.frameId === 0)
+      return respond(bestMenu(tab.id, positive(msg.seconds), typeof msg.src === "string" ? msg.src : undefined, tab.title, tab.url));
     if (msg?.type === "media-list" && tab?.id !== undefined && sender.frameId === 0) return respond(tabMedia(tab.id));
     return false;
   }
@@ -605,6 +766,8 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
       return false;
   }
 });
+
+const positive = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
 
 /** Keep only known fields of a selection with the right types. */
 function sanitizeSelection(s: unknown): MediaSelection {

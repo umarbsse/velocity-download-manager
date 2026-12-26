@@ -13,6 +13,12 @@ export interface DetectedMedia {
   size?: number;
   /** Address of the page or frame that loaded it (sent as Referer). */
   referer?: string;
+  /** What the browser itself sent with the request: servers often refuse anything else (HTTP 403). */
+  sent?: { referer?: string; origin?: string };
+  /** `page` only: the frame whose player shows the video (0 or missing: the page itself). */
+  frameId?: number;
+  /** `page` only: length of the video in that frame's player. */
+  seconds?: number;
   at: number;
 }
 
@@ -89,6 +95,7 @@ export function isStreamPiece(url: string): boolean {
     // Facebook and Instagram: byte ranges in the address, and tracks without sound.
     if (u.searchParams.has("bytestart") && u.searchParams.has("byteend")) return true;
     if (/\.(fbcdn\.net|cdninstagram\.com)$/.test(u.hostname) && isDashTrack(u.searchParams.get("efg"))) return true;
+    if (/^\d+-\d*$/.test(u.searchParams.get("bytes") ?? "")) return true;
     return u.searchParams.has("range") || (u.searchParams.has("rn") && u.searchParams.has("rbuf"));
   } catch {
     return false;
@@ -162,6 +169,13 @@ export function addDetection(list: DetectedMedia[], m: DetectedMedia): DetectedM
   return next.slice(0, MAX_PER_TAB);
 }
 
+/** The media file a player on the page shows (`src`), if it was detected. */
+export function playingFile(list: DetectedMedia[], src: string | undefined): DetectedMedia | undefined {
+  if (!src || !/^https?:/i.test(src)) return undefined;
+  const key = dedupKey({ url: src, kind: "file" });
+  return list.find((m) => m.kind === "file" && dedupKey(m) === key);
+}
+
 /** Streams first, then the page's own video, then files. */
 function rank(k: MediaKind): number {
   return k === "file" ? 2 : k === "page" ? 1 : 0;
@@ -174,6 +188,52 @@ export function primary(list: DetectedMedia[]): DetectedMedia | undefined {
   const streams = list.filter((m) => m.kind !== "file");
   if (streams.length) return streams[0];
   return [...list].sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0];
+}
+
+/**
+ * Referer and Origin a Chromium browser sends with a request of the page or
+ * frame at `initiator` (its default rule). Chrome shows the real ones only to
+ * listeners for which it no longer wakes the extension's sleeping worker.
+ */
+export function usualHeaders(url: string, type: string, initiator: string | undefined): { referer?: string; origin?: string } | undefined {
+  if (!initiator || !/^https?:\/\//.test(initiator)) return undefined;
+  let same = false;
+  try {
+    same = new URL(url).origin === initiator;
+  } catch {
+    return undefined;
+  }
+  // From a secure page to an insecure server neither is told.
+  const referer = initiator.startsWith("https:") && !url.startsWith("https:") ? undefined : `${initiator}/`;
+  return { referer, origin: !same && type === "xmlhttprequest" ? initiator : undefined };
+}
+
+/** The same video, as far as its length tells (players round it). */
+export function sameLength(a: number | null | undefined, b: number | null | undefined): boolean {
+  return !!a && !!b && Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= Math.max(3, 0.03 * b);
+}
+
+export interface ProbedStream {
+  id: number;
+  info: MediaInfo;
+}
+
+const height = (p: ProbedStream) => Math.max(0, ...p.info.variants.map((v) => v.height ?? 0));
+
+/**
+ * The stream to offer among those the page loaded: a page may also load
+ * advertisements, previews and the playlist of each quality. `sure`: it is as
+ * long as the video on screen, and nothing longer was loaded (then the video on
+ * screen could be an advertisement before the real one).
+ */
+export function bestStream(streams: ProbedStream[], seconds?: number): { best?: ProbedStream; sure: boolean } {
+  const usable = streams.filter((s) => !s.info.drm && !s.info.live);
+  const longest = Math.max(0, ...usable.map((s) => s.info.duration ?? 0));
+  const fits = usable.filter((s) => sameLength(s.info.duration, seconds));
+  const sure = fits.length > 0 && sameLength(longest, seconds);
+  const pool = sure ? fits : usable.filter((s) => !longest || sameLength(s.info.duration, longest));
+  const best = [...pool].sort((a, b) => height(b) - height(a) || b.info.variants.length - a.info.variants.length)[0];
+  return { best, sure };
 }
 
 export interface MenuEntry {
@@ -206,6 +266,13 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
       selection: { video: v.id, container, ...source },
     })),
   );
+  // Streams listed once per server look the same: one row is enough.
+  const seen = new Set<string>();
+  const rows = entries.filter((e) => {
+    const key = `${e.label}|${e.detail}|${e.selection.container}`;
+    return site || (!seen.has(key) && !!seen.add(key));
+  });
+  entries.splice(0, entries.length, ...rows);
   if (entries.length === 0)
     for (const container of types)
       entries.push({ label: t("mediaVideo"), detail: types.length > 1 ? container.toUpperCase() : undefined, selection: { container, ...source } });

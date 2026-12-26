@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Velocity.Core;
 using Velocity.Core.Ipc;
@@ -30,7 +32,7 @@ public partial class ProgressWindow : Window
         InitializeComponent();
         _info = info;
         SetLive();
-        Icon = SmallIcons.App;
+        Icon = CaptionIcon.Source = SmallIcons.App;
         Parts.ItemsSource = _parts;
         if (_ui.HideLimiterTab) Tabs.Items.Remove(LimiterTab);
         if (_ui.HideCompletionTab) Tabs.Items.Remove(CompletionTab);
@@ -39,7 +41,75 @@ public partial class ProgressWindow : Window
         FillAfter();
         _timer.Tick += async (_, _) => await LoadDetail();
         Loaded += async (_, _) => { Render(); await LoadDetail(); _timer.Start(); };
-        Closed += (_, _) => _timer.Stop();
+        Closed += (_, _) => { _timer.Stop(); _tray?.Dispose(); };
+    }
+
+    // -- title bar and tray --------------------------------------------------------
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetSystemMenu(IntPtr window, bool revert);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool AppendMenuW(IntPtr menu, uint flags, IntPtr id, string text);
+
+    private const int SysCommand = 0x112, TrayCommand = 0x1000;
+    private DownloadTray? _tray;
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // Also in the window menu (Alt+Space), for the keyboard.
+        var handle = new WindowInteropHelper(this).Handle;
+        AppendMenuW(GetSystemMenu(handle, false), 0, TrayCommand, Loc.T("Prog_MinToTray"));
+        HwndSource.FromHwnd(handle)?.AddHook(OnMessage);
+        InvalidateMeasure();
+    }
+
+    private IntPtr OnMessage(IntPtr window, int message, IntPtr w, IntPtr l, ref bool handled)
+    {
+        if (message == SysCommand && ((int)w & 0xFFF0) == TrayCommand) { handled = true; ToTray(); }
+        return IntPtr.Zero;
+    }
+
+    private void OnMinimizeButton(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void OnCloseButton(object sender, RoutedEventArgs e) => Close();
+    private void OnTrayButton(object sender, RoutedEventArgs e) => ToTray();
+
+    /// <summary>Hide the window; the download goes on and an icon near the clock shows how far it is.</summary>
+    private void ToTray()
+    {
+        if (_tray is not null) return;
+        var tray = new DownloadTray(TrayTip(), LeaveTray, TrayMenu);
+        if (!tray.Shown) { tray.Dispose(); WindowState = WindowState.Minimized; return; }
+        _tray = tray;
+        Hide();
+    }
+
+    /// <summary>Show the window again if it was minimized to the tray.</summary>
+    public void LeaveTray()
+    {
+        if (_tray is null) return;
+        _tray.Dispose();
+        _tray = null;
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private string TrayTip() => $"{Title}\n{StatusText.Text}" + (_info.Status == DownloadStatus.Downloading ? $"  {SpeedText.Text}" : "");
+
+    private ContextMenu TrayMenu()
+    {
+        var menu = new ContextMenu();
+        void Add(object text, RoutedEventHandler click, bool bold = false)
+        {
+            var item = new MenuItem { Header = text, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal };
+            item.Click += click;
+            menu.Items.Add(item);
+        }
+        Add(Loc.T("Prog_TrayOpen"), (_, _) => LeaveTray(), true);
+        Add(PauseButton.Content, (s, e) => { if (_info.Status == DownloadStatus.Downloading && !_info.Resumable) LeaveTray(); OnPauseResume(s, e); });
+        Add(CancelButton.Content, OnCancel);
+        return menu;
     }
 
     private void SetLive() => _live.Set(_info.Status == DownloadStatus.Downloading, _info.Speed, _info.Downloaded);
@@ -71,6 +141,12 @@ public partial class ProgressWindow : Window
         SetLive();
         if (d.Status != DownloadStatus.Downloading) Graph.Add(0);
         Render();
+        if (_tray is not null)
+        {
+            // Finished: nothing left to watch. Failed: the user should see why.
+            if (d.Status == DownloadStatus.Completed) { Close(); return; }
+            if (d.Status == DownloadStatus.Failed) LeaveTray();
+        }
         _ = LoadDetail();
     }
 
@@ -122,6 +198,7 @@ public partial class ProgressWindow : Window
         FolderText.ToolTip = FolderText.Text;
         PauseButton.Content = Loc.T(item.IsComplete ? "Progress_Open" : item.CanPause ? "Progress_Pause" : "Prog_Start");
         CancelButton.Content = Loc.T(item.IsComplete ? "Common_Close" : "Common_Cancel");
+        _tray?.SetTip(TrayTip());
     }
 
     // -- details ---------------------------------------------------------------

@@ -102,6 +102,10 @@ public partial class MainWindow : Window
                 catch (CoreException) { return; }
                 if (pending.Count == 0) return;
                 BringToFront();
+                // Videos picked in the browser: each has its own quality, so its own window.
+                foreach (var video in pending.Where(p => p.Add.Media is not null)) AddOne(video.Add);
+                pending.RemoveAll(p => p.Add.Media is not null);
+                if (pending.Count == 0) continue;
                 if (pending.Count == 1) { AddOne(pending[0].Add); continue; }
                 var dlg = new AddUrlWindow(pending.Select(p => p.Add).ToList()) { Owner = this };
                 dlg.ShowAndFollow();
@@ -574,7 +578,8 @@ public partial class MainWindow : Window
     /// <summary>One address: streams continue in the stream dialog, files in "Download File Info".</summary>
     private void AddOne(AddRequest r)
     {
-        if (AddUrlWindow.IsStreamManifest(r.Url) || AddUrlWindow.IsVideoPage(r.Url))
+        // With a quality chosen in the browser nothing is left to ask about the stream.
+        if (r.Media is null && (AddUrlWindow.IsStreamManifest(r.Url) || AddUrlWindow.IsVideoPage(r.Url)))
         {
             var media = new MediaWindow(r) { Owner = this };
             media.ShowDialog();
@@ -787,6 +792,7 @@ public partial class MainWindow : Window
     {
         if (_progressWindows.TryGetValue(id, out var existing))
         {
+            existing.LeaveTray();
             if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
             existing.Activate();
             return;
@@ -803,7 +809,7 @@ public partial class MainWindow : Window
     }
 
     private void OnOptions(object s, ExecutedRoutedEventArgs e) => new OptionsWindow { Owner = this }.ShowDialog();
-    private void OnCheckUpdates(object s, ExecutedRoutedEventArgs e) => new OptionsWindow("updates") { Owner = this }.ShowDialog();
+    private void OnCheckUpdates(object s, ExecutedRoutedEventArgs e) => new OptionsWindow("updates", checkNow: true) { Owner = this }.ShowDialog();
 
     private void OnCloseWindow(object s, ExecutedRoutedEventArgs e) => Close();
 
@@ -853,8 +859,13 @@ public partial class MainWindow : Window
     {
         string? text = data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string
             : data.GetDataPresent(DataFormats.Text) ? data.GetData(DataFormats.Text) as string : null;
-        try { return AddUrlWindow.ParseUrls(text ?? "").Take(Velocity.Core.BatchPattern.MaxAddresses).ToList(); }
+        List<string> urls;
+        try { urls = AddUrlWindow.ParseUrls(text ?? "").Take(Velocity.Core.BatchPattern.MaxAddresses).ToList(); }
         catch (ArgumentException) { return []; }
+        // A link dragged from Word or a mail: the text is its label, the address is in the HTML.
+        if (urls.Count == 0 && data.GetDataPresent(DataFormats.Html) && data.GetData(DataFormats.Html) is string html)
+            urls = Velocity.Core.ListFiles.LinksInHtml(html);
+        return urls;
     }
 
     private void OnDragOver(object sender, DragEventArgs e)

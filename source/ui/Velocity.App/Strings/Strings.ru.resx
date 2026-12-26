@@ -254,14 +254,14 @@
   <data name="Options_ScannerArguments" xml:space="preserve"><value>Аргументы проверки</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>Проверка запускается после каждой загрузки. Если она сообщает о проблеме (любой код выхода, кроме 0), загрузка показывает предупреждение, а Windows — уведомление. Аргументы разделяются пробелами; заключите аргумент в двойные кавычки, если он содержит пробелы.</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>_Обновления</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity не связывается с сервером обновлений, пока вы не укажете его адрес здесь. Обновление устанавливается, только если оно подписано ключом издателя, встроенным в эту программу, а загруженный установщик совпадает по подписанным размеру и SHA-256.</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>_Адрес обновлений</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Адрес обновлений</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>Velocity ищет новую версию среди своих выпусков на GitHub, когда вы нажимаете кнопку проверки, или раз в неделю, если вы разрешите это ниже. Никакие сведения о вас не отправляются. Обновление устанавливается, только если оно подписано ключом издателя, встроенным в эту программу, а загруженный установщик совпадает по подписанным размеру и SHA-256.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>Другой _адрес обновлений (пусто = GitHub)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>Другой адрес обновлений</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>Адрес https:// подписанных сведений об обновлении, публикуемых с каждым выпуском.</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>Проверять обновления раз в неделю</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>Автоматически проверять обновления раз в _неделю</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>Проверить _сейчас</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Загрузить обновление</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_Обновить сейчас</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>_Установить обновление</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>Заметки о выпуске</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>Общий прогресс</value></data>
@@ -515,12 +515,11 @@
   <data name="Updates_Checking" xml:space="preserve"><value>Проверка обновлений…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>Доступна Velocity {0} ({1}). У вас {2}.</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} — последняя версия.</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>Загрузка Velocity {0}…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>Загрузка Velocity {0}… {1} %</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>Velocity {0} загружена и проверена. Установите её для обновления.</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>Проверка обновлений не удалась.</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>У вас Velocity {0}.</value></data>
   <data name="Updates_More" xml:space="preserve"><value>Подробнее: {0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>Сначала введите адрес обновлений.</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>Velocity закроется, и запустится установщик. Идущие загрузки будут приостановлены и продолжатся после обновления.
 
 Установить сейчас?</value></data>
@@ -842,4 +841,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>Осталось загрузить</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>Файлов с ошибками</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>Время</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Установка Velocity {0}. Windows запросит разрешение; затем Velocity закроется и откроется снова.</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>Свернуть в область уведомлений</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>Показать окно загрузки</value></data>
 </root>

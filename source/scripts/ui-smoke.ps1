@@ -52,6 +52,8 @@ Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class W { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags); }
 "@
 $AE = [System.Windows.Automation.AutomationElement]
@@ -239,7 +241,10 @@ function Wait-UpdateText($pattern) {
 }
 "update check: " + (Wait-UpdateText 'Velocity 9.0.0 is available*')
 Shot $opt '5e-options-update-available.png'
-Invoke-El (Find $opt 'Download update')
+Invoke-El (Find $opt 'Update now')
+# The question before the installation comes by itself; "No" keeps the installer for later.
+$q = Find-Window 'Install update' 20
+$null = [W]::PostMessage([IntPtr]$q.Current.NativeWindowHandle, 0x111, [IntPtr]7, [IntPtr]0)   # No
 "update download: " + (Wait-UpdateText '*downloaded and verified*')
 $installed = Get-ChildItem (Join-Path $env:VDM_DATA_DIR 'updates') -Filter *.exe
 "installer saved: $($installed.Name) ($($installed.Length) bytes)"
@@ -290,6 +295,7 @@ else { throw 'no "Download complete" window for the resumed download' }
 Shot $main '6-complete.png'
     # Browser hand-off with confirmation: a download arrives through vdm-nmhost
     # exactly as the extension sends it, and is confirmed in the dialog.
+    function Send-FromBrowser($msg) {
     $nm = Join-Path $root 'target\debug\vdm-nmhost.exe'
     $psi = New-Object Diagnostics.ProcessStartInfo $nm
     $psi.Arguments = '"C:\manifest.json" velocity-dm@velocity-dm.invalid'
@@ -299,7 +305,6 @@ Shot $main '6-complete.png'
     $prevIn = [Console]::InputEncoding
     [Console]::InputEncoding = New-Object Text.UTF8Encoding $false
     try { $nmp = [Diagnostics.Process]::Start($psi) } finally { [Console]::InputEncoding = $prevIn }
-    $msg = '{"id":1,"type":"add","downloads":[{"url":"http://127.0.0.1:8790/file/9000000?seed=9&rate=70000&name=from-browser.zip","referer":"https://page.test/"}]}'
     $bytes = [Text.Encoding]::UTF8.GetBytes($msg)
     $stdin = $nmp.StandardInput.BaseStream
     $stdin.Write([BitConverter]::GetBytes([int]$bytes.Length), 0, 4); $stdin.Write($bytes, 0, $bytes.Length); $stdin.Flush()
@@ -308,6 +313,9 @@ Shot $main '6-complete.png'
     while ($n -lt $len) { $n += $nmp.StandardOutput.BaseStream.Read($buf, $n, $len - $n) }
     "host reply: $([Text.Encoding]::UTF8.GetString($buf))"
     $stdin.Close(); $nmp.WaitForExit(5000) | Out-Null
+    }
+    $msg = '{"id":1,"type":"add","downloads":[{"url":"http://127.0.0.1:8790/file/9000000?seed=9&rate=70000&name=from-browser.zip","referer":"https://page.test/"}]}'
+    Send-FromBrowser $msg
     $bdlg = Find-Window 'Download File Info' 20
     Start-Sleep -Milliseconds 700
     Set-Text (FindId $bdlg 'PathBox') (Join-Path $SaveDir 'from-browser.zip')
@@ -328,6 +336,19 @@ Shot $main '6-complete.png'
     Start-Sleep -Seconds 2
     Shot $pw '7b-progress.png'
     foreach ($tab in 'Speed Limiter', 'Options on completion') { Select-Tab $pw $tab; Shot $pw "7c-progress-$tab.png" }
+    # "Minimize to tray": the window goes away, its icon brings it back.
+    Invoke-El (FindId $pw 'TrayButton')
+    Start-Sleep -Milliseconds 700
+    if ($AE::RootElement.FindFirst($TS::Children, $pcond)) { throw 'the download window did not go to the tray' }
+    $tray = [W]::FindWindow([NullString]::Value, 'VelocityDownloadTray')
+    if ($tray -eq [IntPtr]::Zero) { throw 'no tray icon for the hidden download window' }
+    $null = [W]::PostMessage($tray, 0x8001, [IntPtr]1, [IntPtr]0x202)   # a click on the icon
+    $deadline = (Get-Date).AddSeconds(5); $pw = $null
+    while ((Get-Date) -lt $deadline -and -not $pw) { Start-Sleep -Milliseconds 200; $pw = $AE::RootElement.FindFirst($TS::Children, $pcond) }
+    if (-not $pw) { throw 'the download window did not come back from the tray' }
+    if ([W]::FindWindow([NullString]::Value, 'VelocityDownloadTray') -ne [IntPtr]::Zero) { throw 'the tray icon stayed' }
+    $wp = $pw.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+    'download window went to the tray and came back'
     if (-not $wp.Current.CanMinimize) { throw 'the download window cannot be minimized' }
     $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
     Start-Sleep -Milliseconds 500
@@ -358,6 +379,20 @@ Shot $main '6-complete.png'
         $zone = Get-Content "$($f.FullName):Zone.Identifier" -ErrorAction SilentlyContinue
         if (-not ($zone -match 'ZoneId=3')) { throw "no Mark of the Web on $($f.Name)" }
     }
+    # A video picked in the browser's panel: the same window as for files, named after the page.
+    $VideoDir = Join-Path $SaveDir 'videos'
+    Send-FromBrowser '{"id":2,"type":"add_media","media":{"url":"http://127.0.0.1:8790/hls/media.m3u8?segs=6&size=200000&seed=71","page_title":"Panel clip"},"selection":{"container":"ts"}}'
+    $vdlg = Find-Window 'Download File Info' 20
+    Start-Sleep -Milliseconds 1200
+    $vpath = (FindId $vdlg 'PathBox').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+    if ($vpath -notlike '*\Panel clip.ts') { throw "the video window shows '$vpath'" }
+    Set-Text (FindId $vdlg 'PathBox') (Join-Path $VideoDir 'Panel clip.ts')
+    Shot $vdlg '7e-browser-video.png'
+    Invoke-El (FindId $vdlg 'StartButton')
+    Invoke-El (Find (Find-Window 'Download complete' 40) 'Close')
+    if ((Get-Item (Join-Path $VideoDir 'Panel clip.ts')).Length -ne 1200000) { throw 'the video from the browser is not whole' }
+    'browser video: asked first, then downloaded'
+
     # A stream address typed into Add URL switches to the stream dialog, which
     # reads the qualities; MPEG-TS needs no FFmpeg.
     $StreamDir = Join-Path $SaveDir 'streams'

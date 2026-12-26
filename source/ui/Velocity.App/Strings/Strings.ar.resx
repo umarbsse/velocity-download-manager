@@ -254,14 +254,14 @@
   <data name="Options_ScannerArguments" xml:space="preserve"><value>وسيطات برنامج الفحص</value></data>
   <data name="Options_TheScannerRunsAfterEachDownload" xml:space="preserve"><value>يعمل برنامج الفحص بعد انتهاء كل تنزيل. إذا أبلغ عن مشكلة (أي رمز خروج غير 0)، يعرض التنزيل تحذيرًا ويعرض Windows إشعارًا. تُفصل الوسيطات بمسافات؛ ضع الوسيطة التي تحتوي على مسافات بين علامتي اقتباس مزدوجتين.</value></data>
   <data name="Options_Updates" xml:space="preserve"><value>الت_حديثات</value></data>
-  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>لا يتصل Velocity بأي خادم تحديث ما لم تُدخل عنوانه هنا. لا يُثبت التحديث إلا إذا كان موقعًا بمفتاح الناشر المضمن في هذا البرنامج وتطابق برنامج التثبيت المنزل مع الحجم وقيمة SHA-256 الموقعين.</value></data>
-  <data name="Options_UpdateAddress" xml:space="preserve"><value>_عنوان التحديث</value></data>
-  <data name="Options_UpdateAddress2" xml:space="preserve"><value>عنوان التحديث</value></data>
+  <data name="Options_VelocityContactsNoUpdateServerUnless" xml:space="preserve"><value>يبحث Velocity عن إصدار أحدث بين إصداراته على GitHub عند النقر على زر التحقق، أو مرة في الأسبوع إذا سمحت بذلك أدناه. لا يُرسل أي شيء عنك. لا يُثبت التحديث إلا إذا كان موقعًا بمفتاح الناشر المضمن في هذا البرنامج وتطابق برنامج التثبيت المنزل مع الحجم وقيمة SHA-256 الموقعين.</value></data>
+  <data name="Options_UpdateAddress" xml:space="preserve"><value>_عنوان تحديث آخر (فارغ = GitHub)</value></data>
+  <data name="Options_UpdateAddress2" xml:space="preserve"><value>عنوان تحديث آخر</value></data>
   <data name="Options_HttpsAddressOfTheSignedUpdate" xml:space="preserve"><value>عنوان https:// لمعلومات التحديث الموقعة المنشورة مع كل إصدار.</value></data>
   <data name="Options_CheckForUpdatesOnceAWeek" xml:space="preserve"><value>البحث عن تحديثات مرة كل أسبوع</value></data>
   <data name="Options_CheckForUpdatesAutomaticallyOnceA" xml:space="preserve"><value>البحث عن تحديثات تلقائيًا مرة كل _أسبوع</value></data>
   <data name="Options_CheckNow" xml:space="preserve"><value>الت_حقق الآن</value></data>
-  <data name="Options_DownloadUpdate" xml:space="preserve"><value>_تنزيل التحديث</value></data>
+  <data name="Options_DownloadUpdate" xml:space="preserve"><value>ت_حديث الآن</value></data>
   <data name="Options_InstallUpdate" xml:space="preserve"><value>ت_ثبيت التحديث</value></data>
   <data name="Options_ReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
   <data name="Progress_OverallProgress" xml:space="preserve"><value>التقدم الإجمالي</value></data>
@@ -515,12 +515,11 @@
   <data name="Updates_Checking" xml:space="preserve"><value>جارٍ البحث عن تحديثات…</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>يتوفر Velocity {0} ({1}). لديك {2}.</value></data>
   <data name="Updates_UpToDate" xml:space="preserve"><value>Velocity {0} محدّث.</value></data>
-  <data name="Updates_Downloading" xml:space="preserve"><value>جارٍ تنزيل Velocity {0}…</value></data>
+  <data name="Updates_Downloading" xml:space="preserve"><value>جارٍ تنزيل Velocity {0}… {1}%</value></data>
   <data name="Updates_Ready" xml:space="preserve"><value>تم تنزيل Velocity {0} والتحقق منه. ثبّته للتحديث.</value></data>
   <data name="Updates_Failed" xml:space="preserve"><value>فشل التحقق من التحديثات.</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>لديك Velocity {0}.</value></data>
   <data name="Updates_More" xml:space="preserve"><value>المزيد: {0}</value></data>
-  <data name="Updates_NeedAddress" xml:space="preserve"><value>أدخل عنوان التحديث أولاً.</value></data>
   <data name="Updates_InstallQuestion" xml:space="preserve"><value>سيُغلق Velocity ويبدأ برنامج التثبيت. تتوقف التنزيلات الجارية مؤقتًا وتستمر بعد التحديث.
 
 هل تريد التثبيت الآن؟</value></data>
@@ -842,4 +841,8 @@ Velocity.exe /s
   <data name="Stat_Left" xml:space="preserve"><value>ملفات متبقية للتنزيل</value></data>
   <data name="Stat_Failed" xml:space="preserve"><value>ملفات بها أخطاء</value></data>
   <data name="Stat_Time" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>جارٍ تثبيت Velocity {0}. يطلب Windows الإذن، ثم يُغلق Velocity ويُفتح من جديد.</value></data>
+  <data name="Prog_MinToTray" xml:space="preserve"><value>تصغير إلى منطقة الإعلام</value></data>
+  <data name="Prog_Minimize" xml:space="preserve"><value>تصغير</value></data>
+  <data name="Prog_TrayOpen" xml:space="preserve"><value>إظهار نافذة التنزيل</value></data>
 </root>

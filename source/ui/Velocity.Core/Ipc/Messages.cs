@@ -494,6 +494,8 @@ public sealed class AddRequest
     public MediaSelection? Media { get; set; }
     /// <summary>Category the user picked; null = by type and site.</summary>
     public string? Category { get; set; }
+    /// <summary>What the browser extension read from the video page; handed back unchanged.</summary>
+    public string? PageMedia { get; set; }
     public string? Description { get; set; }
     /// <summary>The browser's proxy, "scheme://host:port".</summary>
     public string? Proxy { get; set; }

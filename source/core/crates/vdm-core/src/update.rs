@@ -1,7 +1,8 @@
 //! Update checks (user-enabled only) and installer download.
 //!
-//! Nothing is contacted until the user sets an update address in Options and
-//! clicks "Check now" or turns on the weekly check. The information downloaded
+//! Nothing is contacted until the user clicks "Check now" (or Help > Check for
+//! updates) or turns on the weekly check. Updates come from the project's latest
+//! release on GitHub unless another address is set. The information downloaded
 //! is verified with `vdm-update` (Ed25519 signature by a key built into this
 //! program, product, channel, expiry, no rollback). The installer is downloaded
 //! into the data folder and started only after its size and SHA-256 match the
@@ -17,6 +18,9 @@ use vdm_update::{Checks, Manifest, VerifyingKey};
 
 use crate::manager::Manager;
 
+/// The signed update information attached to the newest release.
+const RELEASES: &str =
+    "https://github.com/umarbsse/velocity-download-manager/releases/latest/download/update.json";
 const STATE_KEY: &str = "update_state";
 pub const WEEK_SECS: i64 = 7 * 24 * 3600;
 /// After a failed automatic check, wait this long before trying again.
@@ -85,22 +89,30 @@ fn now() -> i64 {
         .unwrap_or(0)
 }
 
+/// The address set by the user, else the project's releases.
+pub fn source(set: &str) -> &str {
+    match set.trim() {
+        "" => RELEASES,
+        s => s,
+    }
+}
+
 /// Whether the weekly check should run now.
-pub fn auto_check_due(
-    enabled: bool,
-    url: &str,
-    checked_at: i64,
-    last_attempt: i64,
-    now: i64,
-) -> bool {
-    enabled
-        && !url.trim().is_empty()
-        && now - checked_at >= WEEK_SECS
-        && now - last_attempt >= RETRY_SECS
+pub fn auto_check_due(enabled: bool, checked_at: i64, last_attempt: i64, now: i64) -> bool {
+    enabled && now - checked_at >= WEEK_SECS && now - last_attempt >= RETRY_SECS
 }
 
 fn updates_dir() -> PathBuf {
     crate::paths::data_dir().join("updates")
+}
+
+/// Installers of earlier updates are of no more use.
+fn clear_updates_dir() {
+    if let Ok(rd) = std::fs::read_dir(updates_dir()) {
+        for e in rd.flatten() {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
 }
 
 impl Updater {
@@ -123,6 +135,7 @@ impl Updater {
         let state = if saved.manifest.is_some() {
             "available"
         } else {
+            clear_updates_dir();
             "idle"
         };
         Updater {
@@ -191,11 +204,8 @@ impl Updater {
 
     fn check_inner(&self, m: &Manager) -> UpdateStatus {
         let cfg = m.settings().updates;
-        let url = cfg.url.trim().to_owned();
+        let url = source(&cfg.url).to_owned();
         self.lock().last_attempt = now();
-        if url.is_empty() {
-            return self.fail(m, "No update address is set in Options → Updates.".into());
-        }
         if !vdm_update::allowed_url(&url) {
             return self.fail(m, "The update address must start with https://.".into());
         }
@@ -344,34 +354,40 @@ impl Updater {
 
     fn download_inner(&self, m: &Manager, man: &Manifest) -> Result<PathBuf, String> {
         let i = &man.installer;
-        let f = m
-            .engine()
-            .fetch(&vdm_engine::Request::default(), &i.url, i.size as usize + 1)
-            .map_err(|e| format!("Could not download the installer: {e}"))?;
-        if f.status != 200 {
-            return Err(format!(
-                "The update server answered with status {}.",
-                f.status
-            ));
-        }
-        if f.truncated || f.body.len() as u64 != i.size {
-            return Err(vdm_update::UpdateError::Mismatch.to_string());
-        }
         let dir = updates_dir();
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        // Remove older installers; keep only the one being downloaded.
-        if let Ok(rd) = std::fs::read_dir(&dir) {
-            for e in rd.flatten() {
-                let _ = std::fs::remove_file(e.path());
-            }
-        }
+        clear_updates_dir();
         let name = vdm_engine::sanitize::sanitize_filename(&format!(
             "Velocity-{}-setup-{}.exe",
             man.version, i.arch
         ));
         let part = dir.join(format!("{name}.part"));
         let dest = dir.join(&name);
-        std::fs::write(&part, &f.body).map_err(|e| e.to_string())?;
+        // Like any other download (several connections, retries), but not in the list.
+        let mut st = vdm_engine::DownloadState::new(i.url.clone(), &dir);
+        st.file_name = part.file_name().map(|n| n.to_string_lossy().into_owned());
+        st.user_file_name = true;
+        st.max_connections = m.settings().default_connections;
+        let engine = m
+            .engine()
+            .with_persist(Arc::new(vdm_engine::MemPersist::default()));
+        let h = engine.start_with(st, Some(5));
+        while !h.is_finished() {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            let p = h.progress();
+            if p.downloaded > i.size || p.total.is_some_and(|t| t != i.size) {
+                h.pause();
+            }
+            self.lock().downloaded = p.downloaded.min(i.size);
+        }
+        let st = h.wait();
+        if st.total_size.is_some_and(|t| t != i.size) {
+            clear_updates_dir();
+            return Err(vdm_update::UpdateError::Mismatch.to_string());
+        }
+        if let Some(e) = st.error {
+            return Err(format!("Could not download the installer: {e}"));
+        }
         if let Err(e) = vdm_update::verify_file(&part, i) {
             let _ = std::fs::remove_file(&part);
             return Err(e.to_string());
@@ -380,8 +396,9 @@ impl Updater {
         Ok(dest)
     }
 
-    /// Verify the installer again and start it. The caller exits vdmcore.
-    pub fn install(&self) -> Result<(), String> {
+    /// Verify the installer again and start it. Windows asks for permission, and
+    /// the installer closes Velocity itself: until then everything keeps running.
+    pub fn install(&self, m: &Manager) -> Result<std::process::Child, String> {
         let (path, manifest) = {
             let g = self.lock();
             match (&g.installer, &g.saved.manifest) {
@@ -399,11 +416,28 @@ impl Updater {
             return Err(e.to_string());
         }
         crate::log!("starting update installer {}", manifest.version);
-        std::process::Command::new(&path)
+        let child = std::process::Command::new(&path)
             .args(INSTALLER_ARGS)
             .spawn()
-            .map(|_| ())
-            .map_err(|e| format!("Could not start the installer: {e}"))
+            .map_err(|e| format!("Could not start the installer: {e}"))?;
+        self.lock().state = "installing".into();
+        m.emit(Event::Update {
+            status: self.status(),
+        });
+        Ok(child)
+    }
+
+    /// The installer ended without replacing this program (permission refused, an error).
+    pub fn install_failed(&self, m: &Manager, code: Option<i32>) {
+        crate::log!("update installer ended with code {code:?}");
+        {
+            let mut g = self.lock();
+            g.state = "ready".into();
+            g.error = Some("The update was not installed.".into());
+        }
+        m.emit(Event::Update {
+            status: self.status(),
+        });
     }
 
     /// Called about once a minute: start the weekly check when it is due.
@@ -413,7 +447,7 @@ impl Updater {
             let g = self.lock();
             (g.saved.checked_at, g.last_attempt)
         };
-        if !auto_check_due(cfg.auto_check, &cfg.url, checked_at, last_attempt, now())
+        if !auto_check_due(cfg.auto_check, checked_at, last_attempt, now())
             || trusted_keys().is_empty()
             || self.busy.load(Ordering::SeqCst)
         {
@@ -447,24 +481,21 @@ mod tests {
     #[test]
     fn weekly_check_schedule() {
         let now = 10 * WEEK_SECS;
-        assert!(!auto_check_due(false, "https://x", 0, 0, now), "off");
-        assert!(!auto_check_due(true, " ", 0, 0, now), "no address");
+        assert!(!auto_check_due(false, 0, 0, now), "off");
+        assert!(auto_check_due(true, 0, 0, now), "never checked");
+        assert!(!auto_check_due(true, now - WEEK_SECS + 60, 0, now));
+        assert!(auto_check_due(true, now - WEEK_SECS, 0, now));
         assert!(
-            auto_check_due(true, "https://x", 0, 0, now),
-            "never checked"
-        );
-        assert!(!auto_check_due(
-            true,
-            "https://x",
-            now - WEEK_SECS + 60,
-            0,
-            now
-        ));
-        assert!(auto_check_due(true, "https://x", now - WEEK_SECS, 0, now));
-        assert!(
-            !auto_check_due(true, "https://x", 0, now - 3600, now),
+            !auto_check_due(true, 0, now - 3600, now),
             "a failed attempt waits a day"
         );
+    }
+
+    #[test]
+    fn updates_come_from_the_releases_unless_another_address_is_set() {
+        assert_eq!(source(" "), RELEASES);
+        assert!(vdm_update::allowed_url(source("")));
+        assert_eq!(source(" https://x.test/u.json "), "https://x.test/u.json");
     }
 
     #[test]

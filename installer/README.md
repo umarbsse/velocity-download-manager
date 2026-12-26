@@ -100,7 +100,9 @@ program folder (or the copy next to the installer). How to make your own:
 
 ## Updates
 
-This build has no update key, so it cannot check for or install updates by
-itself (the Updates tab of the other Velocity options says so). Install new versions by running a newer
-installer. A publisher who sets up a release server builds with
-`source/scripts/build-release.ps1 -UpdatePublicKey <key>` (see `vdm update-keygen`).
+Help → **Check for updates** looks at the latest release on GitHub. **Update now**
+downloads it, checks its signature, asks once and installs it; Windows asks for
+permission, and Velocity opens again afterwards. Your settings and downloads stay.
+Turn on the weekly check there if you want to be told by itself; it is off at first.
+
+Version 0.7.3 and older cannot update themselves: install 0.7.4 once by hand.

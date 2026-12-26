@@ -68,10 +68,23 @@ the keys, the items of the browser's context menu and the video panel.
 
 ## What is read from pages
 
-The panel only looks whether and where a page shows a video. When the user
+The panel only looks whether, where and how long a page or a frame in it shows
+a video. When the user
 opens its menu on YouTube or Facebook, `pagemedia.ts` also reads the title and
 the qualities from the site's player in that tab. This goes to Velocity on this
 computer only, without cookies for the addresses taken from Facebook's page.
+On Vimeo it reads the settings of the site's player, which name the stream.
+
+A chosen quality is handed over with `add_media` and, like a file, opens the
+"Download File Info" window (unless that is turned off); with `direct`
+("Download all") it starts at once.
+
+Which video the menu offers, in this order: the site's own player (YouTube,
+Facebook), Vimeo's stream, a stream the page loaded that is as long as the video
+on screen, the file the player shows, the page read by yt-dlp, other streams.
+Streams are requested with the `Referer` and `Origin` a browser sends by
+default; Firefox tells the real ones. `extraHeaders` would tell them in Chromium
+too, but then Chrome does not wake the sleeping worker.
 
 ## Tests
 
@@ -85,7 +98,7 @@ computer only, without cookies for the addresses taken from Facebook's page.
   real video page). Registers the host for the test and unregisters it afterwards:
   do not run it on a computer where an installed Velocity is registered, or
   register that copy again afterwards.
-- `scripts/e2e-capture.mjs --sites <address> …`: real YouTube/Facebook pages in
+- `scripts/e2e-capture.mjs --sites <address> …`: real video pages (`embed:<address>`: in a frame) in
   Chrome with its own bridge name; checks the finished files with ffprobe.
 - `scripts/ui-smoke.ps1`: hands a download to the host as the extension would
   and confirms it in Velocity's real dialog.
