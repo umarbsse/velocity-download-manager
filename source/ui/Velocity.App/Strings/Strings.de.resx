@@ -848,5 +848,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>Velocity {0} wird installiert. Windows fragt nach der Berechtigung; danach wird Velocity geschlossen und wieder geöffnet.</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>In den Infobereich minimieren</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>Minimieren</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>Download-Fenster anzeigen</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>Alle Download-Fenster wiederherstellen</value></data>
 </root>

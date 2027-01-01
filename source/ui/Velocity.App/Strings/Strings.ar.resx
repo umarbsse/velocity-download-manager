@@ -848,5 +848,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>جارٍ تثبيت Velocity {0}. يطلب Windows الإذن، ثم يُغلق Velocity ويُفتح من جديد.</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>تصغير إلى منطقة الإعلام</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>تصغير</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>إظهار نافذة التنزيل</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>استعادة كل نوافذ التنزيل</value></data>
 </root>

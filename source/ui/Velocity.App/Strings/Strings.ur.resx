@@ -848,5 +848,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>Velocity {0} انسٹال ہو رہا ہے۔ Windows اجازت مانگے گا؛ پھر Velocity بند ہو کر دوبارہ کھلے گا۔</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>ٹرے میں چھوٹا کریں</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>چھوٹا کریں</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>ڈاؤن لوڈ ونڈو دکھائیں</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>تمام ڈاؤن لوڈ ونڈوز بحال کریں</value></data>
 </root>

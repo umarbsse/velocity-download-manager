@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-26
+Last updated: 2027-01-01
 
 The repository was split into `source/` (this folder) and `installer/` (built
 installer and user instructions; formerly `release/`) on 2026-12-22. Older
@@ -18,7 +18,19 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.6 — video panel after an update (2026-12-26)
+## Last verified change: 0.7.7 — one tray icon for all downloads (2027-01-01)
+
+- `DownloadTray.cs` is now one icon for every hidden `ProgressWindow`; its menu
+  lists them. `MainWindow.OnClosing` hides the main window while downloads are in
+  the tray; `CloseWhenUnused` ends Velocity after the last one.
+- Tested by `ui-smoke.ps1` (one download) and once by hand-written UI Automation
+  with two downloads: menu, one restored, all restored, finished while hidden.
+- Passing: Rust 291, .NET 84, extension 53, clippy, fmt, check-source, ui-smoke,
+  ui-menus, ui-a11y, ui-l10n, e2e-capture, network-audit, test-uninstall, test-installer-move.
+- `ui-smoke.ps1` and `ui-menus.ps1` need a connected, unlocked desktop that nobody
+  uses meanwhile: switching to other windows makes ui-smoke stop at changing places.
+
+## Earlier change: 0.7.6 — video panel after an update (2026-12-26)
 
 - Seen on a user's PC: panel files of 0.7.5 with the background script of 0.7.1,
   which does not know `media-best`. `bestOfOlder` in `panel.ts` reads the streams

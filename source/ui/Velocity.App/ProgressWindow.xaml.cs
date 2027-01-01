@@ -41,7 +41,7 @@ public partial class ProgressWindow : Window
         FillAfter();
         _timer.Tick += async (_, _) => await LoadDetail();
         Loaded += async (_, _) => { Render(); await LoadDetail(); _timer.Start(); };
-        Closed += (_, _) => { _timer.Stop(); _tray?.Dispose(); };
+        Closed += (_, _) => { _timer.Stop(); DownloadTray.Remove(this); };
     }
 
     // -- title bar and tray --------------------------------------------------------
@@ -52,7 +52,6 @@ public partial class ProgressWindow : Window
     private static extern bool AppendMenuW(IntPtr menu, uint flags, IntPtr id, string text);
 
     private const int SysCommand = 0x112, TrayCommand = 0x1000;
-    private DownloadTray? _tray;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -74,42 +73,32 @@ public partial class ProgressWindow : Window
     private void OnCloseButton(object sender, RoutedEventArgs e) => Close();
     private void OnTrayButton(object sender, RoutedEventArgs e) => ToTray();
 
-    /// <summary>Hide the window; the download goes on and an icon near the clock shows how far it is.</summary>
+    /// <summary>Hidden, and listed under the icon near the clock.</summary>
+    public bool InTray { get; private set; }
+
+    /// <summary>The download in the tray menu: "5% film.mkv".</summary>
+    public string TrayText => Fmt.ShortName(Title);
+
+    public string TrayTip => $"{TrayText}\n{StatusText.Text}" + (_info.Status == DownloadStatus.Downloading ? $"  {SpeedText.Text}" : "");
+
+    /// <summary>Hide the window; the download goes on and the icon near the clock shows how far it is.</summary>
     private void ToTray()
     {
-        if (_tray is not null) return;
-        var tray = new DownloadTray(TrayTip(), LeaveTray, TrayMenu);
-        if (!tray.Shown) { tray.Dispose(); WindowState = WindowState.Minimized; return; }
-        _tray = tray;
+        if (InTray) return;
+        if (!DownloadTray.Add(this)) { WindowState = WindowState.Minimized; return; }
+        InTray = true;
         Hide();
     }
 
     /// <summary>Show the window again if it was minimized to the tray.</summary>
     public void LeaveTray()
     {
-        if (_tray is null) return;
-        _tray.Dispose();
-        _tray = null;
+        if (!InTray) return;
+        InTray = false;
+        DownloadTray.Remove(this);
         Show();
         WindowState = WindowState.Normal;
         Activate();
-    }
-
-    private string TrayTip() => $"{Title}\n{StatusText.Text}" + (_info.Status == DownloadStatus.Downloading ? $"  {SpeedText.Text}" : "");
-
-    private ContextMenu TrayMenu()
-    {
-        var menu = new ContextMenu();
-        void Add(object text, RoutedEventHandler click, bool bold = false)
-        {
-            var item = new MenuItem { Header = text, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal };
-            item.Click += click;
-            menu.Items.Add(item);
-        }
-        Add(Loc.T("Prog_TrayOpen"), (_, _) => LeaveTray(), true);
-        Add(PauseButton.Content, (s, e) => { if (_info.Status == DownloadStatus.Downloading && !_info.Resumable) LeaveTray(); OnPauseResume(s, e); });
-        Add(CancelButton.Content, OnCancel);
-        return menu;
     }
 
     private void SetLive() => _live.Set(_info.Status == DownloadStatus.Downloading, _info.Speed, _info.Downloaded);
@@ -141,7 +130,7 @@ public partial class ProgressWindow : Window
         SetLive();
         if (d.Status != DownloadStatus.Downloading) Graph.Add(0);
         Render();
-        if (_tray is not null)
+        if (InTray)
         {
             // Finished: nothing left to watch. Failed: the user should see why.
             if (d.Status == DownloadStatus.Completed) { Close(); return; }
@@ -198,7 +187,7 @@ public partial class ProgressWindow : Window
         FolderText.ToolTip = FolderText.Text;
         PauseButton.Content = Loc.T(item.IsComplete ? "Progress_Open" : item.CanPause ? "Progress_Pause" : "Prog_Start");
         CancelButton.Content = Loc.T(item.IsComplete ? "Common_Close" : "Common_Cancel");
-        _tray?.SetTip(TrayTip());
+        if (InTray) DownloadTray.Refresh();
     }
 
     // -- details ---------------------------------------------------------------

@@ -848,5 +848,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>正在安装 Velocity {0}。Windows 会请求许可；随后 Velocity 将关闭并重新打开。</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>最小化到托盘</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>最小化</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>显示下载窗口</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>还原所有下载窗口</value></data>
 </root>

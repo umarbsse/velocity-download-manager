@@ -44,8 +44,22 @@
                 ToolTip="{local:T Common_Close}" AutomationProperties.Name="{local:T Common_Close}" />
         <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimizeButton"
                 ToolTip="{local:T Prog_Minimize}" AutomationProperties.Name="{local:T Prog_Minimize}" />
-        <Button x:Name="TrayButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE896;" Click="OnTrayButton"
-                ToolTip="{local:T Prog_MinToTray}" AutomationProperties.Name="{local:T Prog_MinToTray}" />
+        <Button x:Name="TrayButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Click="OnTrayButton"
+                ToolTip="{local:T Prog_MinToTray}" AutomationProperties.Name="{local:T Prog_MinToTray}">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Back" Background="Transparent">
+                        <Path Data="M0,3 H9 V0 L17,5 L9,10 V7 H0 Z" Fill="#2FB32B" Stroke="#14700F" StrokeThickness="1" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{DynamicResource Vdm.CaptionHover}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
         <TextBlock x:Name="CaptionTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Vdm.CaptionText}"
                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
     </DockPanel>

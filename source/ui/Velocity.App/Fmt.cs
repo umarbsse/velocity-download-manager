@@ -17,6 +17,16 @@ public static class Fmt
         return d.ToString(decimals == 3 ? "0.000" : "0.00", CultureInfo.CurrentCulture) + "  " + Units[i];
     }
 
+    /// <summary>A long file name with its middle left out: "Pakistan's New Electricity Tariff C...mkv".</summary>
+    public static string ShortName(string name)
+    {
+        if (name.Length <= 46) return name;
+        string ext = System.IO.Path.GetExtension(name).TrimStart('.');
+        if (ext.Length > 6) ext = "";
+        int keep = char.IsHighSurrogate(name[39]) ? 39 : 40;
+        return name[..keep].TrimEnd() + "..." + ext;
+    }
+
     /// <summary>"9.90  MB  (10385264 Bytes)".</summary>
     public static string BytesExact(ulong n) => n < 1024 ? Bytes(n) : $"{Bytes(n)}  ({Loc.F("Fmt_Bytes", n)})";
 

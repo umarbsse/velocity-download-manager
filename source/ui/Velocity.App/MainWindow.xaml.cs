@@ -191,6 +191,7 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Show();
+        if (_ui.DropTarget && _dropTarget is null) SetDropTarget(true); // closed with this window
         Activate();
         Topmost = true;
         Topmost = false;
@@ -596,7 +597,9 @@ public partial class MainWindow : Window
         if (d.Status != DownloadStatus.Completed || !_interactive.Remove(d.Id)) return;
         if (_progressWindows.TryGetValue(d.Id, out var pw)) pw.Close();
         if (!App.Settings.ShowCompleteDialog || d.After.HideDialog) return;
-        new CompleteWindow(d).Show();
+        var done = new CompleteWindow(d);
+        done.Closed += (_, _) => CloseWhenUnused();
+        done.Show();
     }
 
     private void OnDeleteCompleted(object s, ExecutedRoutedEventArgs e)
@@ -808,7 +811,7 @@ public partial class MainWindow : Window
         var w = new ProgressWindow(info);
         if (fallback is not null && App.Settings.ProgressMinimized) w.WindowState = WindowState.Minimized;
         _progressWindows[id] = w;
-        w.Closed += (_, _) => _progressWindows.Remove(id);
+        w.Closed += (_, _) => { _progressWindows.Remove(id); CloseWhenUnused(); };
         w.Show();
     }
 
@@ -1310,9 +1313,28 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Ends Velocity when its main window was closed and the last download window is gone too.</summary>
+    private void CloseWhenUnused() => Dispatcher.BeginInvoke(() =>
+    {
+        if (!IsVisible && !_closingForShutdown && _progressWindows.Count == 0 && !Application.Current.Windows.OfType<CompleteWindow>().Any()) Close();
+    }, System.Windows.Threading.DispatcherPriority.Background);
+
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         SaveLayout();
+        if (!_closingForShutdown && _progressWindows.Values.Any(w => w.InTray))
+        {
+            // Downloads in the tray stay there: this window only goes out of sight.
+            e.Cancel = true;
+            Dispatcher.BeginInvoke(() =>
+            {
+                foreach (Window w in OwnedWindows) w.Close();
+                foreach (var w in _progressWindows.Values.Where(w => !w.InTray).ToList()) w.Close();
+                _dropTarget?.Close();
+                Hide();
+            });
+            return;
+        }
         foreach (var w in _progressWindows.Values.ToList()) w.Close();
         _dropTarget?.Close();
     }

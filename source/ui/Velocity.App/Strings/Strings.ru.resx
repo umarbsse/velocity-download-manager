@@ -848,5 +848,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>Установка Velocity {0}. Windows запросит разрешение; затем Velocity закроется и откроется снова.</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>Свернуть в область уведомлений</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>Свернуть</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>Показать окно загрузки</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>Восстановить все окна загрузок</value></data>
 </root>

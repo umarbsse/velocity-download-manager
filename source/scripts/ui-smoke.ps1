@@ -314,7 +314,7 @@ Shot $main '6-complete.png'
     "host reply: $([Text.Encoding]::UTF8.GetString($buf))"
     $stdin.Close(); $nmp.WaitForExit(5000) | Out-Null
     }
-    $msg = '{"id":1,"type":"add","downloads":[{"url":"http://127.0.0.1:8790/file/9000000?seed=9&rate=70000&name=from-browser.zip","referer":"https://page.test/"}]}'
+    $msg = '{"id":1,"type":"add","downloads":[{"url":"http://127.0.0.1:8790/file/18000000?seed=9&rate=70000&name=from-browser.zip","referer":"https://page.test/"}]}'
     Send-FromBrowser $msg
     $bdlg = Find-Window 'Download File Info' 20
     Start-Sleep -Milliseconds 700
@@ -336,13 +336,27 @@ Shot $main '6-complete.png'
     Start-Sleep -Seconds 2
     Shot $pw '7b-progress.png'
     foreach ($tab in 'Speed Limiter', 'Options on completion') { Select-Tab $pw $tab; Shot $pw "7c-progress-$tab.png" }
-    # "Minimize to tray": the window goes away, its icon brings it back.
+    # "Minimize to tray": the window goes away and the icon's menu lists it. It stays there
+    # when the main window is closed; starting Velocity again shows the main window.
     Invoke-El (FindId $pw 'TrayButton')
     Start-Sleep -Milliseconds 700
     if ($AE::RootElement.FindFirst($TS::Children, $pcond)) { throw 'the download window did not go to the tray' }
     $tray = [W]::FindWindow([NullString]::Value, 'VelocityDownloadTray')
     if ($tray -eq [IntPtr]::Zero) { throw 'no tray icon for the hidden download window' }
+    (Find-Window 'Velocity Download Manager*').GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    Start-Sleep -Milliseconds 700
+    if ($app.HasExited -or [W]::FindWindow([NullString]::Value, 'VelocityDownloadTray') -ne $tray) { throw 'closing the main window ended the download in the tray' }
+    $again = Start-Process $ui -PassThru
+    $null = Find-Window 'Velocity Download Manager*' 15
+    if (-not $again.WaitForExit(10000)) { throw 'a second Velocity stayed open' }
     $null = [W]::PostMessage($tray, 0x8001, [IntPtr]1, [IntPtr]0x202)   # a click on the icon
+    Start-Sleep -Milliseconds 600
+    $rows = @($AE::RootElement.FindAll($TS::Descendants, (New-Object System.Windows.Automation.AndCondition(
+        (New-Object $PC($AE::ProcessIdProperty, $app.Id)), (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::MenuItem))))))
+    if (-not ($rows | Where-Object { $_.Current.Name -eq 'Restore all download windows' })) { throw 'no "Restore all download windows" in the tray menu' }
+    $row = $rows | Where-Object { $_.Current.Name -like '*% from-browser.zip' } | Select-Object -First 1
+    if (-not $row) { throw 'the hidden download is not in the tray menu' }
+    Invoke-El $row
     $deadline = (Get-Date).AddSeconds(5); $pw = $null
     while ((Get-Date) -lt $deadline -and -not $pw) { Start-Sleep -Milliseconds 200; $pw = $AE::RootElement.FindFirst($TS::Children, $pcond) }
     if (-not $pw) { throw 'the download window did not come back from the tray' }

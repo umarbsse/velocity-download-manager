@@ -849,5 +849,5 @@ Velocity.exe /s
   <data name="Updates_Installing" xml:space="preserve"><value>Installation de Velocity {0}. Windows demande l'autorisation ; Velocity se ferme ensuite puis se rouvre.</value></data>
   <data name="Prog_MinToTray" xml:space="preserve"><value>Réduire dans la zone de notification</value></data>
   <data name="Prog_Minimize" xml:space="preserve"><value>Réduire</value></data>
-  <data name="Prog_TrayOpen" xml:space="preserve"><value>Afficher la fenêtre de téléchargement</value></data>
+  <data name="Prog_RestoreAll" xml:space="preserve"><value>Restaurer toutes les fenêtres de téléchargement</value></data>
 </root>

@@ -4,6 +4,18 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.7] - 2027-01-01
+
+### Changed
+- Downloads minimized to the tray share one icon. Its menu has "Restore all
+  download windows" and one line for each download, for example "5% film.mkv".
+  Pause and Cancel are in the download window, no longer in this menu.
+- The button for it in the title bar of the download window is a green arrow.
+
+### Fixed
+- Closing the main window also closed downloads that were minimized to the tray.
+  They stay there now, and Velocity ends with the last of them.
+
 ## [0.7.6] - 2026-12-26
 
 ### Changed
