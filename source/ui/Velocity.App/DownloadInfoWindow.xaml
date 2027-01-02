@@ -48,7 +48,7 @@
         <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Margin="0,9,0,0">
             <Button Content="{local:T Info_Later}" MinWidth="109" Click="OnLater" />
             <Button x:Name="StartButton" Content="{local:T Common_StartDownload}" IsDefault="True" MinWidth="109" Margin="19,0,0,0" Click="OnStart" />
-            <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="109" Margin="19,0,0,0" />
+            <Button Content="{local:T Common_Cancel}" IsCancel="True" MinWidth="109" Margin="19,0,0,0" Click="OnCancel" />
         </StackPanel>
 
         <StackPanel Grid.Column="2" Grid.RowSpan="5" HorizontalAlignment="Center" VerticalAlignment="Center">

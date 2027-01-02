@@ -75,6 +75,8 @@ public partial class ProgressWindow : Window
 
     /// <summary>Hidden, and listed under the icon near the clock.</summary>
     public bool InTray { get; private set; }
+    // Opened by StartInTray, and the user has not looked at it yet.
+    private bool _unseen;
 
     /// <summary>The download in the tray menu: "5% film.mkv".</summary>
     public string TrayText => Fmt.ShortName(Title);
@@ -90,11 +92,19 @@ public partial class ProgressWindow : Window
         Hide();
     }
 
+    /// <summary>Start hidden, for a download the user did not start by hand. False: there is no tray.</summary>
+    public bool StartInTray()
+    {
+        Render();
+        InTray = _unseen = DownloadTray.Add(this);
+        return InTray;
+    }
+
     /// <summary>Show the window again if it was minimized to the tray.</summary>
     public void LeaveTray()
     {
         if (!InTray) return;
-        InTray = false;
+        InTray = _unseen = false;
         DownloadTray.Remove(this);
         Show();
         WindowState = WindowState.Normal;
@@ -133,7 +143,7 @@ public partial class ProgressWindow : Window
         if (InTray)
         {
             // Finished: nothing left to watch. Failed: the user should see why.
-            if (d.Status == DownloadStatus.Completed) { Close(); return; }
+            if (d.Status == DownloadStatus.Completed || _unseen && d.Status is DownloadStatus.Paused or DownloadStatus.Failed) { Close(); return; }
             if (d.Status == DownloadStatus.Failed) LeaveTray();
         }
         _ = LoadDetail();

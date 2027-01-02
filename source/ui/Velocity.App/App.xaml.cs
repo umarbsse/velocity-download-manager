@@ -60,6 +60,13 @@ public partial class App : Application
             Shutdown(0);
             return;
         }
+        if (!first && cmd.Background)
+        {
+            // A Velocity that is just ending may have missed what vdmcore started this one for.
+            try { first = _singleInstance.WaitOne(3000); }
+            catch (AbandonedMutexException) { first = true; }
+            if (!first) { Shutdown(0); return; }
+        }
         if (!first)
         {
             // Another window is open: bring it to the front and exit.
@@ -79,10 +86,14 @@ public partial class App : Application
         Theme.Apply(Settings.Theme);
         var w = new MainWindow();
         MainWindow = w;
-        w.Show();
+        // Started for a question or a queue: the main window exists, but stays out of sight.
+        bool hidden = cmd.Background || cmd.NeedsWindow;
+        if (hidden) new System.Windows.Interop.WindowInteropHelper(w).EnsureHandle();
+        else w.Show();
         StartSnapshotsIfRequested();
         await w.InitializeAsync();
         if (!cmd.IsEmpty) try { await RunCommandLine(cmd); } catch (CoreException ex) { MessageBox.Show(w, ex.Message, w.Title, MessageBoxButton.OK, MessageBoxImage.Error); }
+        if (hidden) w.StartedHidden();
     }
 
     /// <summary>Do what the command line says (<see cref="Velocity.Core.CommandLine"/>).</summary>

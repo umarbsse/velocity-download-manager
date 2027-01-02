@@ -22,6 +22,21 @@ internal static class Ui
         w.ShowInTaskbar = false;
     }
 
+    /// <summary>
+    /// A window of its own, whatever the main window does: taskbar button, above other
+    /// programs, and the keyboard stays where the user is typing.
+    /// </summary>
+    public static void StandAlone(Window w)
+    {
+        w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        w.ShowInTaskbar = true;
+        w.Topmost = true;
+        w.ShowActivated = false;
+        // A control with the focus would bring the window to the front after all.
+        System.Windows.Data.BindingOperations.ClearBinding(w, FocusManager.FocusedElementProperty);
+        w.Icon = SmallIcons.App;
+    }
+
     public static Button Button(string text, Action? click = null, bool isDefault = false, bool isCancel = false, double min = 82)
     {
         var b = new Button { Content = text, MinWidth = min, Margin = new Thickness(6, 0, 0, 0), IsDefault = isDefault, IsCancel = isCancel };
@@ -206,9 +221,7 @@ public sealed class CompleteWindow : Window
     {
         Ui.Dialog(this, Loc.T("Done_Title"), 440);
         AutomationProperties.SetAutomationId(this, "CompleteWindow");
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        ShowInTaskbar = true;
-        Icon = SmallIcons.App;
+        Ui.StandAlone(this);
         string path = d.FinalPath ?? "";
         TextBox Box(string text, string name) => new TextBox { Text = text, IsReadOnly = true, Margin = new Thickness(0, 0, 0, 8) }.Named(name);
 

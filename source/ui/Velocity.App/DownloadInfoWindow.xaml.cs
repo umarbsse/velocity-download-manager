@@ -14,6 +14,7 @@ public partial class DownloadInfoWindow : Window
     private string _name;
     // The user changed the path or category: answers from the server no longer replace it.
     private bool _pathTouched, _categoryTouched, _filling;
+    private bool _alone;
 
     /// <summary>The download the user started (null: later, or cancelled).</summary>
     public DownloadInfo? Started { get; private set; }
@@ -33,9 +34,30 @@ public partial class DownloadInfoWindow : Window
             RememberPath.Text = FolderPart(PathBox.Text);
         }));
         SizeText.Text = Loc.T("Info_AskingServer");
-        Loaded += async (_, _) => { StartButton.Focus(); await Probe(); };
+        Loaded += async (_, _) =>
+        {
+            // Alone it must not take the keyboard from the program in front.
+            if (!_alone) StartButton.Focus();
+            await Probe();
+        };
         Closed += (_, _) => _closed.Cancel();
     }
+
+    /// <summary>Asks in a window of its own; other windows stay usable. <see cref="Started"/> is set when it closes.</summary>
+    public void ShowAlone()
+    {
+        _alone = true;
+        Ui.StandAlone(this);
+        int others = Application.Current.Windows.OfType<DownloadInfoWindow>().Count(w => w.IsVisible);
+        Show();
+        // Not exactly on top of the question before.
+        Left += 24 * others;
+        Top += 24 * others;
+    }
+
+    private void Done() { if (_alone) Close(); else DialogResult = true; }
+
+    private void OnCancel(object sender, RoutedEventArgs e) { if (_alone) Close(); }
 
     private static string NameFromUrl(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && Uri.UnescapeDataString(u.Segments.LastOrDefault() ?? "").Trim('/') is { Length: > 0 } s
@@ -200,7 +222,7 @@ public partial class DownloadInfoWindow : Window
             recent.Insert(0, folder);
             if (recent.Count > 10) recent.RemoveRange(10, recent.Count - 10);
             if (start) Started = info;
-            DialogResult = true;
+            Done();
         }
         catch (CoreException ex) { ShowError(ex.Message); }
         finally { IsEnabled = true; SizeText.Text = size; }

@@ -21,6 +21,8 @@ public sealed class CommandLine
     public bool StartQueue { get; private set; }
     public bool HangUp { get; private set; }
     public bool Quit { get; private set; }
+    /// <summary>Started by vdmcore for a waiting question or a queue: the main window stays hidden.</summary>
+    public bool Background { get; private set; }
     /// <summary>The argument that is wrong, or null.</summary>
     public string? Error { get; private set; }
 
@@ -33,6 +35,7 @@ public sealed class CommandLine
     public static CommandLine Parse(IReadOnlyList<string> args, string currentDirectory)
     {
         var c = new CommandLine();
+        if (args is ["/background"]) { c.Background = true; return c; }
         if (args.Count > 0 && args[0].StartsWith(LinkScheme, StringComparison.OrdinalIgnoreCase))
         {
             string link = args[0][LinkScheme.Length..];

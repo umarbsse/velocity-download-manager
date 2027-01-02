@@ -64,6 +64,7 @@ try {
     $again = Get-Content "$work\again.log" -Raw
     Check (-not ($open | Where-Object { -not $_.HasExited })) 'the old programs were closed'
     Check (-not $far.HasExited) 'same-named program in another folder left alone while installing'
+    $again -split "`n" | Where-Object { $_ -match 'Ending .*vdmcore\.exe|Could not list|Need to restart Windows\? Yes' } | ForEach-Object { "   log: $($_.Trim())" }
     Check ($again -notmatch 'Ending .*vdmcore\.exe' -and $again -notmatch 'Could not list' -and $again -notmatch 'Need to restart Windows\? Yes') 'vdmcore stopped cleanly, no restart needed'
     foreach ($f in 'Velocity.exe', 'vdmcore.exe', 'vdm-nmhost.exe', 'nodejs\node.exe') { Check ((Get-FileHash "$app\$f").Hash -eq (Get-FileHash "$stage\$f").Hash) "$f in place" }
     Check (-not (Test-Path "$app\vdm-nmhost.exe.old")) 'no old bridge left'

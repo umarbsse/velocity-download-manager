@@ -336,7 +336,7 @@ Shot $main '6-complete.png'
     Start-Sleep -Seconds 2
     Shot $pw '7b-progress.png'
     foreach ($tab in 'Speed Limiter', 'Options on completion') { Select-Tab $pw $tab; Shot $pw "7c-progress-$tab.png" }
-    # "Minimize to tray": the window goes away and the icon's menu lists it. It stays there
+    # "Minimize to tray": the window goes away and the icon's menu brings it back. It stays there
     # when the main window is closed; starting Velocity again shows the main window.
     Invoke-El (FindId $pw 'TrayButton')
     Start-Sleep -Milliseconds 700
@@ -350,13 +350,11 @@ Shot $main '6-complete.png'
     $null = Find-Window 'Velocity Download Manager*' 15
     if (-not $again.WaitForExit(10000)) { throw 'a second Velocity stayed open' }
     $null = [W]::PostMessage($tray, 0x8001, [IntPtr]1, [IntPtr]0x202)   # a click on the icon
-    Start-Sleep -Milliseconds 600
-    $rows = @($AE::RootElement.FindAll($TS::Descendants, (New-Object System.Windows.Automation.AndCondition(
-        (New-Object $PC($AE::ProcessIdProperty, $app.Id)), (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::MenuItem))))))
-    if (-not ($rows | Where-Object { $_.Current.Name -eq 'Restore all download windows' })) { throw 'no "Restore all download windows" in the tray menu' }
-    $row = $rows | Where-Object { $_.Current.Name -like '*% from-browser.zip' } | Select-Object -First 1
-    if (-not $row) { throw 'the hidden download is not in the tray menu' }
-    Invoke-El $row
+    Start-Sleep -Milliseconds 800
+    # The menu is a Windows menu (ui-tray.ps1 reads its lines): Down, Enter.
+    $menu = [W]::FindWindow('#32768', [NullString]::Value)
+    if ($menu -eq [IntPtr]::Zero) { throw 'the tray menu did not open' }
+    foreach ($key in 0x28, 0x0D) { $null = [W]::PostMessage($menu, 0x100, [IntPtr]$key, [IntPtr]0) }
     $deadline = (Get-Date).AddSeconds(5); $pw = $null
     while ((Get-Date) -lt $deadline -and -not $pw) { Start-Sleep -Milliseconds 200; $pw = $AE::RootElement.FindFirst($TS::Children, $pcond) }
     if (-not $pw) { throw 'the download window did not come back from the tray' }

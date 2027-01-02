@@ -1,14 +1,15 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Velocity.App;
 
 /// <summary>
-/// The notification-area icon for all download windows that were minimized to the
-/// tray: one icon, there while at least one is hidden. A click lists them.
+/// The notification-area icon for all download windows that are hidden: one icon, a
+/// green arrow, beside the globe of Velocity itself. A click lists the downloads.
 /// </summary>
 internal sealed class DownloadTray
 {
@@ -31,8 +32,29 @@ internal sealed class DownloadTray
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern bool Shell_NotifyIconW(uint message, ref NotifyData data);
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern uint ExtractIconExW(string file, int index, IntPtr large, out IntPtr small, uint count);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MenuInfo { public int Size; public uint Mask, Style, MaxHeight; public IntPtr Back; public uint Help; public IntPtr Data; }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr CreatePopupMenu();
+    [DllImport("user32.dll")]
+    private static extern bool DestroyMenu(IntPtr menu);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool AppendMenuW(IntPtr menu, uint flags, IntPtr id, string? text);
+    [DllImport("user32.dll")]
+    private static extern bool SetMenuInfo(IntPtr menu, ref MenuInfo info);
+    [DllImport("user32.dll")]
+    private static extern int TrackPopupMenuEx(IntPtr menu, uint flags, int x, int y, IntPtr window, IntPtr area);
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out Spot at);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Spot { public int X, Y; }
+    [DllImport("user32.dll")]
+    private static extern bool PostMessageW(IntPtr window, uint message, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")]
+    private static extern IntPtr CreateIconFromResourceEx(byte[] data, int size, bool icon, uint version, int width, int height, uint flags);
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr icon);
     [DllImport("user32.dll")]
@@ -51,6 +73,7 @@ internal sealed class DownloadTray
     private readonly HwndSource _window;
     private readonly IntPtr _icon;
     private string _tip = "";
+    private bool _menuOpen;
 
     /// <summary>List a window in the tray. False when Windows did not take the icon: the window must stay reachable another way.</summary>
     public static bool Add(ProgressWindow w)
@@ -88,7 +111,28 @@ internal sealed class DownloadTray
         // A hidden top-level window: only those hear that the taskbar was restarted.
         _window = new HwndSource(new HwndSourceParameters("VelocityDownloadTray") { WindowStyle = unchecked((int)0x80000000), Width = 0, Height = 0 });
         _window.AddHook(Hook);
-        if (Environment.ProcessPath is { } exe) ExtractIconExW(exe, 0, IntPtr.Zero, out _icon, 1);
+        _icon = DrawIcon(Math.Max(16, GetSystemMetrics(49))); // SM_CXSMICON
+    }
+
+    /// <summary>The arrow of the button that hides the window, large enough to tell it from Velocity's globe.</summary>
+    private static IntPtr DrawIcon(int size)
+    {
+        var drawing = new DrawingVisual();
+        using (var dc = drawing.RenderOpen())
+        {
+            dc.PushTransform(new ScaleTransform(size / 16.0, size / 16.0));
+            // A light edge keeps it visible on a dark and on a light taskbar.
+            var edge = new Pen(new SolidColorBrush(Color.FromRgb(0xE8, 0xFF, 0xE4)), 1) { LineJoin = PenLineJoin.Round };
+            dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(0x14, 0x70, 0x0F)), edge, Geometry.Parse("M0.5,5 H7.5 V1 L15.5,8 L7.5,15 V11 H0.5 Z"));
+            dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(0x2F, 0xC4, 0x2B)), null, Geometry.Parse("M1,5.5 H8 V2.1 L14.7,8 H1 Z"));
+        }
+        var picture = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        picture.Render(drawing);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(picture));
+        using var file = new MemoryStream();
+        png.Save(file);
+        return CreateIconFromResourceEx(file.ToArray(), (int)file.Length, true, 0x00030000, size, size, 0);
     }
 
     /// <summary>One download with its speed, or one line for each; Windows shows 127 characters.</summary>
@@ -126,23 +170,32 @@ internal sealed class DownloadTray
         return IntPtr.Zero;
     }
 
-    /// <summary>"Restore all download windows", then every hidden download with how far it is.</summary>
+    /// <summary>"Restore all download windows" (from two), then every hidden download with how far it is.</summary>
     private void ShowMenu()
     {
-        var menu = new ContextMenu { Placement = PlacementMode.MousePoint };
-        void Item(string text, Action click)
+        if (_menuOpen) return;
+        const uint separator = 0x800, returnId = 0x100, rightButton = 2, rightToLeft = 0x8000;
+        var rows = _hidden.ToList(); // downloads finish while the menu is open
+        var menu = CreatePopupMenu();
+        // No empty column for check marks.
+        var look = new MenuInfo { Size = Marshal.SizeOf<MenuInfo>(), Mask = 0x10, Style = 0x80000000 };
+        SetMenuInfo(menu, ref look);
+        if (rows.Count > 1)
         {
-            var item = new MenuItem { Header = text };
-            // By itself it only closes while it has the keyboard.
-            item.Click += (_, _) => { menu.IsOpen = false; click(); };
-            menu.Items.Add(item);
+            AppendMenuW(menu, 0, 1, Loc.T("Prog_RestoreAll"));
+            AppendMenuW(menu, separator, 0, null);
         }
-        Item(Loc.T("Prog_RestoreAll"), () => { foreach (var w in _hidden.ToList()) w.LeaveTray(); });
-        menu.Items.Add(new Separator());
-        // "_" in a file name is not a keyboard shortcut.
-        foreach (var w in _hidden) Item(w.TrayText.Replace("_", "__"), w.LeaveTray);
+        // "&" in a file name is not a keyboard shortcut.
+        for (int i = 0; i < rows.Count; i++) AppendMenuW(menu, 0, 2 + i, rows[i].TrayText.Replace("&", "&&"));
+        GetCursorPos(out var at);
         // Without the foreground the menu would not close on a click elsewhere.
         SetForegroundWindow(_window.Handle);
-        menu.IsOpen = true;
+        _menuOpen = true;
+        int choice = TrackPopupMenuEx(menu, returnId | rightButton | (Loc.Culture.TextInfo.IsRightToLeft ? rightToLeft : 0), at.X, at.Y, _window.Handle, IntPtr.Zero);
+        _menuOpen = false;
+        DestroyMenu(menu);
+        if (!_window.IsDisposed) PostMessageW(_window.Handle, 0, IntPtr.Zero, IntPtr.Zero);
+        if (choice == 1) foreach (var w in rows) w.LeaveTray();
+        else if (choice >= 2) rows[choice - 2].LeaveTray();
     }
 }

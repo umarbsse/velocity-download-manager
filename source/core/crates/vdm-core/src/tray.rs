@@ -92,10 +92,16 @@ pub fn notify(title: &str, body: &str) {
     unsafe { Shell_NotifyIconW(NIM_MODIFY, &nid) };
 }
 
-pub fn open_ui() {
+/// Start Velocity. `background`: its main window stays hidden; it only asks about
+/// waiting downloads and lists running ones near the clock.
+pub fn open_ui(background: bool) {
     match crate::paths::ui_exe() {
         Some(p) => {
-            if let Err(e) = std::process::Command::new(&p).spawn() {
+            let mut cmd = std::process::Command::new(&p);
+            if background {
+                cmd.arg("/background");
+            }
+            if let Err(e) = cmd.spawn() {
                 crate::log!("could not start UI {}: {e}", p.display());
             }
         }
@@ -149,7 +155,7 @@ fn show_menu(hwnd: HWND) {
         PostMessageW(hwnd, WM_NULL, 0, 0);
         DestroyMenu(menu);
         match cmd as usize {
-            ID_OPEN => open_ui(),
+            ID_OPEN => open_ui(false),
             ID_PAUSE_ALL => {
                 let m = ctx.manager.clone();
                 std::thread::spawn(move || m.pause_all());
@@ -178,7 +184,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             let event = (lparam as u32) & 0xFFFF;
             match event {
                 WM_CONTEXTMENU => show_menu(hwnd),
-                NIN_SELECT | WM_LBUTTONDBLCLK | NIN_BALLOONUSERCLICK => open_ui(),
+                NIN_SELECT | WM_LBUTTONDBLCLK | NIN_BALLOONUSERCLICK => open_ui(false),
                 _ => {}
             }
             0

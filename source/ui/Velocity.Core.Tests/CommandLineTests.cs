@@ -9,6 +9,14 @@ public class CommandLineTests
     public void Nothing_opens_the_window() => Assert.True(Parse() is { IsEmpty: true, Error: null });
 
     [Fact]
+    public void Started_in_the_background_by_the_service()
+    {
+        Assert.True(Parse("/background") is { Background: true, IsEmpty: true, NeedsWindow: false, Error: null });
+        Assert.False(Parse().Background);
+        Assert.NotNull(Parse("/background", "/n").Error);
+    }
+
+    [Fact]
     public void Switches_of_a_download()
     {
         var c = Parse("/d", Url, "/p", @"D:\Files", "/f", "b.zip", "/n", "/q", "/h");

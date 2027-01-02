@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 The repository was split into `source/` (this folder) and `installer/` (built
 installer and user instructions; formerly `release/`) on 2026-12-22. Older
@@ -18,7 +18,20 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.7 — one tray icon for all downloads (2027-01-01)
+## Last verified change: 0.7.8 — main window stays away, as in IDM (2027-01-02)
+
+- vdmcore starts `Velocity.exe /background` for a question (`park_all`) or a queue
+  (`start_queue`); `MainWindow` then exists without being shown (`EnsureHandle`).
+  `InUse` in `MainWindow` says what keeps Velocity running; it ends 3 s after the last use.
+- Questions: `Ui.StandAlone`. `DownloadInfoWindow.ShowAlone` is not modal; the list
+  and stream dialogs still are. Setting a focused control there takes the keyboard
+  from the program in front, so none is set.
+- `ListInTray`: a download that starts without a window goes to the tray after 1.5 s.
+- New test `ui-tray.ps1`. Passing: Rust 291, .NET 85, extension 53, clippy, fmt, check-source,
+  ui-tray, ui-smoke, ui-menus, ui-a11y, ui-l10n, e2e-capture, network-audit, test-uninstall, test-installer-move.
+- IDM's behaviour comes from the user's pictures and public notes, not from a copy of IDM here.
+
+## Earlier change: 0.7.7 — one tray icon for all downloads (2027-01-01)
 
 - `DownloadTray.cs` is now one icon for every hidden `ProgressWindow`; its menu
   lists them. `MainWindow.OnClosing` hides the main window while downloads are in

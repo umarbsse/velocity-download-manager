@@ -28,6 +28,11 @@ public partial class MainWindow : Window
     /// <summary>Downloads the user started one by one: these get a "download complete" window.</summary>
     private readonly HashSet<long> _interactive = [];
     private bool _closingForShutdown;
+    /// <summary>False until the window was seen once: before that it has no layout to save.</summary>
+    private bool _shown;
+    /// <summary>Running downloads whose window the user closed: they do not come back by themselves.</summary>
+    private readonly HashSet<long> _windowClosed = [];
+    private int _trayWaits;
 
     public MainWindow()
     {
@@ -49,7 +54,12 @@ public partial class MainWindow : Window
         TextScale.Changed += () => ApplyTextSize(_ui.TextSize);
         Theme.Changed += () => { ApplyTextSize(_ui.TextSize); ApplyToolbar(); };
         ApplyToolbar();
-        if (_ui.DropTarget) Loaded += (_, _) => SetDropTarget(true);
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) return;
+            _shown = true;
+            if (_ui.DropTarget && _dropTarget is null) SetDropTarget(true); // closed with this window
+        };
         BuildColumnsMenu();
         UpdateThemeChecks();
         _glide.Tick += OnGlide;
@@ -101,18 +111,45 @@ public partial class MainWindow : Window
                 try { pending = await App.Client.TakePendingAddsAsync(); }
                 catch (CoreException) { return; }
                 if (pending.Count == 0) return;
-                BringToFront();
                 // Videos picked in the browser: each has its own quality, so its own window.
-                foreach (var video in pending.Where(p => p.Add.Media is not null)) AddOne(video.Add);
+                foreach (var video in pending.Where(p => p.Add.Media is not null)) AskAbout(video.Add);
                 pending.RemoveAll(p => p.Add.Media is not null);
                 if (pending.Count == 0) continue;
-                if (pending.Count == 1) { AddOne(pending[0].Add); continue; }
-                var dlg = new AddUrlWindow(pending.Select(p => p.Add).ToList()) { Owner = this };
+                if (pending.Count == 1) { AskAbout(pending[0].Add); continue; }
+                var dlg = new AddUrlWindow(pending.Select(p => p.Add).ToList());
+                Ui.StandAlone(dlg);
                 dlg.ShowAndFollow();
                 ShowStarted(dlg.Started);
             }
         }
-        finally { _showingPending = false; }
+        finally { _showingPending = false; CloseWhenUnused(); }
+    }
+
+    /// <summary>A download from another program: the question has its own window, the main window stays as it is.</summary>
+    private void AskAbout(AddRequest r)
+    {
+        if (NeedsStreamDialog(r))
+        {
+            var media = new MediaWindow(r);
+            Ui.StandAlone(media);
+            media.ShowDialog();
+            if (media.Started is { } m) ShowStarted([m]);
+            return;
+        }
+        var dlg = new DownloadInfoWindow(r);
+        dlg.Closed += (_, _) =>
+        {
+            if (dlg.Started is { } d) ShowStarted([d]);
+            CloseWhenUnused();
+        };
+        dlg.ShowAlone();
+    }
+
+    /// <summary>Started without being seen: downloads that already run are listed near the clock.</summary>
+    public void StartedHidden()
+    {
+        foreach (var d in _items.Where(i => i.IsRunning).ToList()) ListInTray(d.Id);
+        CloseWhenUnused();
     }
 
     // -- events from vdmcore ------------------------------------------------
@@ -127,6 +164,11 @@ public partial class MainWindow : Window
                 foreach (var w in _progressWindows.Values) w.OnProgress(p);
                 break;
             case ChangedEvent c:
+                if (c.Download.Status == DownloadStatus.Downloading && !(_byId.TryGetValue(c.Download.Id, out var before) && before.IsRunning))
+                {
+                    if (before?.Status != DownloadStatus.Queued) _windowClosed.Remove(c.Download.Id);
+                    ListInTray(c.Download.Id);
+                }
                 Upsert(c.Download);
                 ShowCompleteIfWanted(c.Download);
                 if (_progressWindows.TryGetValue(c.Download.Id, out var pw)) pw.OnChanged(c.Download);
@@ -165,6 +207,7 @@ public partial class MainWindow : Window
                 return;
         }
         RefreshStatus();
+        if (!IsVisible && e is ChangedEvent or RemovedEvent or QueuesEvent) CloseWhenUnused();
     }
 
     private void OnDisconnected()
@@ -191,7 +234,6 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Show();
-        if (_ui.DropTarget && _dropTarget is null) SetDropTarget(true); // closed with this window
         Activate();
         Topmost = true;
         Topmost = false;
@@ -579,8 +621,7 @@ public partial class MainWindow : Window
     /// <summary>One address: streams continue in the stream dialog, files in "Download File Info".</summary>
     private void AddOne(AddRequest r)
     {
-        // With a quality chosen in the browser nothing is left to ask about the stream.
-        if (r.Media is null && (AddUrlWindow.IsStreamManifest(r.Url) || AddUrlWindow.IsVideoPage(r.Url)))
+        if (NeedsStreamDialog(r))
         {
             var media = new MediaWindow(r) { Owner = this };
             media.ShowDialog();
@@ -591,6 +632,10 @@ public partial class MainWindow : Window
         dlg.ShowDialog();
         if (dlg.Started is { } d) ShowStarted([d]);
     }
+
+    // With a quality chosen in the browser nothing is left to ask about the stream.
+    private static bool NeedsStreamDialog(AddRequest r) =>
+        r.Media is null && (AddUrlWindow.IsStreamManifest(r.Url) || AddUrlWindow.IsVideoPage(r.Url));
 
     private void ShowCompleteIfWanted(DownloadInfo d)
     {
@@ -671,6 +716,7 @@ public partial class MainWindow : Window
     {
         if (started.Count != 1) return;
         _interactive.Add(started[0].Id);
+        if (!_byId.ContainsKey(started[0].Id)) Upsert(started[0]);
         // A small file can be finished before the dialog that started it is closed.
         if (_byId.TryGetValue(started[0].Id, out var now) && now.IsComplete) { ShowCompleteIfWanted(now.Info); return; }
         if (!App.Settings.ShowProgressWindow) return;
@@ -808,11 +854,42 @@ public partial class MainWindow : Window
         if (info is null) return;
         // No owner: the window has its own taskbar button and minimizes on its own,
         // instead of hiding with (and staying above) the main window.
-        var w = new ProgressWindow(info);
+        var w = NewProgressWindow(info);
         if (fallback is not null && App.Settings.ProgressMinimized) w.WindowState = WindowState.Minimized;
-        _progressWindows[id] = w;
-        w.Closed += (_, _) => { _progressWindows.Remove(id); CloseWhenUnused(); };
         w.Show();
+    }
+
+    private ProgressWindow NewProgressWindow(DownloadInfo info)
+    {
+        long id = info.Id;
+        var w = new ProgressWindow(info);
+        _progressWindows[id] = w;
+        w.Closed += (_, _) =>
+        {
+            _progressWindows.Remove(id);
+            if (_byId.TryGetValue(id, out var d) && d.IsRunning) _windowClosed.Add(id);
+            CloseWhenUnused();
+        };
+        return w;
+    }
+
+    /// <summary>
+    /// A download that started by itself (a queue, several at once) is listed near the clock.
+    /// One that the user started gets its window in the meantime, a small one is finished.
+    /// </summary>
+    private async void ListInTray(long id)
+    {
+        if (!App.Settings.ShowProgressWindow) return;
+        _trayWaits++;
+        await Task.Delay(1500);
+        _trayWaits--;
+        if (!_closingForShutdown && !_progressWindows.ContainsKey(id) && !_windowClosed.Contains(id)
+            && _byId.TryGetValue(id, out var d) && d.IsRunning)
+        {
+            var w = NewProgressWindow(d.Info);
+            if (!w.StartInTray()) w.Close();
+        }
+        CloseWhenUnused();
     }
 
     private void OnOptions(object s, ExecutedRoutedEventArgs e) => new OptionsWindow { Owner = this }.ShowDialog();
@@ -1279,6 +1356,7 @@ public partial class MainWindow : Window
 
     private void SaveLayout()
     {
+        if (!_shown) return;
         var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
         _ui.Left = bounds.Left;
         _ui.Top = bounds.Top;
@@ -1313,23 +1391,40 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Ends Velocity when its main window was closed and the last download window is gone too.</summary>
-    private void CloseWhenUnused() => Dispatcher.BeginInvoke(() =>
+    /// <summary>
+    /// Something needs Velocity without its main window: a download or complete window, a question,
+    /// a download the user started (its "Download complete" follows), or a queue that goes on.
+    /// </summary>
+    private bool InUse =>
+        _showingPending || _trayWaits > 0 || _progressWindows.Count > 0
+        || Application.Current.Windows.OfType<Window>().Any(w => w is CompleteWindow or DownloadInfoWindow)
+        || App.Settings.ShowCompleteDialog && _interactive.Any(id => _byId.TryGetValue(id, out var d) && (d.IsRunning || d.Status == DownloadStatus.Queued))
+        || App.Settings.ShowProgressWindow && _queueStatus.Values.Any(q => q is { Running: true, Waiting: > 0, QuotaReached: false });
+
+    private bool _closeCheck;
+
+    /// <summary>Ends Velocity a moment after the last use when its main window is not open.</summary>
+    private async void CloseWhenUnused()
     {
-        if (!IsVisible && !_closingForShutdown && _progressWindows.Count == 0 && !Application.Current.Windows.OfType<CompleteWindow>().Any()) Close();
-    }, System.Windows.Threading.DispatcherPriority.Background);
+        if (_closeCheck || IsVisible || _closingForShutdown || InUse) return;
+        _closeCheck = true;
+        await Task.Delay(3000);
+        _closeCheck = false;
+        if (IsVisible || _closingForShutdown || InUse) return;
+        _closingForShutdown = true;
+        Close();
+    }
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         SaveLayout();
-        if (!_closingForShutdown && _progressWindows.Values.Any(w => w.InTray))
+        if (!_closingForShutdown && InUse)
         {
-            // Downloads in the tray stay there: this window only goes out of sight.
+            // Download windows and the tray stay as they are: this window only goes out of sight.
             e.Cancel = true;
             Dispatcher.BeginInvoke(() =>
             {
                 foreach (Window w in OwnedWindows) w.Close();
-                foreach (var w in _progressWindows.Values.Where(w => !w.InTray).ToList()) w.Close();
                 _dropTarget?.Close();
                 Hide();
             });

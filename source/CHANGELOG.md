@@ -4,6 +4,18 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.8] - 2027-01-02
+
+### Changed
+- A download from the browser no longer opens the main window. "Download File
+  Info" comes alone, with its own taskbar button, above other programs, and the
+  keyboard stays where you are typing. Several questions can be open at once.
+- Hidden downloads have their own tray icon, a green arrow, beside Velocity's
+  globe. Its menu is a normal Windows menu; "Restore all" appears from two downloads.
+- Downloads started by a queue or several at once are listed under that icon.
+- Closing the main window leaves the download windows open. "Download complete"
+  also appears when only the main window was closed.
+
 ## [0.7.7] - 2027-01-01
 
 ### Changed

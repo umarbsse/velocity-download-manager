@@ -190,7 +190,7 @@ pub struct Manager {
     /// Connected, subscribed UI windows.
     ui_clients: AtomicUsize,
     ui_launcher: Mutex<Option<UiLauncher>>,
-    exit_handler: Mutex<Option<UiLauncher>>,
+    exit_handler: Mutex<Option<ExitHandler>>,
     /// Synchronization check in progress, and downloads it found changed.
     sync_busy: Arc<AtomicBool>,
     dialer: crate::dialup::Dialer,
@@ -204,7 +204,9 @@ pub struct Manager {
     site_reading: Mutex<HashMap<String, Arc<Mutex<()>>>>,
 }
 
-type UiLauncher = Box<dyn Fn() + Send + Sync>;
+/// Starts the UI; `true`: without its main window, for a question or the tray.
+type UiLauncher = Box<dyn Fn(bool) + Send + Sync>;
+type ExitHandler = Box<dyn Fn() + Send + Sync>;
 
 const QUEUE_STATE_KEY: &str = "queue_running";
 
@@ -757,16 +759,20 @@ impl Manager {
     /// Bring an open window to the front, or open one.
     pub fn show_ui(&self) {
         if self.ui_clients.load(Ordering::SeqCst) == 0 {
-            if let Some(f) = self
-                .ui_launcher
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .as_ref()
-            {
-                f();
-            }
+            self.launch_ui(false);
         } else {
             self.emit(Event::ShowUi);
+        }
+    }
+
+    fn launch_ui(&self, background: bool) {
+        if let Some(f) = self
+            .ui_launcher
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .as_ref()
+        {
+            f(background);
         }
     }
 
@@ -2397,6 +2403,7 @@ impl Manager {
     }
 
     pub fn start_queue(&self, queue_id: &str) -> Result<(), String> {
+        let in_tray;
         {
             let mut g = self.st();
             if !g.settings.queues.iter().any(|q| q.id == queue_id) {
@@ -2407,6 +2414,12 @@ impl Manager {
                 crate::sound::play(&g.settings.sounds.queue_started);
             }
             self.persist_queue_state(&g);
+            in_tray =
+                g.settings.show_progress_window && g.waiting.values().any(|w| w.queue == queue_id);
+        }
+        // The UI lists the queue's downloads near the clock.
+        if in_tray && self.ui_clients.load(Ordering::SeqCst) == 0 {
+            self.launch_ui(true);
         }
         self.dialer.retry();
         crate::log!("queue {queue_id} started");
@@ -2534,7 +2547,7 @@ impl Manager {
         Ok(())
     }
 
-    pub fn set_exit_handler(&self, f: UiLauncher) {
+    pub fn set_exit_handler(&self, f: ExitHandler) {
         *self.exit_handler.lock().unwrap_or_else(|p| p.into_inner()) = Some(f);
     }
 
@@ -2833,14 +2846,7 @@ impl Manager {
         }
         self.emit(Event::PendingAdd);
         if self.ui_clients.load(Ordering::SeqCst) == 0 {
-            if let Some(f) = self
-                .ui_launcher
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .as_ref()
-            {
-                f();
-            }
+            self.launch_ui(true);
         }
     }
 

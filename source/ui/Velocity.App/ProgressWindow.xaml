@@ -49,8 +49,11 @@
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Back" Background="Transparent">
-                        <Path Data="M0,3 H9 V0 L17,5 L9,10 V7 H0 Z" Fill="#2FB32B" Stroke="#14700F" StrokeThickness="1" StrokeLineJoin="Round"
-                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Grid Width="20" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M0,3 H13 V6 H0 Z" Fill="{DynamicResource Vdm.CaptionText}" />
+                            <Path Data="M12,0 L20,4.5 H12 Z" Fill="#2FC42B" />
+                            <Path Data="M12,9 L20,4.5 H12 Z" Fill="#14700F" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
