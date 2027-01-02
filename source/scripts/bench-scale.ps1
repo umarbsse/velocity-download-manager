@@ -50,7 +50,7 @@ $idle = ($p.TotalProcessorTime - $cpu0).TotalMilliseconds
 Write-Host ("idle {0} s: CPU {1:N0} ms ({2:N3} %), working set {3:N1} MB, private {4:N1} MB" -f $IdleSeconds, $idle, ($idle / ($IdleSeconds * 10)), ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB))
 
 Write-Host '=== Velocity ===' -ForegroundColor Cyan
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. "$PSScriptRoot\ui-windows.ps1"
 $AE = [System.Windows.Automation.AutomationElement]
 $TS = [System.Windows.Automation.TreeScope]
 $PC = [System.Windows.Automation.PropertyCondition]
@@ -60,7 +60,7 @@ $app = Start-Process $ui -PassThru
 $status = $null
 while ($sw.Elapsed.TotalSeconds -lt 120) {
     # The status bar reports the number of downloads once the list is loaded.
-    $w = $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $app.Id)))
+    $w = Get-TopWindows $app.Id | Select-Object -First 1
     if ($w) {
         $t = $w.FindAll($TS::Descendants, (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text))) |
             Where-Object { $_.Current.Name -match '10[,.]?000' } | Select-Object -First 1

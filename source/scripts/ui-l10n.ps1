@@ -25,7 +25,7 @@ New-Item -ItemType Directory -Force $env:VDM_DATA_DIR | Out-Null
 Set-Content -Encoding ascii (Join-Path $env:VDM_DATA_DIR 'ui.json') '{"Layout": 2, "HiddenButtons": []}'
 $app = Start-Process (Join-Path $root 'ui\Velocity.App\bin\Debug\net10.0-windows\Velocity.exe') -PassThru
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. "$PSScriptRoot\ui-windows.ps1"
 $AE = [System.Windows.Automation.AutomationElement]
 $TS = [System.Windows.Automation.TreeScope]
 $PC = [System.Windows.Automation.PropertyCondition]
@@ -46,7 +46,7 @@ $regional = @($days.AbbreviatedDayNames + $days.DayNames + $days.MonthNames + $d
 
 function Windows-Of-App {
     # Dialogs owned by the main window are its children in the automation tree.
-    foreach ($top in $AE::RootElement.FindAll($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $app.Id)))) {
+    foreach ($top in Get-TopWindows $app.Id) {
         $top
         $top.FindAll($TS::Descendants, (New-Object $PC($AE::ControlTypeProperty, $CT::Window)))
     }

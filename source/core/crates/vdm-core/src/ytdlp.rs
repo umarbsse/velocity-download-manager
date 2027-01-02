@@ -169,9 +169,72 @@ pub fn refused(error: &str) -> bool {
     has(&["403", "forbidden", "impersonat"]) && !has(&["captcha", "anti-bot", "not a bot", "429"])
 }
 
-/// Another try cannot help: yt-dlp does not know the site.
-pub fn unsupported(error: &str) -> bool {
-    error.contains("Unsupported URL")
+/// Another try cannot help: yt-dlp does not know the site, or the site cannot
+/// be reached at all.
+pub fn hopeless(error: &str) -> bool {
+    error.contains("Unsupported URL") || unreachable(error)
+}
+
+fn unreachable(error: &str) -> bool {
+    let e = error.to_ascii_lowercase();
+    [
+        "connection timed out",
+        "connect timeout",
+        "getaddrinfo failed",
+        "failed to resolve",
+        "could not resolve",
+        "connection refused",
+        "did not finish in time",
+    ]
+    .iter()
+    .any(|w| e.contains(w))
+}
+
+/// The site shows this video only to people who are signed in.
+pub fn wants_sign_in(error: &str) -> bool {
+    let e = error.to_ascii_lowercase();
+    [
+        "sign in",
+        "log in",
+        "login required",
+        "logged-in",
+        "logged in",
+        "--cookies",
+        "private video",
+        "registered users",
+        "members-only",
+    ]
+    .iter()
+    .any(|w| e.contains(w))
+}
+
+/// yt-dlp's error in words for the user; its own text speaks of command-line
+/// options. `cookies`: the browser's sign-in was sent along.
+pub fn explain(error: &str, cookies: bool) -> String {
+    let e = error.to_ascii_lowercase();
+    let has = |w: &[&str]| w.iter().any(|w| e.contains(w));
+    if unreachable(error) {
+        "The site does not answer. Check that it opens in the browser, and try again.".into()
+    } else if has(&[
+        "in your country",
+        "geo restrict",
+        "geo-restrict",
+        "from your location",
+    ]) {
+        "The site does not offer this video in your country.".into()
+    } else if has(&["429", "too many requests"]) {
+        "The site was asked too often. Wait a few minutes and try again.".into()
+    } else if wants_sign_in(error) && cookies {
+        "The site wants you to sign in, and did not accept the browser's sign-in. Sign in to the site again in the browser, open the video and try again.".into()
+    } else if wants_sign_in(error) {
+        "The site wants you to sign in. Sign in to it in the browser, turn on \"Send the browser's cookies\" in Velocity (Options → Browser), and try again.".into()
+    } else if error.contains("Unsupported URL")
+        || has(&["no video formats found", "no video could be found"])
+    {
+        "No video was found on this page. Start the video first, then open this menu again.".into()
+    } else {
+        error.to_owned()
+    }
 }
 
 /// A `Cookie` header as the cookie file yt-dlp reads, for the page's site and its subdomains.
@@ -219,7 +282,8 @@ fn write_cookies(text: &str) -> Result<TempFile, String> {
 }
 
 /// The YouTube player with all qualities that needs no JavaScript.
-const QUICK_YOUTUBE: &str = "youtube:player_client=visionos";
+/// Its stream lists repeat the same qualities and take a second longer.
+const QUICK_YOUTUBE: &str = "youtube:player_client=visionos;skip=hls,dash";
 
 /// Pages for which [`ProbeOptions::quick`] makes a difference.
 pub fn is_youtube(page_url: &str) -> bool {
@@ -229,6 +293,24 @@ pub fn is_youtube(page_url: &str) -> bool {
     ["youtube.com", "youtu.be", "youtube-nocookie.com"]
         .iter()
         .any(|d| host == *d || host.strip_suffix(d).is_some_and(|h| h.ends_with('.')))
+}
+
+/// Addresses of a site's translated pages, which yt-dlp knows only without the language.
+pub fn known_address(page_url: &str) -> std::borrow::Cow<'_, str> {
+    let parts = page_url
+        .split_once("://")
+        .and_then(|(scheme, rest)| Some((scheme, rest.split_once('/')?)));
+    if let Some((scheme, (host, path))) = parts {
+        if host == "bilibili.com" || host.ends_with(".bilibili.com") {
+            if let Some((_, video)) = path
+                .split_once("/video/")
+                .filter(|(lang, _)| lang.len() == 2)
+            {
+                return format!("{scheme}://{host}/video/{video}").into();
+            }
+        }
+    }
+    page_url.into()
 }
 
 /// Describe one video page (`yt-dlp -J`). Returns the JSON text.
@@ -249,7 +331,7 @@ pub fn probe(exe: &Path, page_url: &str, opt: &ProbeOptions) -> Result<String, S
         "--no-progress",
         "--no-color",
         "--socket-timeout",
-        "30",
+        "15",
     ]);
     cmd.arg("--cache-dir").arg(tools_dir().join("yt-dlp-cache"));
     if let Some((name, path)) = js_runtime() {
@@ -400,7 +482,51 @@ mod tests {
         ));
         assert!(!refused("HTTP Error 429: Too Many Requests"));
         assert!(!refused("[youtube] abc: Video unavailable"));
-        assert!(unsupported("Unsupported URL: https://a.test/"));
+        assert!(hopeless("Unsupported URL: https://a.test/"));
+        assert!(hopeless(
+            "[facebook] 1: Connection to www.v.test timed out. (connect timeout=15.0)"
+        ));
+        assert!(!hopeless("[x] 1: HTTP Error 403: Forbidden"));
+    }
+
+    #[test]
+    fn errors_are_explained() {
+        let bot = "[youtube] abc: Sign in to confirm you're not a bot. Use --cookies-from-browser";
+        assert!(wants_sign_in(bot) && !refused(bot));
+        assert!(explain(bot, false).contains("Options"));
+        assert!(explain(bot, true).contains("did not accept"));
+        assert!(!wants_sign_in("[youtube] abc: Video unavailable"));
+        for (e, says) in [
+            (
+                "[x] 1: Connection timed out after 20003 milliseconds",
+                "does not answer",
+            ),
+            (
+                "The uploader has not made this video available in your country",
+                "country",
+            ),
+            ("HTTP Error 429: Too Many Requests", "too often"),
+            ("Unsupported URL: https://a.test/", "No video was found"),
+            ("[youtube] abc: Video unavailable", "Video unavailable"),
+        ] {
+            assert!(explain(e, false).contains(says), "{e}");
+        }
+    }
+
+    #[test]
+    fn translated_pages() {
+        let known = |u: &str| known_address(&format!("https://{u}")).into_owned();
+        assert_eq!(
+            known("www.bilibili.com/en/video/BV1/?p=2"),
+            format!("https://{}", "www.bilibili.com/video/BV1/?p=2")
+        );
+        for same in [
+            "www.bilibili.com/video/BV1/",
+            "v.test/en/video/1",
+            "notbilibili.com/en/video/1",
+        ] {
+            assert_eq!(known(same), format!("https://{same}"));
+        }
     }
 
     #[test]

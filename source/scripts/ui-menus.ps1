@@ -25,7 +25,7 @@ if ($Programs) { $ui = "$Programs\Velocity.exe"; $nmhost = "$Programs\vdm-nmhost
 $srv = Start-Process (Join-Path $root 'target\debug\vdm-testserver.exe') -ArgumentList "--addr 127.0.0.1:$Port" -PassThru -WindowStyle Hidden
 $app = Start-Process $ui -PassThru
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. "$PSScriptRoot\ui-windows.ps1"
 Add-Type -Namespace Win -Name Msg -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
 $AE = [System.Windows.Automation.AutomationElement]; $TS = [System.Windows.Automation.TreeScope]
 $PC = [System.Windows.Automation.PropertyCondition]; $CT = [System.Windows.Automation.ControlType]
@@ -38,7 +38,7 @@ function Wait-For($what, $test, $seconds = 15) {
 }
 function By($r, $prop, $value) { $r.FindFirst($TS::Descendants, (New-Object $PC($prop, $value))) }
 function Window-Id($id) {
-    foreach ($t in $AE::RootElement.FindAll($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $app.Id)))) {
+    foreach ($t in Get-TopWindows $app.Id) {
         if ($t.Current.AutomationId -eq $id) { return $t }
         $w = By $t $AE::AutomationIdProperty $id
         if ($w) { return $w }
@@ -60,7 +60,7 @@ function Pick($box, $name) {
 function Rows { (By $main $AE::AutomationIdProperty 'Grid').FindAll($TS::Children, (New-Object $PC($AE::ControlTypeProperty, $CT::DataItem))) }
 function Selected-Name { foreach ($r in Rows) { if ($r.GetCurrentPattern($SP).Current.IsSelected) { foreach ($n in $names) { if (By $r $AE::NameProperty $n) { return $n } } } } }
 try {
-    $main = Wait-For 'main window' { $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $app.Id))) } 20
+    $main = Wait-For 'main window' { Get-TopWindows $app.Id | Select-Object -First 1 } 20
     $names = 'one-report.bin', 'two.bin', 'three-report.bin'
     foreach ($n in $names) {
         # The address has "expired": the server refuses it.

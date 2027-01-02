@@ -1425,13 +1425,18 @@ impl Manager {
                 cookie,
                 impersonate,
             };
-            site_media::parse(&crate::ytdlp::probe(&exe, &key, &opt)?)
+            site_media::parse(&crate::ytdlp::probe(
+                &exe,
+                &crate::ytdlp::known_address(&key),
+                &opt,
+            )?)
         };
         // First like any visitor. A site that turns programs away is asked
         // again as a browser, then (only if the user allows cookies) signed in.
-        let read = |quick: bool| {
+        let full = || {
+            let quick = false;
             let first = match try_with(quick, false, None) {
-                Err(e) if !quick && !crate::ytdlp::unsupported(&e) => e,
+                Err(e) if !crate::ytdlp::hopeless(&e) => e,
                 r => return r,
             };
             let refused = crate::ytdlp::refused(&first);
@@ -1448,14 +1453,26 @@ impl Manager {
         let youtube = crate::ytdlp::is_youtube(&key);
         let once = || {
             if quick && youtube {
-                match read(true) {
+                match try_with(true, false, None) {
                     Ok(m) if usable(&m) => return Ok(m),
+                    Err(e) if crate::ytdlp::hopeless(&e) => return Err(e),
+                    // Asking the same again changes nothing: signed in, or not at all.
+                    Err(e) if crate::ytdlp::wants_sign_in(&e) => {
+                        return match &cookie {
+                            Some(c) => try_with(false, false, Some(c.clone())),
+                            None => Err(e),
+                        }
+                    }
                     _ => {}
                 }
             }
-            read(false)
+            full()
         };
-        let mut m = once()?;
+        let explained = |e: String| {
+            crate::log!("could not read a video page: {e}");
+            crate::ytdlp::explain(&e, cookie.is_some())
+        };
+        let mut m = once().map_err(explained)?;
         // YouTube sometimes hands out addresses that give the first megabyte
         // only: noticed here, not in the middle of the download.
         for _ in 0..3 {
@@ -1463,7 +1480,7 @@ impl Manager {
                 break;
             }
             crate::log!("YouTube gave incomplete addresses, reading the page again");
-            m = once()?;
+            m = once().map_err(explained)?;
         }
         let m = Arc::new(m);
         let mut c = self.site_cache.lock().unwrap_or_else(|p| p.into_inner());
@@ -2898,7 +2915,11 @@ impl Manager {
         !self.st().running.is_empty()
     }
 
-    /// Run `tick` every 500 ms until shutdown.
+    fn any_finished(&self) -> bool {
+        self.st().running.values().any(|r| r.handle.is_finished())
+    }
+
+    /// Run `tick` every 500 ms, and when a download ends, until shutdown.
     pub fn start_ticker(self: &Arc<Self>) -> std::thread::JoinHandle<()> {
         let m = self.clone();
         std::thread::Builder::new()
@@ -2918,7 +2939,13 @@ impl Manager {
                         crate::winutil::keep_awake(want);
                         awake = want;
                     }
-                    std::thread::sleep(Duration::from_millis(500));
+                    // A finished download is taken care of at once.
+                    for _ in 0..10 {
+                        std::thread::sleep(Duration::from_millis(50));
+                        if m.any_finished() {
+                            break;
+                        }
+                    }
                 }
                 crate::winutil::keep_awake(false);
             })

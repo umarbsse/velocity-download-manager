@@ -337,8 +337,22 @@ try {
       const tabId = await worker(`chrome.windows.create({ url: ${JSON.stringify(url)}, width: 1100, height: 800 }).then((w) => w.tabs[0].id)`);
       const inTab = (func, args = [], all = false) => worker(`chrome.scripting.executeScript({ target: { tabId: ${tabId}, allFrames: ${all} }, args: ${JSON.stringify(args)}, func: ${func} }).then((r) => r.map((x) => x.result)).catch((e) => ["ERROR " + e.message])`);
       const say = async (m) => (await inTab("(m) => chrome.runtime.sendMessage(m)", [m]))[0];
+      // The page may have changed its address since it was opened.
+      const attach = async () => {
+        const at = await worker(`chrome.tabs.get(${tabId}).then((t) => t.url)`);
+        const target = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "page" && x.url === at);
+        if (!target) throw new Error("page not found: " + at);
+        return { targetId: target.targetId, sessionId: (await cdp("Target.attachToTarget", { targetId: target.targetId, flatten: true })).sessionId };
+      };
+      let tries = 0;
       try {
         const list = await until(async () => {
+          // Many players load nothing before someone presses play: click the middle of the player.
+          if (++tries % 4 === 0) {
+            const at = (await inTab(`() => { const r = [...document.querySelectorAll("video, iframe")].map((x) => x.getBoundingClientRect()).filter((r) => r.width >= 300 && r.height >= 150 && r.top < innerHeight && r.bottom > 0).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return r && [r.x + r.width / 2, r.y + r.height / 2]; }`))[0];
+            if (Array.isArray(at)) { const { sessionId } = await attach();
+              for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: at[0], y: at[1], button: "left", clickCount: 1 }, sessionId); }
+          }
           await inTab(`() => { document.querySelector('iframe[src*="youtube"], iframe[src*="vimeo"], iframe[src*="dailymotion"]')?.scrollIntoView();
             for (const v of document.querySelectorAll("video")) { v.muted = true; v.play().catch(() => {}); }
             for (const b of document.querySelectorAll("button, [role=button]")) if (/^(accept|agree|allow all|reject|continue without|play\\b.*|watch now)/i.test((b.getAttribute("aria-label") || b.title || b.innerText || "").trim())) { b.click(); break; } }`, [], true);
@@ -351,16 +365,17 @@ try {
           throw new Error("nothing offered");
         }
         await sleep(2500); // the streams a player loads after the page
-        const now = (await say({ type: "media-list" })).result;
+        // Some pages move to another address first (a translated page).
+        const now = await until(async () => { const l = (await say({ type: "media-list" }))?.result; return l?.length ? l : undefined; }, 15000, "media after the page moved");
         lines.push("seen: " + now.map((x) => x.kind + (x.frameId ? "(frame)" : "")).join(", "));
         if (process.argv.includes("--log")) for (const x of now) lines.push(`  ${x.kind} ${x.contentType ?? ""} ${x.size ?? ""} ${x.url.slice(0, 260)} sent ${JSON.stringify(x.sent ?? {})}`);
         const seconds = (await inTab(`() => Math.max(0, ...[...document.querySelectorAll("video")].map((v) => (Number.isFinite(v.duration) ? v.duration : 0)))`))[0] || now.find((x) => x.seconds)?.seconds;
-        const t0 = Date.now(); const src = (await inTab(`() => [...document.querySelectorAll("video")].sort((a, b) => b.clientWidth - a.clientWidth)[0]?.currentSrc`))[0];
-        const menu = await say({ type: "media-best", seconds: seconds || undefined, src: src || undefined }); const ms = Date.now() - t0;
+        const t0 = Date.now(); const shown = (await inTab(`() => { const v = [...document.querySelectorAll("video")].sort((a, b) => b.clientWidth - a.clientWidth)[0];
+          return { src: v?.currentSrc || undefined, width: v?.videoWidth, height: v?.videoHeight, title: document.querySelector('meta[property="og:title"]')?.content || document.title }; }`))[0];
+        const menu = await say({ type: "media-best", seconds: seconds || undefined, ...shown }); const ms = Date.now() - t0;
         const rows = menu?.result?.entries ?? [];
         if (process.argv.includes("--panel")) {
-          const { targetId } = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "page" && x.url === url);
-          const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
+          const { targetId, sessionId } = await attach();
           lines.push(...((await panelRows({ targetId, sessionId, run: async () => 1 }, []).catch((e) => [e.message])) ?? ["no rows"]).map((r) => "  panel: " + r));
         }
         lines.push(`menu after ${ms} ms from ${rows[0]?.kind}: ` + (rows.map((r) => `${r.label} ${r.detail ?? ""}`.trim()).join(" | ") || JSON.stringify(menu)));
@@ -368,12 +383,12 @@ try {
         if (!pick) throw new Error(menu?.error ?? menu?.result?.message ?? "no qualities");
         const t1 = Date.now(); const before = new Set((await coreCall({ type: "list" })).map((x) => x.id));
         if (process.argv.includes("--log")) lines.push("  before: " + [...before].join(","));
-        const added = await say({ type: "media-download", id: pick.id, selection: pick.selection });
+        const added = await say({ type: "media-download", id: pick.id, selection: pick.selection, named: pick.named, title: shown.title });
         const newId = added?.result?.id ;
         const from = now.find((x) => x.id === pick.id)?.url;
         if (process.argv.includes("--log")) lines.push("  added: " + JSON.stringify(added).slice(0, 300));
         if (!added?.ok) throw new Error("not added: " + added?.error);
-        if (process.argv.includes("--log")) for (let i = 0; i < 12 && newId; i++) { const x = (await coreCall({ type: "list" })).find((y) => y.id === newId); lines.push(`  ${Date.now() - t1} ms ${x?.status} ${x?.downloaded} connections ${x?.connections}`); if (x?.status === "completed") break; await sleep(700); }
+        if (process.argv.includes("--log")) for (let i = 0; i < 60 && newId; i++) { const x = (await coreCall({ type: "list" })).find((y) => y.id === newId); lines.push(`  ${Date.now() - t1} ms ${x?.status} ${x?.downloaded} connections ${x?.connections}`); if (x?.status === "completed") break; await sleep(700); }
         const d = await until(async () => (await coreCall({ type: "list" })).find((x) => (newId ? x.id === newId : !before.has(x.id) && x.url === from) && ["completed", "failed"].includes(x.status)), 150000);
         if (d?.status !== "completed") throw new Error("not downloaded: " + JSON.stringify(d?.error ?? d?.status ?? "timeout"));
         const q = JSON.parse((await probe(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,height:format=duration", "-of", "json", d.final_path])).out);
@@ -386,6 +401,7 @@ try {
         else if (d.note) bad = d.note;
         else if (!q.streams.some((x) => x.codec_type === "audio")) lines.push("(no sound)");
       } catch (e) { bad = e.message; }
+      if (process.argv.includes("--log")) lines.push("  core: " + readFileSync(join(dirs.data, "logs", "core.log"), "utf8").trim().split("\n").slice(-8).join("\n         core: "));
       check(`sites: ${site}`, !bad, bad); for (const l of lines) console.log("       " + l);
       await worker(`chrome.tabs.remove(${tabId})`).catch(() => {});
     };

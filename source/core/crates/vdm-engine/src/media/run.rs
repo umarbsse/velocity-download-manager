@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -62,6 +62,143 @@ fn save(sh: &Shared) -> Result<(), DownloadError> {
     sh.persist.save(&st).map_err(DownloadError::Persist)
 }
 
+/// Checkpoints of tracks that are written at the same time: a saved state
+/// names the progress of all of them, so all files are flushed before it.
+#[derive(Default)]
+struct Checkpoint {
+    files: Mutex<Vec<File>>,
+}
+
+impl Checkpoint {
+    fn add(&self, f: &File) -> Result<(), DownloadError> {
+        let f = f.try_clone().map_err(|e| DownloadError::from_io(&e))?;
+        self.files.lock().unwrap_or_else(|p| p.into_inner()).push(f);
+        Ok(())
+    }
+
+    fn save(&self, sh: &Shared) -> Result<(), DownloadError> {
+        // Held until saved, so an older state never replaces a newer one.
+        let files = self.files.lock().unwrap_or_else(|p| p.into_inner());
+        // Taken first: what is written during the flush is not in it.
+        let st = sh.lock().state.clone();
+        for f in files.iter() {
+            f.sync_data().map_err(|e| DownloadError::from_io(&e))?;
+        }
+        sh.persist.save(&st).map_err(DownloadError::Persist)
+    }
+}
+
+/// The download's connections, shared by its tracks. While several still have
+/// pieces to fetch each keeps to its share; what one no longer needs goes to
+/// the others.
+struct Slots {
+    max: usize,
+    share: Vec<usize>,
+    /// Per track: connections in use, and whether pieces are left to fetch.
+    tracks: Mutex<Vec<(usize, bool)>>,
+}
+
+impl Slots {
+    fn new(kinds: &[TrackKind], max: usize) -> Self {
+        let max = max.clamp(1, 8);
+        // Sound and subtitles are small: a quarter for all of them.
+        let videos = kinds.iter().filter(|k| **k == TrackKind::Video).count();
+        let others = kinds.len() - videos;
+        let (video, other) = match (videos, others) {
+            (0, n) | (n, 0) => (max / n.max(1), max / n.max(1)),
+            _ => {
+                let other = (max / 4 / others).max(1);
+                (max.saturating_sub(other * others) / videos, other)
+            }
+        };
+        Self {
+            max,
+            share: kinds
+                .iter()
+                .map(|k| if *k == TrackKind::Video { video } else { other }.max(1))
+                .collect(),
+            tracks: Mutex::new(vec![(0, true); kinds.len()]),
+        }
+    }
+
+    fn take(&self, track: usize) -> bool {
+        let mut t = self.tracks.lock().unwrap_or_else(|p| p.into_inner());
+        let used: usize = t.iter().map(|(n, _)| n).sum();
+        let others_wait = t
+            .iter()
+            .enumerate()
+            .any(|(i, (n, left))| i != track && *left && *n < self.share[i]);
+        let ok = used < self.max && (t[track].0 < self.share[track] || !others_wait);
+        if ok {
+            t[track].0 += 1;
+        }
+        ok
+    }
+
+    fn give_back(&self, track: usize) {
+        let mut t = self.tracks.lock().unwrap_or_else(|p| p.into_inner());
+        t[track].0 -= 1;
+    }
+
+    /// The track has no more pieces to hand out.
+    fn all_taken(&self, track: usize) {
+        let mut t = self.tracks.lock().unwrap_or_else(|p| p.into_inner());
+        t[track].1 = false;
+    }
+}
+
+/// Download all tracks at the same time. Returns their files, or `None` when
+/// stopped (paused). One that fails ends the others; what they have is kept.
+fn download_tracks(
+    sh: &Arc<Shared>,
+    tracks: &[TrackPlan],
+    work: &Path,
+) -> Result<Option<Vec<PathBuf>>, DownloadError> {
+    let paths: Vec<PathBuf> = tracks
+        .iter()
+        .enumerate()
+        .map(|(ti, t)| work.join(format!("track{ti}.{}", t.ext)))
+        .collect();
+    let kinds: Vec<TrackKind> = tracks.iter().map(|t| t.kind).collect();
+    let max = sh.lock().state.max_connections as usize;
+    let slots = Arc::new(Slots::new(&kinds, max));
+    let checkpoint = Checkpoint::default();
+    let failed = Arc::new(AtomicBool::new(false));
+    let results: Vec<Result<bool, DownloadError>> = std::thread::scope(|s| {
+        let running: Vec<_> = tracks
+            .iter()
+            .enumerate()
+            .map(|(ti, t)| {
+                let (path, failed, checkpoint, slots) = (&paths[ti], &failed, &checkpoint, &slots);
+                s.spawn(move || {
+                    let r = download_track(sh, ti, t, path, slots, failed, checkpoint);
+                    // Done or not: nothing is waiting here any more.
+                    slots.all_taken(ti);
+                    if r.is_err() {
+                        failed.store(true, Ordering::SeqCst);
+                    }
+                    r
+                })
+            })
+            .collect();
+        running
+            .into_iter()
+            .map(|h| {
+                h.join().unwrap_or_else(|_| {
+                    Err(DownloadError::Protocol(
+                        "a track stopped unexpectedly".into(),
+                    ))
+                })
+            })
+            .collect()
+    });
+    let mut complete = true;
+    for r in results {
+        complete &= r?;
+    }
+    Ok(complete.then_some(paths))
+}
+
 fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
     let (plan, name, dest, work_root, id) = {
         let g = sh.lock();
@@ -89,11 +226,10 @@ fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
     save(sh)?;
 
     let mut inputs = Vec::new();
-    for (ti, track) in plan.tracks.iter().enumerate() {
-        let path = work.join(format!("track{ti}.{}", track.ext));
-        if !download_track(sh, ti, track, &path)? {
-            return Ok(false);
-        }
+    let Some(paths) = download_tracks(sh, &plan.tracks, &work)? else {
+        return Ok(false);
+    };
+    for (ti, (track, path)) in plan.tracks.iter().zip(paths).enumerate() {
         // Subtitle segments each carry a WEBVTT header: join them into one file.
         let path = if track.kind == TrackKind::Subtitle {
             let raw = std::fs::read(&path).map_err(|e| DownloadError::from_io(&e))?;
@@ -118,6 +254,7 @@ fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
     let out_name = format!("{stem}.{}", plan.container);
     let staging = dest.join(format!("{stem}.{id}.merging.{}", plan.container));
     let mut note = None;
+    let mut lengths = None;
     let media_inputs: Vec<MuxInput> = inputs
         .iter()
         .filter(|i| i.kind != TrackKind::Subtitle)
@@ -141,9 +278,8 @@ fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
         mux::run_ffmpeg(&ffmpeg, &args, &|| sh.stopping())?;
         // Audio/video synchronization check (needs ffprobe next to ffmpeg).
         if probe.exists() && !matches!(plan.container.as_str(), "mp3" | "m4a") {
-            if let Some((v, a)) = mux::probe_durations(&probe, &staging) {
-                note = mux::sync_note(v, a);
-            }
+            lengths = mux::probe_lengths(&probe, &staging);
+            note = lengths.and_then(|l| mux::sync_note(l.video, l.audio));
         }
     } else {
         std::fs::rename(&media_inputs[0].path, &staging).map_err(|e| DownloadError::from_io(&e))?;
@@ -151,10 +287,14 @@ fn run_inner(sh: &Arc<Shared>) -> Result<bool, DownloadError> {
     // The finished file must be as long as the video: a cut-off one is not kept.
     if let (Some(want), Some(ffmpeg)) = (plan.duration, sh.cfg.ffmpeg.as_ref()) {
         let probe = ffmpeg.with_file_name("ffprobe.exe");
-        let got = probe
-            .exists()
-            .then(|| mux::probe_length(&probe, &staging))
-            .flatten();
+        let got = lengths
+            .or_else(|| {
+                probe
+                    .exists()
+                    .then(|| mux::probe_lengths(&probe, &staging))
+                    .flatten()
+            })
+            .and_then(|l| l.whole());
         if got.is_some_and(|got| mux::too_short(got, want)) {
             let _ = std::fs::remove_file(&staging);
             let _ = std::fs::remove_dir_all(&work);
@@ -369,12 +509,16 @@ impl Fetcher<'_> {
     }
 }
 
-/// Download one track into `path`. Returns false when stopped (paused).
+/// Download one track into `path`. Returns false when stopped (paused, or
+/// another track `failed`).
 fn download_track(
     sh: &Arc<Shared>,
     ti: usize,
     track: &TrackPlan,
     path: &PathBuf,
+    slots: &Arc<Slots>,
+    failed: &Arc<AtomicBool>,
+    checkpoint: &Checkpoint,
 ) -> Result<bool, DownloadError> {
     let items: Vec<SegmentRef> = track
         .init
@@ -406,56 +550,62 @@ fn download_track(
         .map_err(|e| DownloadError::from_io(&e))?;
     file.seek(SeekFrom::Start(bytes))
         .map_err(|e| DownloadError::from_io(&e))?;
+    checkpoint.add(&file)?;
 
-    let workers = (sh.lock().state.max_connections as usize)
-        .clamp(1, 8)
-        .min(items.len() - start);
+    let workers = slots.max.min(items.len() - start);
     let window = workers * 3;
     let next = Arc::new(AtomicUsize::new(start));
     let written = Arc::new(AtomicUsize::new(start));
-    let failed = Arc::new(AtomicBool::new(false));
+    // Ends this track's own workers.
+    let finished = Arc::new(AtomicBool::new(false));
     let keys = Arc::new(Mutex::new(HashMap::new()));
     let items = Arc::new(items);
     let (tx, rx) = mpsc::channel::<(usize, Result<Vec<u8>, DownloadError>)>();
     let mut handles = Vec::new();
     for _ in 0..workers {
-        let (sh, next, written, failed, keys, items, tx) = (
+        let (sh, slots, next, written, failed, finished, keys, items, tx) = (
             sh.clone(),
+            slots.clone(),
             next.clone(),
             written.clone(),
             failed.clone(),
+            finished.clone(),
             keys.clone(),
             items.clone(),
             tx.clone(),
         );
         handles.push(std::thread::spawn(move || {
-            sh.alive.fetch_add(1, Ordering::SeqCst);
             let mut easy = Easy::new();
             let f = Fetcher {
                 sh: &sh,
                 keys: &keys,
             };
-            loop {
-                if sh.stopping() || failed.load(Ordering::SeqCst) {
-                    break;
+            let over = || {
+                sh.stopping() || failed.load(Ordering::SeqCst) || finished.load(Ordering::SeqCst)
+            };
+            while !over() && next.load(Ordering::SeqCst) < items.len() {
+                // Bounded memory: stay within a window of the writer.
+                let ahead = next.load(Ordering::SeqCst) >= written.load(Ordering::SeqCst) + window;
+                if ahead || !slots.take(ti) {
+                    std::thread::sleep(Duration::from_millis(10));
+                    continue;
                 }
                 let idx = next.fetch_add(1, Ordering::SeqCst);
-                if idx >= items.len() {
-                    break;
+                if idx + 1 >= items.len() {
+                    slots.all_taken(ti);
                 }
-                // Bounded memory: stay within a window of the writer.
-                while idx >= written.load(Ordering::SeqCst) + window
-                    && !sh.stopping()
-                    && !failed.load(Ordering::SeqCst)
-                {
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-                let r = f.segment(&mut easy, &items[idx]);
+                let r = items.get(idx).map(|item| {
+                    sh.alive.fetch_add(1, Ordering::SeqCst);
+                    let r = f.segment(&mut easy, item);
+                    sh.alive.fetch_sub(1, Ordering::SeqCst);
+                    r
+                });
+                slots.give_back(ti);
+                let Some(r) = r else { break };
                 if tx.send((idx, r)).is_err() {
                     break;
                 }
             }
-            sh.alive.fetch_sub(1, Ordering::SeqCst);
         }));
     }
     drop(tx);
@@ -466,7 +616,7 @@ fn download_track(
     let mut last_save = Instant::now();
     let mut error = None;
     while done < items.len() {
-        if sh.stopping() {
+        if sh.stopping() || failed.load(Ordering::SeqCst) {
             break;
         }
         match rx.recv_timeout(Duration::from_millis(200)) {
@@ -485,6 +635,7 @@ fn download_track(
         }
         while let Some(data) = pending.remove(&done) {
             if let Err(e) = file.write_all(&data) {
+                sh.buffered.fetch_sub(data.len() as u64, Ordering::SeqCst);
                 error = Some(DownloadError::from_io(&e));
                 failed.store(true, Ordering::SeqCst);
                 break;
@@ -502,22 +653,31 @@ fn download_track(
             break;
         }
         if last_save.elapsed() >= sh.cfg.checkpoint_interval {
-            // Flush first, then record: the saved progress never exceeds the file.
-            file.sync_data().map_err(|e| DownloadError::from_io(&e))?;
-            save(sh)?;
+            // Flushes first, then records: the saved progress never exceeds the file.
+            if let Err(e) = checkpoint.save(sh) {
+                error = Some(e);
+                failed.store(true, Ordering::SeqCst);
+                break;
+            }
             last_save = Instant::now();
         }
     }
-    failed.store(true, Ordering::SeqCst); // releases any waiting workers
+    finished.store(true, Ordering::SeqCst); // releases any waiting workers
     for h in handles {
         let _ = h.join();
     }
-    sh.buffered.store(0, Ordering::SeqCst);
-    file.sync_data().map_err(|e| DownloadError::from_io(&e))?;
-    save(sh)?;
+    // Pieces that arrived but were not written are not progress.
+    let unwritten: usize = pending.values().map(Vec::len).sum::<usize>()
+        + rx.try_iter()
+            .filter_map(|(_, r)| r.ok())
+            .map(|d| d.len())
+            .sum::<usize>();
+    sh.buffered.fetch_sub(unwritten as u64, Ordering::SeqCst);
+    let saved = checkpoint.save(sh);
     if let Some(e) = error {
         return Err(e);
     }
+    saved?;
     Ok(done >= items.len())
 }
 
@@ -525,6 +685,24 @@ fn download_track(
 mod tests {
     use super::*;
     use aes::cipher::BlockEncryptMut;
+
+    #[test]
+    fn connections_go_where_they_are_needed() {
+        let (v, a) = (TrackKind::Video, TrackKind::Audio);
+        let fill = |s: &Slots, t| (0..20).filter(|_| s.take(t)).count();
+        let s = Slots::new(&[v, a], 8);
+        assert_eq!((fill(&s, 0), fill(&s, 1)), (6, 2), "each its share");
+        // The video has handed out its last piece: the sound gets what it frees.
+        s.all_taken(0);
+        (0..5).for_each(|_| s.give_back(0));
+        assert_eq!(fill(&s, 1), 5);
+        // Never more than allowed, and never none.
+        assert_eq!(fill(&Slots::new(&[a], 32), 0), 8);
+        let one = Slots::new(&[v, a], 1);
+        assert_eq!((fill(&one, 0), fill(&one, 1)), (1, 0));
+        one.give_back(0);
+        assert_eq!(fill(&one, 1), 1);
+    }
 
     #[test]
     fn aes_128_cbc_round_trip() {

@@ -3,7 +3,7 @@
 // and acts only on trusted (real user) clicks.
 import { t } from "./i18n.ts";
 
-import { fileType, formatBytes, itemName, richest, rowDetail, type DetectedMedia, type MenuEntry, type MediaSelection } from "./media.ts";
+import { fileType, formatBytes, itemName, playingFile, richest, rowDetail, videoTitle, type DetectedMedia, type MenuEntry, type MediaSelection } from "./media.ts";
 
 interface Reply<T> {
   ok: boolean;
@@ -119,12 +119,19 @@ function opensWindow(result: unknown): boolean {
   return [result].flat().some((r) => (r as { awaiting_confirmation?: boolean } | null)?.awaiting_confirmation === true);
 }
 
-async function download(picks: { id: number; selection: MediaSelection }[]): Promise<void> {
+interface Pick {
+  id: number;
+  selection: MediaSelection;
+  /** The file is the page's video: saved under its title. */
+  named?: boolean;
+}
+
+async function download(picks: Pick[]): Promise<void> {
   const list = listArea();
   message(list, t("sending"));
   try {
     let asks = false;
-    for (const p of picks) asks = opensWindow(await send({ type: "media-download", ...p, direct: picks.length > 1 })) || asks;
+    for (const p of picks) asks = opensWindow(await send({ type: "media-download", ...p, title: pageTitle(), direct: picks.length > 1 })) || asks;
     list.replaceChildren();
     // Velocity's own window says the rest.
     if (asks) return list.remove();
@@ -148,7 +155,7 @@ function row(list: HTMLElement, n: number, name: string, detail: string, act: ()
 }
 
 /** "Download all" and a line above the numbered rows. */
-function allRow(list: HTMLElement, picks: { id: number; selection: MediaSelection }[]): void {
+function allRow(list: HTMLElement, picks: Pick[]): void {
   if (picks.length < 2) return;
   const b = el("button", "item", t("panelAll"));
   b.addEventListener("click", (e) => {
@@ -157,8 +164,8 @@ function allRow(list: HTMLElement, picks: { id: number; selection: MediaSelectio
   list.append(b, el("div", "sep"));
 }
 
-/** Length and address of the largest video on the page itself (frames report their own). */
-function playing(): { seconds?: number; src?: string } {
+/** Length, address and picture size of the largest video on the page itself (frames report their own). */
+function playing(): { seconds?: number; src?: string; width?: number; height?: number } {
   let best: HTMLVideoElement | undefined;
   let area = 0;
   document.querySelectorAll("video").forEach((v) => {
@@ -166,18 +173,20 @@ function playing(): { seconds?: number; src?: string } {
     if (r.width * r.height > area) [best, area] = [v, r.width * r.height];
   });
   const seconds = best && Number.isFinite(best.duration) && best.duration > 0 ? best.duration : undefined;
-  return { seconds, src: best?.currentSrc || undefined };
+  return { seconds, src: best?.currentSrc || undefined, width: best?.videoWidth || undefined, height: best?.videoHeight || undefined };
 }
 
-type BestEntry = MenuEntry & { id: number; kind: DetectedMedia["kind"]; size?: number; type?: string };
+type BestEntry = MenuEntry & { id: number; kind: DetectedMedia["kind"]; size?: number; type?: string; named?: boolean };
 
 interface BestMenu {
+  title?: string;
   entries: BestEntry[];
   message?: string;
   more?: number;
 }
 
-const pageTitle = () => document.title.trim() || location.hostname;
+const meta = (name: string) => document.querySelector<HTMLMetaElement>(`meta[property="${name}"]`)?.content;
+const pageTitle = () => videoTitle(document.title, meta("og:title"), meta("og:site_name")) || location.hostname;
 
 /**
  * After an update the browser may still run the old background script, which
@@ -201,16 +210,31 @@ async function showBest(items: DetectedMedia[]): Promise<void> {
   const list = listArea();
   message(list, t("readingQualities"));
   try {
-    const menu = await send<BestMenu>({ type: "media-best", ...playing() }).catch((e: unknown) => {
+    const menu = await send<BestMenu>({ type: "media-best", ...playing(), title: pageTitle() }).catch((e: unknown) => {
       if (e instanceof NoAnswer) return bestOfOlder(items, e);
       throw e;
     });
-    list.replaceChildren();
-    allRow(list, menu.entries.map((e) => ({ id: e.id, selection: e.selection })));
-    menu.entries.forEach((e, i) => row(list, i + 1, pageTitle(), rowDetail(e, e), () => void download([{ id: e.id, selection: e.selection }])));
-    const page = items.find((m) => m.id === menu.more);
-    if (page) row(list, menu.entries.length + 1, t("moreQualities"), "", () => void showMenu(page));
+    const show = (entries: BestEntry[], title: string) => {
+      list.replaceChildren();
+      const pick = (e: BestEntry): Pick => ({ id: e.id, selection: e.selection, named: e.named });
+      allRow(list, entries.map(pick));
+      entries.forEach((e, i) => row(list, i + 1, title, rowDetail(e, e), () => void download([pick(e)])));
+    };
+    show(menu.entries, menu.title ?? pageTitle());
     if (menu.message) message(list, menu.message, menu.entries.length === 0);
+    const page = items.find((m) => m.id === menu.more);
+    if (page) {
+      // The file the player runs can be had at once; the site may offer it in other qualities.
+      message(list, t("readingQualities"));
+      const more = await send<BestMenu>({ type: "media-menu", id: page.id, title: pageTitle() }).catch(() => undefined);
+      // Meanwhile a quality was picked or the menu closed: nothing to add.
+      if (!list.isConnected || !list.querySelector(".item")) return;
+      const known = new Set(menu.entries.map((e) => e.label));
+      const others = (more?.entries ?? []).filter((e) => !known.has(e.label)).map((e) => ({ ...e, id: page.id, kind: page.kind }));
+      // Nothing but the file itself under a name of the site's own.
+      const useful = others.some((e) => /^\d{3,4}p/.test(e.label));
+      show(useful ? [...menu.entries, ...others] : menu.entries, menu.title ?? pageTitle());
+    }
   } catch (e) {
     list.replaceChildren();
     message(list, e instanceof Error ? e.message : String(e), true);
@@ -249,7 +273,7 @@ function listItems(list: HTMLElement, items: DetectedMedia[]): void {
 async function choose(): Promise<void> {
   const items = await send<DetectedMedia[]>({ type: "media-list" });
   if (items.length === 0) return;
-  if (items.some((m) => m.kind !== "file")) return showBest(items);
+  if (items.some((m) => m.kind !== "file") || playingFile(items, playing().src)) return showBest(items);
   if (items.length === 1) return showMenu(items[0]!);
   listItems(listArea(), items);
 }

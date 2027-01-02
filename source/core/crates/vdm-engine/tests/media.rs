@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use vdm_engine::media::plan::MediaSelection;
-use vdm_engine::media::MediaState;
+use vdm_engine::media::{MediaState, TrackKind};
 use vdm_engine::{DownloadError, DownloadState, Engine, EngineConfig, MemPersist, Request, Status};
 use vdm_testserver::{hls_init_bytes, hls_segment_bytes, TestServer};
 
@@ -181,6 +181,66 @@ fn pause_and_resume_after_restart() {
         })
         .count();
     assert_eq!(refetched, 0, "completed segments are not downloaded again");
+}
+
+/// Picture and sound arrive together: what is recorded at a pause is on disk
+/// for both, and neither is fetched again afterwards.
+#[test]
+fn pause_while_two_tracks_are_written() {
+    let s = TestServer::start().unwrap();
+    let d = tempfile::tempdir().unwrap();
+    let engine = Engine::new(cfg(), Arc::new(MemPersist::default()));
+    let url = |seed: u64| {
+        s.url(&format!(
+            "/hls/media.m3u8?segs=40&size=20000&seed={seed}&rate=100000"
+        ))
+    };
+    let mut st = media_state(&engine, url(41), d.path(), ts(), "two.mkv");
+    st.max_connections = 8;
+    let mut plan = st.media.take().unwrap().plan;
+    let mut sound = engine
+        .media_plan(&req(url(42)), &ts())
+        .unwrap()
+        .tracks
+        .remove(0);
+    sound.kind = TrackKind::Audio;
+    plan.tracks.push(sound);
+    plan.container = "mkv".into();
+    st.media = Some(MediaState::new(plan));
+
+    let check = |st: &DownloadState| -> Vec<usize> {
+        let m = st.media.as_ref().unwrap();
+        let dir = st.temp_path.as_ref().unwrap();
+        (m.progress.iter().zip([41, 42]).enumerate())
+            .map(|(i, (p, seed))| {
+                let got = std::fs::read(dir.join(format!("track{i}.ts"))).unwrap();
+                let n = p.bytes as usize;
+                assert!(got.len() >= n, "track {i}: recorded more than written");
+                assert!(got[..n] == expected(seed, 40, 20000)[..n], "track {i}");
+                p.done
+            })
+            .collect()
+    };
+    let h = engine.start(st);
+    std::thread::sleep(Duration::from_millis(700));
+    h.pause();
+    let paused = h.wait();
+    assert_eq!(paused.status, Status::Paused, "{:?}", paused.error);
+    let done = check(&paused);
+    assert!(done.iter().all(|n| (1..40).contains(n)), "{done:?}");
+
+    // Without FFmpeg it ends at the merge, with both tracks complete.
+    let before = s.requests().len();
+    let r = Engine::new(cfg(), Arc::new(MemPersist::default()))
+        .start(paused)
+        .wait();
+    assert_eq!(r.error, Some(DownloadError::FfmpegMissing));
+    assert_eq!(check(&r), [40, 40]);
+    let fetched = s.requests()[before..]
+        .iter()
+        .filter(|q| q.uri.starts_with("/hls/seg/"))
+        .count();
+    assert_eq!(fetched, 80 - done.iter().sum::<usize>());
 }
 
 #[test]

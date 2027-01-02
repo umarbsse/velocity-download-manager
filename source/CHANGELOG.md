@@ -4,6 +4,27 @@ All notable changes are recorded here. Format: Keep a Changelog; versions: SemVe
 
 ## [Unreleased]
 
+## [0.7.9] - 2027-01-02
+
+### Changed
+- Videos download faster: picture and sound arrive at the same time and share
+  all connections, YouTube pages are read about a second quicker, and a finished
+  download is completed at once instead of up to half a second later.
+- A video that is a plain file shows its quality in the panel and is saved under
+  the video's title, not under a name like "a81f3.mp4". The site's other
+  qualities are added to the same menu, without a second click.
+- Titles leave out what the site adds to them ("- YouTube", "| TED Talk").
+- Qualities are named as on the sites: wide films are "1080p", not "804p". Rows
+  such as "mobile" or "lowest" are gone when real qualities are known.
+- Errors of video sites say what to do (sign in, try later, not offered in your
+  country) instead of showing yt-dlp's text, and a site that cannot be reached
+  is reported after one try.
+
+### Fixed
+- Videos were forgotten ("no longer available") when the page only changed
+  details of its own address after loading.
+- Translated Bilibili pages offered one video without a quality.
+
 ## [0.7.8] - 2027-01-02
 
 ### Changed

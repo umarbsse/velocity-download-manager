@@ -24,7 +24,7 @@ New-Item -ItemType Directory -Force $env:VDM_DATA_DIR | Out-Null
 Set-Content -Encoding ascii (Join-Path $env:VDM_DATA_DIR 'ui.json') '{"Layout": 2, "HiddenButtons": []}'
 $app = Start-Process (Join-Path $root 'ui\Velocity.App\bin\Debug\net10.0-windows\Velocity.exe') -PassThru
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. "$PSScriptRoot\ui-windows.ps1"
 $AE = [System.Windows.Automation.AutomationElement]
 $TS = [System.Windows.Automation.TreeScope]
 $PC = [System.Windows.Automation.PropertyCondition]
@@ -36,7 +36,7 @@ function Find-Window($title, $timeout = 15) {
     $deadline = (Get-Date).AddSeconds($timeout)
     $cond = New-Object System.Windows.Automation.AndCondition((New-Object $PC($AE::ProcessIdProperty, $app.Id)), (New-Object $PC($AE::ControlTypeProperty, $CT::Window)))
     while ((Get-Date) -lt $deadline) {
-        foreach ($top in $AE::RootElement.FindAll($TS::Children, $cond)) {
+        foreach ($top in Get-TopWindows $app.Id) {
             if ($top.Current.Name -like $title) { return $top }
             foreach ($w in $top.FindAll($TS::Descendants, $cond)) { if ($w.Current.Name -like $title) { return $w } }
         }

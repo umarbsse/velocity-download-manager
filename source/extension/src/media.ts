@@ -260,7 +260,8 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
   const about = (v: MediaInfo["variants"][number]) => (info.duration && v.bandwidth ? `≈ ${formatBytes((v.bandwidth * info.duration) / 8)}` : "");
   const entries: MenuEntry[] = info.variants.flatMap((v) =>
     types.map((container) => ({
-      label: site ? v.label : v.height ? `${v.height}p` : v.label,
+      // A site without names for its files: "0", "1".
+      label: site ? (/^\d+$/.test(v.label) ? t("mediaVideo") : v.label) : (pictureQuality(v.width, v.height) ?? v.label),
       detail:
         [v.size ? formatBytes(v.size) : about(v) ? about(v) : v.bandwidth ? `${(v.bandwidth / 1_000_000).toFixed(1)} Mbit/s` : "", site ? newerCodec(v.codecs) : ""]
           .filter(Boolean)
@@ -291,10 +292,10 @@ export function menuFor(info: MediaInfo, containers: string | readonly string[] 
 /** Right part of a menu row, after the title: "720p HD · MP4 · 50.0 MB". */
 export function rowDetail(entry: MenuEntry, item: { kind: MediaKind; size?: number; type?: string }): string {
   const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
-  if (item.kind === "file") return join(item.type?.toUpperCase(), entry.detail ?? formatBytes(item.size));
-  if (entry.selection.audio_only) return join(entry.label, entry.detail);
   const height = /^(\d{3,4})p/.exec(entry.label);
   const quality = height && Number(height[1]) >= 720 ? `${entry.label} HD` : entry.label;
+  if (item.kind === "file") return join(height ? quality : undefined, item.type?.toUpperCase(), entry.detail ?? formatBytes(item.size));
+  if (entry.selection.audio_only) return join(entry.label, entry.detail);
   const type = (entry.selection.container || "mp4").toUpperCase();
   return join(quality, type, entry.detail === type ? undefined : entry.detail);
 }
@@ -305,6 +306,56 @@ export function itemName(m: DetectedMedia, all: DetectedMedia[], title: string):
   if (m.kind === "page") return title;
   const streams = all.filter((x) => x.kind === "hls" || x.kind === "dash");
   return streams.length > 1 ? `${title} · ${t("rowStream", String(streams.indexOf(m) + 1))}` : title;
+}
+
+/**
+ * Title of the video for the menu and the file name. `og` (the page's og:title)
+ * is the plain title without the site's extras, but single-page sites leave the
+ * one of an earlier video behind: used only if the window title contains it.
+ */
+export function videoTitle(title: string, og?: string, site?: string): string {
+  const tidy = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+  const [whole, plain, name] = [tidy(title).replace(/^\(\d+\+?\)\s*/, ""), tidy(og), tidy(site)];
+  if (plain.length >= 3 && plain.toLowerCase() !== name.toLowerCase() && whole.includes(plain)) return plain;
+  if (name && whole.toLowerCase().endsWith(name.toLowerCase())) {
+    const rest = whole.slice(0, -name.length);
+    const short = rest.replace(/\s[-|–—·•:]\s*$/, "").trim();
+    if (short && short !== rest.trim()) return short;
+  }
+  return whole;
+}
+
+/**
+ * The name sites give a picture size (same rule as vdmcore's `quality_of`):
+ * upright videos by their shorter side, wide films by the 16:9 picture they
+ * fit in (1920×804 is "1080p").
+ */
+export function pictureQuality(width: number | null | undefined, height: number | null | undefined): string | undefined {
+  if (!height || height < 100 || height > 10_000) return undefined;
+  if (!width) return `${height}p`;
+  const short = Math.min(width, height);
+  const full = Math.max(short, Math.floor((Math.max(width, height) * 9) / 16));
+  return `${[144, 240, 360, 480, 720, 1080, 1440, 2160, 4320].find((q) => Math.abs(full - q) * 100 <= q * 8) ?? short}p`;
+}
+
+/**
+ * The page only changed its own address (a tracking value, a closing slash)
+ * and still shows the same video: one address has all values of the other,
+ * and what was added does not name a video.
+ */
+export function samePage(a: string, b: string): boolean {
+  try {
+    const [x, y] = [new URL(a), new URL(b)];
+    const path = (u: URL) => u.pathname.replace(/\/+$/, "");
+    const route = (u: URL) => (/^#[!/]/.test(u.hash) ? u.hash : "");
+    if (x.origin !== y.origin || path(x) !== path(y) || route(x) !== route(y)) return false;
+    const within = (p: URL, q: URL) =>
+      [...p.searchParams].every(([k, v]) => q.searchParams.getAll(k).includes(v)) &&
+      ![...q.searchParams.keys()].some((k) => !p.searchParams.has(k) && /^(v|p|.*id|video.*|clip|ep|episode|play|item)$/i.test(k));
+    return within(x, y) || within(y, x);
+  } catch {
+    return false;
+  }
 }
 
 /** Of the menus read one by one, the one with the most qualities (a main playlist rather than one of its parts). */

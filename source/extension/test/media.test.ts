@@ -6,10 +6,13 @@ import {
   classify,
   displayName,
   itemName,
+  pictureQuality,
   richest,
   menuFor,
   playingFile,
   rowDetail,
+  samePage,
+  videoTitle,
   sameLength,
   primary,
   sizeFromHeaders,
@@ -199,4 +202,34 @@ test("the headers a browser sends by default", () => {
   assert.equal(usualHeaders("https://cdn.test/x", "media", undefined), undefined);
   assert.equal(usualHeaders("https://cdn.test/x", "media", "null"), undefined);
   assert.equal(usualHeaders("nonsense", "media", site), undefined);
+});
+
+test("video titles without the site's extras", () => {
+  assert.equal(videoTitle("How to talk | TED Talk", "How to talk", "TED"), "How to talk");
+  // Left behind by an earlier video of a single-page site: not used.
+  assert.equal(videoTitle("(3) New clip - Tube", "Old clip", "Tube"), "New clip");
+  assert.equal(videoTitle("Tube", "Tube", "Tube"), "Tube");
+  assert.equal(videoTitle("  A  clip ", undefined, undefined), "A clip");
+  // A name inside a word is not the site's name.
+  assert.equal(videoTitle("My YouTube", undefined, "Tube"), "My YouTube");
+});
+
+test("picture quality of a playing file", () => {
+  assert.equal(pictureQuality(1280, 720), "720p");
+  assert.equal(pictureQuality(1080, 1920), "1080p");
+  assert.equal(pictureQuality(1920, 804), "1080p");
+  assert.equal(pictureQuality(640, 368), "360p");
+  assert.equal(pictureQuality(480, 270), "270p");
+  assert.equal(pictureQuality(undefined, undefined), undefined);
+  assert.equal(rowDetail({ label: "720p", selection: {} }, { kind: "file", size: 2048, type: "mp4" }), "720p HD · MP4 · 2.0 KB");
+});
+
+test("a page that only changes its address keeps its video", () => {
+  assert.ok(samePage("https://v.test/video/1", "https://v.test/video/1/?from=a"));
+  assert.ok(samePage("https://v.test/watch?v=1", "https://v.test/watch?v=1&t=20s#top"));
+  assert.ok(!samePage("https://v.test/watch?v=1", "https://v.test/watch?v=2"));
+  assert.ok(!samePage("https://v.test/a", "https://v.test/b"));
+  assert.ok(!samePage("https://v.test/watch", "https://v.test/watch?v=2"));
+  assert.ok(!samePage("https://v.test/#/a", "https://v.test/#/b"));
+  assert.ok(!samePage("https://v.test/watch?v=1&list=a", "https://v.test/watch?v=2&list=a"));
 });

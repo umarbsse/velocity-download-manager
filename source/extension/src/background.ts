@@ -22,8 +22,10 @@ import {
   fileType,
   headerValue,
   menuFor,
+  pictureQuality,
   playingFile,
   primary,
+  samePage,
   sizeFromHeaders,
   type DetectedMedia,
   type MediaInfo,
@@ -327,6 +329,8 @@ async function forced(url: string, tab: chrome.tabs.Tab): Promise<void> {
 
 let nextMediaId = Date.now();
 const mediaKey = (tabId: number) => `media:${tabId}`;
+/** The address the tab's list belongs to. */
+const pageKey = (tabId: number) => `page:${tabId}`;
 
 async function tabMedia(tabId: number): Promise<DetectedMedia[]> {
   const r = await chrome.storage.session.get(mediaKey(tabId));
@@ -434,9 +438,20 @@ chrome.webRequest.onHeadersReceived.addListener(
 
 chrome.tabs.onUpdated.addListener((tabId, change) => {
   // A new page, or another video in a single-page site: forget what the previous one played.
-  if (!change.url) return;
-  void withTabLock(tabId, () => chrome.storage.session.remove(mediaKey(tabId)));
-  if (change.status !== "loading") chrome.tabs.sendMessage(tabId, { type: "media-reset" }, { frameId: 0 }).catch(() => {});
+  const url = change.url;
+  if (!url) return;
+  const inPage = change.status !== "loading";
+  void withTabLock(tabId, async () => {
+    const old = (await chrome.storage.session.get(pageKey(tabId)))[pageKey(tabId)] as string | undefined;
+    await chrome.storage.session.set({ [pageKey(tabId)]: url });
+    if (inPage && old && samePage(old, url)) {
+      const list = (await tabMedia(tabId)).map((m) => (m.kind === "page" && !m.frameId ? { ...m, url } : m));
+      await chrome.storage.session.set({ [mediaKey(tabId)]: list });
+      return;
+    }
+    await chrome.storage.session.remove(mediaKey(tabId));
+    if (inPage) chrome.tabs.sendMessage(tabId, { type: "media-reset" }, { frameId: 0 }).catch(() => {});
+  });
 });
 
 /**
@@ -462,7 +477,7 @@ async function pageVideo(tab: chrome.tabs.Tab, frame: { id: number; url?: string
     await notifyPanel(tabId, list);
   });
 }
-chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove([mediaKey(tabId), openKey(tabId)]));
+chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove([mediaKey(tabId), openKey(tabId), pageKey(tabId)]));
 
 async function findMedia(tabId: number, id: number): Promise<DetectedMedia> {
   const m = (await tabMedia(tabId)).find((x) => x.id === id);
@@ -504,7 +519,7 @@ async function pageRequest(m: DetectedMedia, open: PageMedia | null, title: stri
 }
 
 /** Menu for one detection: qualities of a stream, or a single entry for a file. */
-async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: string): Promise<{ entries: MenuEntry[]; message?: string }> {
+async function mediaMenu(tabId: number, id: number, title?: string, pageUrl?: string): Promise<{ entries: MenuEntry[]; message?: string; title?: string }> {
   const m = await findMedia(tabId, id);
   if (m.kind === "file") return { entries: [{ label: t("entryDownload"), selection: {} }] };
   const site = m.kind === "page";
@@ -523,7 +538,8 @@ async function menuOf(info: MediaInfo) {
   } catch {
     /* keep the default */
   }
-  return menuFor(info, types, audio);
+  // The site's own title; a stream has none of use.
+  return { ...menuFor(info, types, audio), title: (info.kind === "site" && info.title?.trim()) || undefined };
 }
 
 /** Vimeo's player names its stream only in its settings: the first of its servers that answers is added to what the tab loaded. */
@@ -565,10 +581,11 @@ async function vimeoMedia(tabId: number, pageUrl: string, frameId: number): Prom
  * the player shows, the page read by yt-dlp, then whatever else was loaded.
  * `more`: the page, for the qualities a site may offer besides the file.
  */
-async function bestMenu(tabId: number, seconds: number | undefined, src: string | undefined, title?: string, pageUrl?: string) {
+async function bestMenu(tabId: number, seconds: number | undefined, src: string | undefined, title?: string, pageUrl?: string, quality?: string) {
   const items = await tabMedia(tabId);
   const kindOf = (id: number) => items.find((m) => m.id === id)!;
-  const from = (id: number, menu: { entries: MenuEntry[]; message?: string }) => ({
+  const from = (id: number, menu: { entries: MenuEntry[]; message?: string; title?: string }) => ({
+    title: menu.title,
     entries: menu.entries.map((e) => ({ ...e, id, kind: kindOf(id).kind, size: kindOf(id).size })),
     message: menu.message,
   });
@@ -618,7 +635,7 @@ async function bestMenu(tabId: number, seconds: number | undefined, src: string 
   }
   const file = playingFile(items, src);
   const fileEntry = (m: DetectedMedia) => ({ id: m.id, kind: m.kind, size: m.size, type: fileType(m.url, m.contentType), label: t("entryDownload"), selection: {} });
-  if (file) return { entries: [fileEntry(file)], more: pages[0]?.id };
+  if (file) return { entries: [{ ...fileEntry(file), label: quality ?? t("entryDownload"), named: true }], more: pages[0]?.id };
   let failure: unknown;
   for (const p of pages) {
     try {
@@ -639,11 +656,13 @@ async function bestMenu(tabId: number, seconds: number | undefined, src: string 
   throw failure ?? new Error(t("errMediaGone"));
 }
 
-/** `direct`: one of several picked at once; Velocity starts it without a window. */
-async function mediaDownload(tabId: number, id: number, selection: MediaSelection, title?: string, pageUrl?: string, direct = false) {
+/** `direct`: one of several picked at once; Velocity starts it without a window. `named`: the file is the page's video. */
+async function mediaDownload(tabId: number, id: number, selection: MediaSelection, title?: string, pageUrl?: string, direct = false, named = false) {
   const m = await findMedia(tabId, id);
   if (m.kind === "file") {
     const d = await mediaRequest(m, title, pageUrl);
+    // The video on screen is saved under its title, not as "a81f3.mp4".
+    if (d && named && title) d.file_name = `${title}.${fileType(m.url, m.contentType) || "mp4"}`;
     const r = await addDownloads(d ? [d] : []);
     await setBadge("on");
     return r;
@@ -683,9 +702,9 @@ type Message =
   | { type: "pick-all"; tabId: number }
   | { type: "add-links"; urls: string[]; referer?: string; title?: string }
   | { type: "media-list"; tabId?: number }
-  | { type: "media-best"; seconds?: number; src?: string }
+  | { type: "media-best"; seconds?: number; src?: string; title?: string; width?: number; height?: number }
   | { type: "media-menu"; id: number; tabId?: number }
-  | { type: "media-download"; id: number; selection: MediaSelection; tabId?: number; direct?: boolean };
+  | { type: "media-download"; id: number; selection: MediaSelection; tabId?: number; direct?: boolean; named?: boolean; title?: string };
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   const fromExtensionPage = sender.url?.startsWith(chrome.runtime.getURL("")) ?? false;
@@ -713,13 +732,18 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
       void openPicker(tab.id, true, tab.url, tab.title);
       return false;
     }
+    // The plain title of the video, as the panel shows it.
+    const own = (msg as { title?: unknown })?.title;
+    const title = typeof own === "string" && own.trim() ? own.trim().slice(0, 300) : tab?.title;
     if (tab?.id !== undefined && sender.frameId === 0 && typeof (msg as { id?: unknown })?.id === "number") {
-      if (msg.type === "media-menu") return respond(mediaMenu(tab.id, msg.id, tab.title, tab.url));
+      if (msg.type === "media-menu") return respond(mediaMenu(tab.id, msg.id, title, tab.url));
       if (msg.type === "media-download")
-        return respond(mediaDownload(tab.id, msg.id, sanitizeSelection(msg.selection), tab.title, tab.url, msg.direct === true));
+        return respond(mediaDownload(tab.id, msg.id, sanitizeSelection(msg.selection), title, tab.url, msg.direct === true, msg.named === true));
     }
     if (msg?.type === "media-best" && tab?.id !== undefined && sender.frameId === 0)
-      return respond(bestMenu(tab.id, positive(msg.seconds), typeof msg.src === "string" ? msg.src : undefined, tab.title, tab.url));
+      return respond(
+        bestMenu(tab.id, positive(msg.seconds), typeof msg.src === "string" ? msg.src : undefined, title, tab.url, pictureQuality(positive(msg.width), positive(msg.height))),
+      );
     if (msg?.type === "media-list" && tab?.id !== undefined && sender.frameId === 0) return respond(tabMedia(tab.id));
     return false;
   }

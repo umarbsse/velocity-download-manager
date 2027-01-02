@@ -259,41 +259,29 @@ pub fn run_ffmpeg(
             let _ = child.wait();
             return Err(DownloadError::MergeFailed("cancelled".into()));
         }
-        std::thread::sleep(std::time::Duration::from_millis(100));
+        std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
 
-/// Durations of the first video and audio streams (seconds), via ffprobe.
-pub fn probe_durations(ffprobe: &Path, file: &Path) -> Option<(Option<f64>, Option<f64>)> {
-    let out = Command::new(ffprobe)
-        .args([
-            "-v",
-            "error",
-            "-show_entries",
-            "stream=codec_type,duration",
-            "-of",
-            "json",
-        ])
-        .arg(file)
-        .stdin(Stdio::null())
-        .output()
-        .ok()?;
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
-    let mut video = None;
-    let mut audio = None;
-    for s in v["streams"].as_array()? {
-        let d = s["duration"].as_str().and_then(|d| d.parse::<f64>().ok());
-        match s["codec_type"].as_str() {
-            Some("video") if video.is_none() => video = d,
-            Some("audio") if audio.is_none() => audio = d,
-            _ => {}
-        }
-    }
-    Some((video, audio))
+/// Lengths in seconds, as far as the file tells them.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct Lengths {
+    pub video: Option<f64>,
+    pub audio: Option<f64>,
+    pub file: Option<f64>,
 }
 
-/// Length of the video stream, else of the file (seconds), via ffprobe.
-pub fn probe_length(ffprobe: &Path, file: &Path) -> Option<f64> {
+impl Lengths {
+    /// Of the video stream, else of the file.
+    pub fn whole(&self) -> Option<f64> {
+        self.video
+            .or(self.file)
+            .filter(|d| d.is_finite() && *d > 0.0)
+    }
+}
+
+/// Lengths of the first video and audio streams and of the file, via ffprobe.
+pub fn probe_lengths(ffprobe: &Path, file: &Path) -> Option<Lengths> {
     let out = Command::new(ffprobe)
         .args([
             "-v",
@@ -309,11 +297,13 @@ pub fn probe_length(ffprobe: &Path, file: &Path) -> Option<f64> {
         .ok()?;
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
     let secs = |x: &serde_json::Value| x["duration"].as_str().and_then(|d| d.parse::<f64>().ok());
-    v["streams"]
-        .as_array()
-        .and_then(|s| s.iter().find(|s| s["codec_type"] == "video").and_then(secs))
-        .or_else(|| secs(&v["format"]))
-        .filter(|d| d.is_finite() && *d > 0.0)
+    let streams = v["streams"].as_array()?;
+    let first = |kind: &str| streams.iter().find(|s| s["codec_type"] == kind);
+    Some(Lengths {
+        video: first("video").and_then(secs),
+        audio: first("audio").and_then(secs),
+        file: secs(&v["format"]),
+    })
 }
 
 /// Noticeably shorter than the page or manifest said (more than a tenth and

@@ -450,10 +450,23 @@ fn best_audio<'a>(m: &'a SiteMedia, container: &str) -> Option<&'a SiteFormat> {
         .max_by_key(|f| audio_rank(f, container))
 }
 
+/// The name sites give a picture size: upright videos by their shorter side,
+/// wide films by the 16:9 picture they fit in (1920×804 is "1080p").
+fn quality_of(width: Option<u32>, height: u32) -> u32 {
+    let Some(w) = width.filter(|w| *w > 0) else {
+        return height;
+    };
+    let (short, long) = (w.min(height), w.max(height));
+    let full = short.max((u64::from(long) * 9 / 16) as u32);
+    [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
+        .into_iter()
+        .find(|q| full.abs_diff(*q) * 100 <= q * 8)
+        .unwrap_or(short)
+}
+
 fn quality_label(f: &SiteFormat) -> String {
     let mut s = match f.height {
-        // Upright videos are named by their shorter side, like the sites do.
-        Some(h) => format!("{}p", f.width.map_or(h, |w| w.min(h))),
+        Some(h) => format!("{}p", quality_of(f.width, h)),
         None if matches!(f.id.as_str(), "sd" | "hd") => f.id.to_uppercase(),
         None => f.note.clone().unwrap_or_else(|| f.id.clone()),
     };
@@ -475,7 +488,16 @@ fn offered_videos<'a>(m: &'a SiteMedia, container: &str) -> Vec<&'a SiteFormat> 
             f.height.is_none().then(|| f.id.clone()),
         )
     };
-    for f in m.formats.iter().filter(|f| f.has_video()) {
+    // Files without a size ("mobile", "lowest") repeat the qualities that have one.
+    let sized = m
+        .formats
+        .iter()
+        .any(|f| f.has_video() && f.height.is_some());
+    for f in m
+        .formats
+        .iter()
+        .filter(|f| f.has_video() && (f.height.is_some() || !sized))
+    {
         match best.iter_mut().find(|b| key(b) == key(f)) {
             Some(b) => {
                 if video_rank(f, container) > video_rank(b, container) {
@@ -988,6 +1010,40 @@ mod tests {
         // A track marked "none" is really missing.
         let silent = r#"{"formats":[{"format_id":"1","url":"https://a.test/1","acodec":"none","video_ext":"mp4"}]}"#;
         assert!(!parse(silent).unwrap().formats[0].has_audio());
+    }
+
+    #[test]
+    fn qualities_are_named_like_on_the_sites() {
+        for (w, h, name) in [
+            (1920, 1080, 1080),
+            (1920, 804, 1080),
+            (2048, 858, 1080),
+            (1280, 536, 720),
+            (1080, 1920, 1080),
+            (1080, 1080, 1080),
+            (640, 480, 480),
+            (640, 368, 360),
+            (480, 270, 270),
+        ] {
+            assert_eq!(quality_of(Some(w), h), name, "{w}x{h}");
+        }
+        assert_eq!(quality_of(None, 804), 804);
+    }
+
+    #[test]
+    fn nameless_qualities_only_when_there_are_no_others() {
+        let some = r#"{"formats":[
+            {"format_id":"mobile","url":"https://a.test/m","vcodec":"avc1","acodec":"mp4a"},
+            {"format_id":"v720","url":"https://a.test/7","vcodec":"avc1","acodec":"mp4a","height":720}]}"#;
+        let labels = |j: &str| -> Vec<String> {
+            info(&parse(j).unwrap(), "mp4")
+                .variants
+                .into_iter()
+                .map(|v| v.label)
+                .collect()
+        };
+        assert_eq!(labels(some), ["720p"]);
+        assert_eq!(labels(&some.replace("\"height\":720", "\"x\":1")).len(), 2);
     }
 
     struct Sized;

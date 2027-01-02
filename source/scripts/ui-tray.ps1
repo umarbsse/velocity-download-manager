@@ -18,7 +18,8 @@ $env:VDM_CORE_PATH = "$root\target\debug\vdmcore.exe"
 $env:VDM_UI_PATH = "$root\ui\Velocity.App\bin\Debug\net10.0-windows\Velocity.exe"
 $env:VDM_NO_TRAY = '1'
 $env:VDM_LANGUAGE = 'en'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName System.Drawing
+. "$PSScriptRoot\ui-windows.ps1"
 Add-Type @"
 using System; using System.Text; using System.Runtime.InteropServices;
 public static class T {
@@ -69,7 +70,7 @@ function App {
     if ($all.Count -gt 1 -and -not $script:two) { $script:two = $true; Write-Host "   ($($all.Count) started, waiting for one to give way)" }
     if ($all.Count -eq 1) { $all[0] }
 }
-function Tops { if ($script:app) { @($AE::RootElement.FindAll($TS::Children, (New-Object $PC($AE::ProcessIdProperty, [int]$script:app.ProcessId)))) } }
+function Tops { if ($script:app) { @(Get-TopWindows $script:app.ProcessId) } }
 function Win($id) { @(Tops | Where-Object { $_.Current.AutomationId -eq $id }) }
 function Main { @(Tops | Where-Object { $_.Current.Name -like 'Velocity Download Manager*' }) }
 function Until($what, [scriptblock]$test, $seconds = 15) {

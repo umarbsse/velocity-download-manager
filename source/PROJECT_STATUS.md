@@ -18,7 +18,30 @@ entries below use the old paths.
 - Open items: those above, plus more languages, VPN/dial-up connecting (N9),
   HTTP/3 (E6), ARM64 (I7), and the release items under "Next" below.
 
-## Last verified change: 0.7.8 — main window stays away, as in IDM (2027-01-02)
+## Last verified change: 0.7.9 — faster video sites, better names (2027-01-02)
+
+- Engine: `download_tracks` in `media/run.rs` runs all tracks at once; `Slots` shares
+  the connections, `Checkpoint` flushes every track before a state is saved.
+  The manager's ticker wakes up when a download ends (`any_finished`).
+- `ytdlp.rs`: YouTube without stream lists (same qualities, checked), `known_address`,
+  `explain` (texts for the user), no second try for `hopeless` errors, and a sign-in
+  request goes straight to the browser's cookies, if the user allows them.
+- Extension: `videoTitle`, `pictureQuality` (same rule as `quality_of` in `site.rs`), `samePage`.
+- Release builds in turns on the same videos, three times each, old → new: YouTube 720p
+  (30 MB) 5.0 → 2.3 s, its page 4.7 → 3.6 s, Twitch clip 4.5 → 3.9 s, TED 12.3 → 10.8 s.
+- Real pages in Chrome (`e2e-capture.mjs --sites`, whole video decoded): YouTube, TED,
+  Twitch clip, streamable, Odysee, ok.ru, Rutube. Bilibili: menu only, its video
+  server cannot be reached from this network.
+- Passing: Rust 297, .NET 85, extension 56, clippy, fmt, check-source, e2e-capture, network-audit,
+  ui-tray, ui-smoke, ui-menus, ui-a11y, ui-l10n, test-uninstall, test-installer-move.
+- UI tests find windows with `ui-windows.ps1` (Velocity's own only): searching the whole
+  desktop took 30 s a time while another program did not respond.
+- Not tested: Facebook, Instagram, X and Reddit (not reachable from this network), TikTok
+  (error page), Dailymotion and Rumble (player did not start in the test browser). YouTube
+  asks this network to sign in for many videos; that is respected, not worked around.
+  Protected (DRM) videos, as Vimeo now uses for some, are not downloaded.
+
+## Earlier change: 0.7.8 — main window stays away, as in IDM (2027-01-02)
 
 - vdmcore starts `Velocity.exe /background` for a question (`park_all`) or a queue
   (`start_queue`); `MainWindow` then exists without being shown (`EnsureHandle`).

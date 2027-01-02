@@ -47,7 +47,8 @@ $app = Start-Process $ui -PassThru
 Start-Sleep -Seconds 4
 try {
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName System.Drawing
+. "$PSScriptRoot\ui-windows.ps1"
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class W { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -65,7 +66,7 @@ function Find-Window($title, $timeout = 10) {
     while ((Get-Date) -lt $deadline) {
         # Windows of this Velocity only: top-level ones and the dialogs they own.
         $cond = New-Object System.Windows.Automation.AndCondition((New-Object $PC($AE::ProcessIdProperty, $app.Id)), (New-Object $PC($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)))
-        foreach ($top in $AE::RootElement.FindAll($TS::Children, $cond)) {
+        foreach ($top in Get-TopWindows $app.Id) {
             if ($top.Current.Name -like $title) { return $top }
             foreach ($w in $top.FindAll($TS::Descendants, $cond)) { if ($w.Current.Name -like $title) { return $w } }
         }
@@ -148,7 +149,7 @@ Shot $main '1-empty.png'
 
 # The drop target: a top-level, always-on-top window of its own.
 $dt = $null; $deadline = (Get-Date).AddSeconds(10)
-while ((Get-Date) -lt $deadline -and -not $dt) { $dt = $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::AutomationIdProperty, 'DropTarget'))); if (-not $dt) { Start-Sleep -Milliseconds 200 } }
+while ((Get-Date) -lt $deadline -and -not $dt) { $dt = Get-TopWindows $app.Id 'DropTarget' | Select-Object -First 1; if (-not $dt) { Start-Sleep -Milliseconds 200 } }
 if (-not $dt) { throw 'the drop target window did not open' }
 if (-not $dt.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost) { throw 'the drop target is not always on top' }
 "drop target shown: '$($dt.Current.Name)'"
@@ -260,7 +261,7 @@ Invoke-El (Find $opt 'Cancel')
 $closed = $false
 for ($i = 0; $i -lt 25; $i++) {
     Start-Sleep -Milliseconds 200
-    if (-not ($AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::NameProperty, 'Options'))))) { $closed = $true; break }
+    if (-not (Get-TopWindows $app.Id | Where-Object { $_.Current.Name -eq 'Options' })) { $closed = $true; break }
 }
 "Options closed after Cancel: $closed"
 if (-not $closed) { throw 'Options window did not close after Cancel' }
@@ -324,9 +325,8 @@ Shot $main '6-complete.png'
     Invoke-El (FindId $bdlg 'StartButton')
     # Starting one download opens its download window: a top-level window of its
     # own (not owned by the main window), which minimizes on its own.
-    $pcond = New-Object $PC($AE::AutomationIdProperty, 'ProgressWindow')
     $pw = $null; $deadline = (Get-Date).AddSeconds(10)
-    while ((Get-Date) -lt $deadline -and -not $pw) { $pw = $AE::RootElement.FindFirst($TS::Children, $pcond); if (-not $pw) { Start-Sleep -Milliseconds 200 } }
+    while ((Get-Date) -lt $deadline -and -not $pw) { $pw = Get-TopWindows $app.Id 'ProgressWindow' | Select-Object -First 1; if (-not $pw) { Start-Sleep -Milliseconds 200 } }
     if (-not $pw) { throw 'the download window did not open when the download started' }
     # The title shows the server's file name once the first answer arrives.
     $deadline = (Get-Date).AddSeconds(10)
@@ -340,7 +340,7 @@ Shot $main '6-complete.png'
     # when the main window is closed; starting Velocity again shows the main window.
     Invoke-El (FindId $pw 'TrayButton')
     Start-Sleep -Milliseconds 700
-    if ($AE::RootElement.FindFirst($TS::Children, $pcond)) { throw 'the download window did not go to the tray' }
+    if (Get-TopWindows $app.Id 'ProgressWindow' | Select-Object -First 1) { throw 'the download window did not go to the tray' }
     $tray = [W]::FindWindow([NullString]::Value, 'VelocityDownloadTray')
     if ($tray -eq [IntPtr]::Zero) { throw 'no tray icon for the hidden download window' }
     (Find-Window 'Velocity Download Manager*').GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
@@ -356,7 +356,7 @@ Shot $main '6-complete.png'
     if ($menu -eq [IntPtr]::Zero) { throw 'the tray menu did not open' }
     foreach ($key in 0x28, 0x0D) { $null = [W]::PostMessage($menu, 0x100, [IntPtr]$key, [IntPtr]0) }
     $deadline = (Get-Date).AddSeconds(5); $pw = $null
-    while ((Get-Date) -lt $deadline -and -not $pw) { Start-Sleep -Milliseconds 200; $pw = $AE::RootElement.FindFirst($TS::Children, $pcond) }
+    while ((Get-Date) -lt $deadline -and -not $pw) { Start-Sleep -Milliseconds 200; $pw = Get-TopWindows $app.Id 'ProgressWindow' | Select-Object -First 1 }
     if (-not $pw) { throw 'the download window did not come back from the tray' }
     if ([W]::FindWindow([NullString]::Value, 'VelocityDownloadTray') -ne [IntPtr]::Zero) { throw 'the tray icon stayed' }
     $wp = $pw.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
@@ -370,7 +370,7 @@ Shot $main '6-complete.png'
     "download window opened on start ('$($pw.Current.Name)') and minimized on its own"
     # The end of a download the user started opens "Download complete" and closes its window.
     $done = Find-Window 'Download complete' 40
-    if ($AE::RootElement.FindFirst($TS::Children, $pcond)) { throw 'the download window stayed open after the download' }
+    if (Get-TopWindows $app.Id 'ProgressWindow' | Select-Object -First 1) { throw 'the download window stayed open after the download' }
     Shot $done '7d-complete.png'
     Invoke-El (Find $done 'Close')
     'download complete dialog shown'
